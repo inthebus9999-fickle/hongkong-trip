@@ -1,0 +1,44 @@
+{
+  "id": "/hongkong-trip/",
+  "name": "홍콩 영화 앵글 여권",
+  "short_name": "홍콩 앵글 여권",
+  "description": "홍콩 영화 속 그 앵글에서 한 장 찍고 도장을 모으는 영화 앵글 여권.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/hongkong-trip/",
+  "scope": "/hongkong-trip/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#07060c",
+  "theme_color": "#07060c",
+  "categories": ["travel", "photo", "entertainment"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "촬영하기",
+      "short_name": "촬영",
+      "url": "/hongkong-trip/?tab=shoot",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "내 여권",
+      "short_name": "여권",
+      "url": "/hongkong-trip/?tab=passport",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
