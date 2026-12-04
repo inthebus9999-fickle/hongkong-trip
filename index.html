@@ -126,8 +126,8 @@
     aspect-ratio:3/4;border:1px solid var(--line2);
   }
   .cam video,.cam .shotimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-  .cam .ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .22s;pointer-events:none;mix-blend-mode:normal}
-  .cam .ghost.on{opacity:.42;mix-blend-mode:normal}
+  .cam video{transform-origin:50% 50%;transform:scale(1);touch-action:none;will-change:transform}
+  .cam .ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .09s linear;pointer-events:none;mix-blend-mode:normal;transform-origin:50% 50%;will-change:transform}
   .cam .refbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s;pointer-events:none}
   .cam.nolive:not(.photo) .refbg{opacity:.30}
   .cam .scrim{position:absolute;inset:0;background:
@@ -176,6 +176,43 @@
     background:rgba(10,8,18,.7);border:1px solid rgba(255,255,255,.16);color:#e9e3ff
   }
   .cam .hint button.on{border-color:var(--cyan);color:var(--cyan)}
+  .cam .hint button{min-width:74px;font-variant-numeric:tabular-nums}
+
+  /* 세로 가이드 진하기 슬라이더 (오른쪽 가장자리) */
+  .cam .gslide{
+    position:absolute;right:2px;top:50%;transform:translateY(-50%);
+    width:28px;height:168px;z-index:5;
+    opacity:0;pointer-events:none;transition:opacity .2s ease
+  }
+  .cam .gslide input{
+    position:absolute;left:50%;top:50%;width:168px;height:28px;margin:0;padding:0;
+    transform:translate(-50%,-50%) rotate(-90deg);transform-origin:center center;
+    -webkit-appearance:none;appearance:none;background:transparent;
+    touch-action:none;cursor:pointer
+  }
+  .cam .gslide input::-webkit-slider-runnable-track{
+    height:4px;border-radius:99px;background:rgba(255,255,255,.30);box-shadow:0 0 0 1px rgba(0,0,0,.32)
+  }
+  .cam .gslide input::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;
+    background:linear-gradient(140deg,#ff2e88,#ff9cc4);border:1.5px solid rgba(255,255,255,.94);
+    box-shadow:0 0 12px rgba(255,46,136,.9)
+  }
+  .cam .gslide input::-moz-range-track{height:4px;border-radius:99px;background:rgba(255,255,255,.30)}
+  .cam .gslide input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#ff5fa0;border:1.5px solid #fff}
+
+  /* 줌 컨트롤 (왼쪽 가장자리) */
+  .cam .zoomer{
+    position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:5;
+    display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 3px;
+    border-radius:999px;background:rgba(8,6,14,.68);border:1px solid rgba(255,255,255,.15);
+    backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .2s ease
+  }
+  .cam .zoomer button{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:900;line-height:1;color:#efe9ff}
+  .cam .zoomer button:active{background:rgba(255,255,255,.16)}
+  .cam .zoomer #zoomVal{font-size:10px;font-weight:900;letter-spacing:-.04em;color:var(--cyan);font-variant-numeric:tabular-nums}
+  .cam .zoomer #zoomVal.hot{color:var(--gold)}
+  .cam.live .gslide,.cam.live .zoomer{opacity:1;pointer-events:auto}
   .cambar{display:flex;flex-direction:column;gap:8px;margin-top:12px}
   .loc{
     display:flex;align-items:center;gap:8px;padding:11px 13px;border-radius:13px;
@@ -350,7 +387,18 @@
             </div>
 
             <div class="hint">
-              <button id="ghostBtn" type="button">기준 겹쳐보기</button>
+              <button id="ghostBtn" type="button" aria-label="기준 이미지 겹쳐보기 켜기 끄기">👻 55%</button>
+            </div>
+
+            <div class="gslide" aria-hidden="false">
+              <input id="ghostRange" type="range" min="0" max="90" step="1" value="55"
+                     aria-label="기준 이미지 진하기">
+            </div>
+
+            <div class="zoomer" id="zoomer">
+              <button id="zoomIn" type="button" aria-label="확대">＋</button>
+              <button id="zoomVal" type="button" aria-label="줌 배율, 누르면 1배로 초기화">1.0x</button>
+              <button id="zoomOut" type="button" aria-label="축소">－</button>
             </div>
           </div>
 
@@ -544,7 +592,9 @@ var smooth = 0;
 var lastShot = null;         /* 방금 찍은 사진의 점수 */
 var geo = {status:"idle", lat:null, lng:null};  /* idle | asking | ok | denied | unavailable */
 var geoAsked = false;
-var ghostOn = true;
+var ghostVal = 0.55, ghostPrev = 0.55;   /* 기준 이미지 진하기 (0 ~ 0.9) */
+var zoom = 1, zoomCaps = null, zoomTrack = null, zoomHw = 1, hwBusy = false, hwPending = null;
+var pinch = {on:false, dist:0, zoom:1};
 var tabNow = "list";
 
 var $ = function(id){ return document.getElementById(id); };
@@ -693,7 +743,8 @@ function stopLive(){
   if(liveTimer){ clearInterval(liveTimer); liveTimer=null; }
   if(stream){ try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} stream=null; }
   live = false;
-  var v = $("video"); if(v){ v.srcObject = null; }
+  zoomTrack = null; zoomCaps = null; zoomHw = 1; hwBusy = false; hwPending = null;
+  var v = $("video"); if(v){ v.srcObject = null; v.style.transform = ""; }
   $("cam").classList.remove("live");
   $("cam").classList.add("nolive");
   setShootMode(false);
@@ -704,7 +755,17 @@ function startLive(){
   camEl.classList.add("nolive");
   if(live && stream) return;
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ setShootMode(false); return; }
-  navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ideal:"environment"}, width:{ideal:1280}, height:{ideal:1707} }, audio:false })
+  /* 세로 비율을 강제하지 않고 가로 고해상도(1920x1080)를 요청해야
+     안드로이드 카메라가 480p로 폴백하지 않고 센서 최대 해상도를 준다. */
+  var cons = {
+    audio:false,
+    video:{
+      facingMode:{ ideal:"environment" },
+      width:{ ideal:1920 },
+      height:{ ideal:1080 }
+    }
+  };
+  navigator.mediaDevices.getUserMedia(cons)
     .then(function(s){
       stream = s; live = true;
       v.srcObject = s;
@@ -715,10 +776,121 @@ function startLive(){
       camEl.classList.remove("nolive"); camEl.classList.add("live");
       camEl.classList.remove("photo");
       setShootMode(true);
+      setupZoom(s);
+      upgradeStream();
       startLoop();
       primeLive();
     })
     .catch(function(){ live = false; camEl.classList.remove("live"); camEl.classList.add("nolive"); setShootMode(false); });
+}
+
+/* 저해상도로 떨어졌을 때 한 번 더 고해상도를 요구해 본다 (실패해도 무해) */
+function upgradeStream(){
+  if(!stream) return;
+  var t = null; try{ t = stream.getVideoTracks()[0]; }catch(e){}
+  if(!t) return;
+  var st = null; try{ st = t.getSettings(); }catch(e){}
+  if(st && st.width && st.height && st.width*st.height >= 1280*720) return;
+  try{
+    var p = t.applyConstraints({ width:{ideal:1920}, height:{ideal:1080} });
+    if(p && p.catch) p.catch(function(){});
+  }catch(e){}
+}
+
+/* ---------------------------------------------------------------- zoom */
+function clampZoom(z){
+  if(!isFinite(z)) return 1;
+  return Math.max(1, Math.min(4, Math.round(z*10)/10));
+}
+function hwFactor(){
+  if(!zoomCaps) return 1;
+  return Math.min(Math.max(zoom, zoomCaps.min||1), zoomCaps.max||1);
+}
+function digitalScale(){ return zoom / hwFactor(); }
+
+function setupZoom(s){
+  zoomTrack = null; zoomCaps = null; zoomHw = 1; hwBusy = false; hwPending = null;
+  try{
+    var t = s.getVideoTracks()[0];
+    if(!t) { applyZoom(); return; }
+    zoomTrack = t;
+    var c = t.getCapabilities ? t.getCapabilities() : null;
+    if(c && c.zoom && typeof c.zoom.max === "number" && c.zoom.max > (c.zoom.min || 1)){
+      zoomCaps = { min:(c.zoom.min || 1), max:c.zoom.max, step:(c.zoom.step || 0.1) };
+    }
+  }catch(e){ zoomCaps = null; }
+  applyZoom();
+}
+
+function applyZoom(){
+  var ds = digitalScale();
+  var tr = Math.abs(ds - 1) < 0.004 ? "" : "scale(" + ds.toFixed(3) + ")";
+  var v = $("video"), g = $("ghost");
+  if(v) v.style.transform = tr;
+  if(g) g.style.transform = tr;
+  var lab = $("zoomVal");
+  if(lab){
+    lab.textContent = zoom.toFixed(1) + "x";
+    lab.classList.toggle("hot", zoom > 1.001);
+  }
+  applyHw();
+}
+function setZoom(z){ zoom = clampZoom(z); applyZoom(); }
+
+/* 하드웨어 줌: 핀치 중 연속 요청을 한 건씩 순서대로 보낸다 */
+function applyHw(){
+  if(!zoomCaps || !zoomTrack) return;
+  var step = zoomCaps.step || 0.1;
+  var hw = Math.min(Math.max(zoom, zoomCaps.min), zoomCaps.max);
+  hw = Math.round(hw/step)*step;
+  hwPending = hw;
+  if(hwBusy) return;
+  flushHw();
+}
+function flushHw(){
+  if(!zoomCaps || !zoomTrack || hwPending == null) return;
+  var hw = hwPending; hwPending = null;
+  if(Math.abs(hw - zoomHw) < 0.004) return;
+  var p;
+  hwBusy = true;
+  try{ p = zoomTrack.applyConstraints({ advanced:[{ zoom: hw }] }); }
+  catch(e){ hwBusy = false; zoomCaps = null; applyZoom(); return; }
+  if(!p || !p.then){ hwBusy = false; zoomHw = hw; return; }
+  p.then(function(){
+    hwBusy = false;
+    var st = null; try{ st = zoomTrack.getSettings(); }catch(e){}
+    var tol = Math.max(0.14, (zoomCaps ? zoomCaps.step : 0.1));
+    if(st && typeof st.zoom === "number" && Math.abs(st.zoom - hw) > tol){
+      /* 드라이버가 요청을 무시함 → 디지털 줌으로 전환 */
+      zoomCaps = null; zoomTrack = null; zoomHw = 1; hwPending = null; applyZoom(); return;
+    }
+    zoomHw = hw;
+    if(hwPending != null) flushHw();
+  }).catch(function(){
+    hwBusy = false;
+    zoomCaps = null; zoomTrack = null; zoomHw = 1; hwPending = null;
+    applyZoom();
+  });
+}
+
+/* 핀치 줌: 두 손가락 거리 비율로 1.0x ~ 4.0x */
+function touchDist(t){
+  var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
+  return Math.sqrt(dx*dx + dy*dy);
+}
+
+/* 화면에 보이는 영역(3:4 크롭) 안의 정사각형 = 채점/저장 크롭 영역.
+   디지털 줌이면 같은 중심에서 side/zoom 만큼만 잘라낸다. */
+function camCrop(vw, vh){
+  if(!vw || !vh) return {x:0, y:0, side:1};
+  var camEl = $("cam");
+  var ar = 0.75;   /* 3:4 */
+  if(camEl && camEl.clientWidth && camEl.clientHeight) ar = camEl.clientWidth / camEl.clientHeight;
+  var vr = vw / vh, cw, ch;
+  if(vr > ar){ ch = vh; cw = vh * ar; }   /* 영상이 더 넓다 → 좌우를 잘라냄 */
+  else { cw = vw; ch = vw / ar; }         /* 영상이 더 길다 → 위아래를 잘라냄 */
+  var side = Math.min(cw, ch) / Math.max(1, digitalScale());
+  return { x:(vw - side)/2, y:(vh - side)/2, side:side };
 }
 
 /* 카메라가 준비되는 즉시 한 번 채점해 첫 숫자를 바로 띄운다 */
@@ -732,7 +904,7 @@ function primeLive(tries){
   }
   primeRefStats(current).then(function(st){
     if(!st) return;
-    var s = measure(v, v.videoWidth, v.videoHeight);
+    var s = measure(v, v.videoWidth, v.videoHeight, camCrop(v.videoWidth, v.videoHeight));
     if(s==null) return;
     smooth = s;
     paintScore(Math.round(s));
@@ -749,14 +921,17 @@ function setShootMode(isLive){
 function captureFrame(){
   var v = $("video");
   if(!v.videoWidth){ $("say").textContent = "카메라 준비 중이에요"; return; }
-  var vw = v.videoWidth, vh = v.videoHeight;
-  var side = Math.min(vw, vh);
-  var sx = (vw-side)/2, sy = (vh-side)/2;
+  var crop = camCrop(v.videoWidth, v.videoHeight);
+  var out = Math.round(crop.side);
+  if(!(out > 0)){ $("say").textContent = "카메라 준비 중이에요"; return; }
+  out = Math.max(720, Math.min(1440, out));   /* 단변 최대 1440, 최소 1080 목표 */
   var c = document.createElement("canvas");
-  c.width = 720; c.height = 720;
-  c.getContext("2d").drawImage(v, sx, sy, side, side, 0, 0, 720, 720);
+  c.width = out; c.height = out;
+  var ctx = c.getContext("2d");
+  try{ ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; }catch(e){}
+  ctx.drawImage(v, crop.x, crop.y, crop.side, crop.side, 0, 0, out, out);
   var s = measure(c, c.width, c.height);
-  showShot(c.toDataURL("image/jpeg", 0.86), s||0);
+  showShot(c.toDataURL("image/jpeg", 0.92), s||0);
 }
 
 function startLoop(){
@@ -765,7 +940,7 @@ function startLoop(){
     if(!live || tabNow!=="shoot" || !current) return;
     var v = $("video");
     if(!v.videoWidth || v.readyState < 2) return;
-    var s = measure(v, v.videoWidth, v.videoHeight);
+    var s = measure(v, v.videoWidth, v.videoHeight, camCrop(v.videoWidth, v.videoHeight));
     if(s==null) return;
     smooth = smooth ? (smooth*0.62 + s*0.38) : s;
     paintScore(Math.round(smooth));
@@ -781,9 +956,11 @@ function canvas32(){
   if(!CV){ CV = document.createElement("canvas"); CV.width = N; CV.height = N; CX = CV.getContext("2d", {willReadFrequently:true}); }
   return CX;
 }
-function statsOf(src, sw, sh){
-  var side = Math.min(sw, sh);
-  var sx = (sw - side)/2, sy = (sh - side)/2;
+function statsOf(src, sw, sh, crop){
+  var sx, sy, side;
+  if(crop){ sx = crop.x; sy = crop.y; side = crop.side; }
+  else { side = Math.min(sw, sh); sx = (sw - side)/2; sy = (sh - side)/2; }
+  if(!(side > 0)) return null;
   var ctx = canvas32();
   try{
     ctx.clearRect(0,0,N,N);
@@ -871,9 +1048,9 @@ function scoreOf(a, b){
   var v = Math.pow(raw, 0.78) * 100;
   return Math.max(0, Math.min(99, Math.round(v)));
 }
-function measure(src, w, h){
+function measure(src, w, h, crop){
   if(!current) return null;
-  var a = refStats(current), b = statsOf(src, w, h);
+  var a = refStats(current), b = statsOf(src, w, h, crop);
   if(!a || !b) return null;
   return scoreOf(a,b);
 }
@@ -896,15 +1073,32 @@ function sayFor(v){
 }
 
 /* ---------------------------------------------------------- shot flow */
-function setGhost(on){
-  ghostOn = !!on;
-  $("ghost").classList.toggle("on", ghostOn);
-  $("ghostBtn").classList.toggle("on", ghostOn);
+function paintGhost(){
+  var g = $("ghost");
+  if(g){ g.style.opacity = ghostVal; }
+  var r = $("ghostRange");
+  if(r && Math.round(+r.value) !== Math.round(ghostVal*100)) r.value = Math.round(ghostVal*100);
+  var b = $("ghostBtn");
+  if(b){
+    b.textContent = ghostVal > 0.001 ? ("👻 " + Math.round(ghostVal*100) + "%") : "👻 끔";
+    b.classList.toggle("on", ghostVal > 0.001);
+  }
+}
+function setGhostVal(p){
+  ghostVal = Math.max(0, Math.min(0.9, p));
+  paintGhost();
+}
+function restoreGhost(){
+  setGhostVal(ghostPrev > 0.001 ? ghostPrev : 0.55);
+}
+function toggleGhost(){
+  if(ghostVal > 0.001){ ghostPrev = ghostVal; setGhostVal(0); }
+  else { setGhostVal(ghostPrev > 0.001 ? ghostPrev : 0.55); }
 }
 
 function resetShot(){
   lastShot = null; smooth = 0;
-  setGhost(true);
+  restoreGhost();
   $("shotImg").style.display = "none";
   $("shotImg").removeAttribute("src");
   $("cam").classList.remove("photo");
@@ -934,7 +1128,7 @@ function showShot(url, score){
   setShootMode(false);
   paintScore(score);
   $("stampBtn").disabled = !(score>=PASS && canShoot());
-  setGhost(false);
+  setGhostVal(0);
 
   if(score>=PASS && canShoot()){
     saveAndCelebrate(score);
@@ -983,7 +1177,7 @@ function renderPassport(){
 /* ---------------------------------------------------------- wiring */
 function openSpot(s){
   current = s;
-  setGhost(true);
+  restoreGhost();
   primeRefStats(s);
   show("shoot");
 }
@@ -1048,8 +1242,43 @@ $("demoBtn").addEventListener("click", function(){
   }).catch(function(){ $("say").textContent = "기준 이미지를 못 불러왔어요"; });
 });
 $("ghostBtn").addEventListener("click", function(){
-  setGhost(!ghostOn);
+  toggleGhost();
 });
+$("ghostRange").addEventListener("input", function(e){
+  setGhostVal((+e.target.value)/100);
+});
+$("ghostRange").addEventListener("change", function(e){
+  var v = (+e.target.value)/100;
+  if(v > 0.001) ghostPrev = v;
+});
+
+/* ---- 줌 컨트롤 / 핀치 ---- */
+$("zoomIn").addEventListener("click", function(){ setZoom(zoom + 0.5); });
+$("zoomOut").addEventListener("click", function(){ setZoom(zoom - 0.5); });
+$("zoomVal").addEventListener("click", function(){ setZoom(1); });
+(function(){
+  var camEl = $("cam");
+  camEl.addEventListener("touchstart", function(e){
+    if(e.touches.length === 2){
+      pinch.on = true;
+      pinch.dist = touchDist(e.touches);
+      pinch.zoom = zoom;
+      if(e.cancelable) e.preventDefault();
+    }
+  }, {passive:false});
+  camEl.addEventListener("touchmove", function(e){
+    if(!pinch.on) return;
+    if(e.touches.length < 2){ pinch.on = false; return; }
+    var d = touchDist(e.touches);
+    if(pinch.dist < 8) return;
+    setZoom(pinch.zoom * (d / pinch.dist));
+    if(e.cancelable) e.preventDefault();
+  }, {passive:false});
+  camEl.addEventListener("touchend", function(e){
+    if(e.touches.length < 2) pinch.on = false;
+  }, {passive:true});
+  camEl.addEventListener("touchcancel", function(){ pinch.on = false; }, {passive:true});
+})();
 $("resPassport").addEventListener("click", function(){ show("passport"); });
 $("resNext").addEventListener("click", function(){
   var i = SPOTS.indexOf(current);
@@ -1075,7 +1304,8 @@ document.addEventListener("visibilitychange", function(){
 /* boot */
 (function boot(){
   applyTestUI();
-  setGhost(true);
+  paintGhost();
+  applyZoom();
   SPOTS.forEach(function(s){ primeRefStats(s); });
   renderList();
   renderPassport();
