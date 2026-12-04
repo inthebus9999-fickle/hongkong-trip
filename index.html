@@ -126,8 +126,8 @@
     aspect-ratio:3/4;border:1px solid var(--line2);
   }
   .cam video,.cam .shotimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-  .cam .ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s;pointer-events:none;mix-blend-mode:screen}
-  .cam .ghost.on{opacity:.38}
+  .cam .ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .22s;pointer-events:none;mix-blend-mode:normal}
+  .cam .ghost.on{opacity:.42;mix-blend-mode:normal}
   .cam .refbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s;pointer-events:none}
   .cam.nolive:not(.photo) .refbg{opacity:.30}
   .cam .scrim{position:absolute;inset:0;background:
@@ -339,7 +339,7 @@
             </div>
 
             <div class="gauge">
-              <div class="num"><span id="scoreNum">0</span><small>%</small></div>
+              <div class="num"><span id="scoreNum">–</span><small>%</small></div>
               <div class="bar"><i id="scoreBar"></i><u></u></div>
               <div class="lab">일치율 · 기준선 75%</div>
             </div>
@@ -544,7 +544,7 @@ var smooth = 0;
 var lastShot = null;         /* 방금 찍은 사진의 점수 */
 var geo = {status:"idle", lat:null, lng:null};  /* idle | asking | ok | denied | unavailable */
 var geoAsked = false;
-var ghostOn = false;
+var ghostOn = true;
 var tabNow = "list";
 
 var $ = function(id){ return document.getElementById(id); };
@@ -679,6 +679,7 @@ function enterShoot(spot){
   $("refTip").textContent = spot.tip;
   $("ghost").src = spot.img;
   $("refBg").src = spot.img;
+  primeRefStats(spot);
   $("honestNote").textContent = spot.note;
   $("demoNote").textContent = "샘플 일러스트끼리 채점하면 99%가 나와요. 실제 사진과는 점수가 낮게 나오는 게 정상이에요.";
   resetShot();
@@ -707,12 +708,35 @@ function startLive(){
     .then(function(s){
       stream = s; live = true;
       v.srcObject = s;
+      /* 첫 숫자가 늦게 뜨지 않도록 메타데이터/재생 시점에 바로 1회 측정 */
+      v.onloadedmetadata = function(){ primeLive(); };
+      v.onplaying = function(){ primeLive(); };
       var p = v.play(); if(p && p.catch) p.catch(function(){});
       camEl.classList.remove("nolive"); camEl.classList.add("live");
+      camEl.classList.remove("photo");
       setShootMode(true);
       startLoop();
+      primeLive();
     })
     .catch(function(){ live = false; camEl.classList.remove("live"); camEl.classList.add("nolive"); setShootMode(false); });
+}
+
+/* 카메라가 준비되는 즉시 한 번 채점해 첫 숫자를 바로 띄운다 */
+function primeLive(tries){
+  tries = tries || 0;
+  if(!live || tabNow!=="shoot" || !current) return;
+  var v = $("video");
+  if(!v || !v.videoWidth || v.readyState < 2){
+    if(tries < 20) setTimeout(function(){ primeLive(tries+1); }, 120);
+    return;
+  }
+  primeRefStats(current).then(function(st){
+    if(!st) return;
+    var s = measure(v, v.videoWidth, v.videoHeight);
+    if(s==null) return;
+    smooth = s;
+    paintScore(Math.round(s));
+  });
 }
 
 /* 실시간 카메라가 되면 촬영 버튼은 셔터가 되고, 아니면 폰 카메라(파일 입력)를 연다 */
@@ -737,15 +761,17 @@ function captureFrame(){
 
 function startLoop(){
   if(liveTimer) clearInterval(liveTimer);
-  liveTimer = setInterval(function(){
+  var tick = function(){
     if(!live || tabNow!=="shoot" || !current) return;
     var v = $("video");
-    if(!v.videoWidth) return;
+    if(!v.videoWidth || v.readyState < 2) return;
     var s = measure(v, v.videoWidth, v.videoHeight);
     if(s==null) return;
     smooth = smooth ? (smooth*0.62 + s*0.38) : s;
     paintScore(Math.round(smooth));
-  }, 380);
+  };
+  tick();
+  liveTimer = setInterval(tick, 380);
 }
 
 /* ---------------------------------------------------------- scoring core */
@@ -808,6 +834,7 @@ function inter(a,b){
   var s=0; for(var i=0;i<a.length;i++) s += Math.min(a[i],b[i]); return s;
 }
 var refCache = {};
+var refStatsCache = {};   /* spot.id → 기준 이미지 특징값 1회 계산 캐시 */
 function loadRef(spot){
   if(refCache[spot.id]) return Promise.resolve(refCache[spot.id]);
   return new Promise(function(res, rej){
@@ -817,10 +844,22 @@ function loadRef(spot){
     im.src = spot.img;
   });
 }
+function primeRefStats(spot){
+  if(!spot) return Promise.resolve(null);
+  if(refStatsCache[spot.id]) return Promise.resolve(refStatsCache[spot.id]);
+  return loadRef(spot).then(function(im){
+    var st = statsOf(im, im.naturalWidth, im.naturalHeight);
+    if(st) refStatsCache[spot.id] = st;
+    return st;
+  }).catch(function(){ return null; });
+}
 function refStats(spot){
+  if(refStatsCache[spot.id]) return refStatsCache[spot.id];
   var im = refCache[spot.id];
   if(!im || !im.naturalWidth) return null;
-  return statsOf(im, im.naturalWidth, im.naturalHeight);
+  var st = statsOf(im, im.naturalWidth, im.naturalHeight);
+  if(st) refStatsCache[spot.id] = st;
+  return st;
 }
 function scoreOf(a, b){
   if(!a || !b) return 0;
@@ -857,8 +896,15 @@ function sayFor(v){
 }
 
 /* ---------------------------------------------------------- shot flow */
+function setGhost(on){
+  ghostOn = !!on;
+  $("ghost").classList.toggle("on", ghostOn);
+  $("ghostBtn").classList.toggle("on", ghostOn);
+}
+
 function resetShot(){
   lastShot = null; smooth = 0;
+  setGhost(true);
   $("shotImg").style.display = "none";
   $("shotImg").removeAttribute("src");
   $("cam").classList.remove("photo");
@@ -888,7 +934,7 @@ function showShot(url, score){
   setShootMode(false);
   paintScore(score);
   $("stampBtn").disabled = !(score>=PASS && canShoot());
-  $("ghost").classList.remove("on"); ghostOn = false; $("ghostBtn").classList.remove("on");
+  setGhost(false);
 
   if(score>=PASS && canShoot()){
     saveAndCelebrate(score);
@@ -937,6 +983,8 @@ function renderPassport(){
 /* ---------------------------------------------------------- wiring */
 function openSpot(s){
   current = s;
+  setGhost(true);
+  primeRefStats(s);
   show("shoot");
 }
 
@@ -982,7 +1030,7 @@ $("shootBtn").addEventListener("click", function(ev){
 });
 $("retakeBtn").addEventListener("click", function(){
   resetShot();
-  if(live){ $("cam").classList.remove("nolive"); $("cam").classList.add("live"); }
+  if(live){ $("cam").classList.remove("nolive"); $("cam").classList.add("live"); primeLive(); }
   else { startLive(); }
 });
 $("stampBtn").addEventListener("click", function(){
@@ -1000,9 +1048,7 @@ $("demoBtn").addEventListener("click", function(){
   }).catch(function(){ $("say").textContent = "기준 이미지를 못 불러왔어요"; });
 });
 $("ghostBtn").addEventListener("click", function(){
-  ghostOn = !ghostOn;
-  $("ghost").classList.toggle("on", ghostOn);
-  this.classList.toggle("on", ghostOn);
+  setGhost(!ghostOn);
 });
 $("resPassport").addEventListener("click", function(){ show("passport"); });
 $("resNext").addEventListener("click", function(){
@@ -1029,7 +1075,8 @@ document.addEventListener("visibilitychange", function(){
 /* boot */
 (function boot(){
   applyTestUI();
-  SPOTS.forEach(function(s){ loadRef(s).catch(function(){}); });
+  setGhost(true);
+  SPOTS.forEach(function(s){ primeRefStats(s); });
   renderList();
   renderPassport();
   var t = null; try{ t = sessionStorage.getItem("hka_tab"); }catch(e){}
