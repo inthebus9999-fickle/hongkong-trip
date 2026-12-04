@@ -10,8 +10,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
-  "background_color": "#07060c",
-  "theme_color": "#07060c",
+  "background_color": "#fbf8ff",
+  "theme_color": "#fbf8ff",
   "categories": ["travel", "photo", "entertainment"],
   "icons": [
     {

@@ -4,20 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>홍콩 영화 앵글 여권</title>
-<meta name="theme-color" content="#07060c">
+<meta name="theme-color" content="#fbf8ff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="홍콩 앵글 여권">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <style>
   :root{
-    --bg:#07060c; --bg2:#0c0a14; --card:#121020; --card2:#17142a;
-    --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
-    --pink:#ff2e88; --cyan:#25e6dc; --gold:#ffd166; --green:#5ef2a0;
-    --txt:#f5f2ff; --dim:#a49dc0; --dim2:#6f6889;
+    --bg:#fbf8ff; --bg2:#f3eeff; --card:#ffffff; --card2:#fdfaff;
+    --line:rgba(120,95,160,.14); --line2:rgba(120,95,160,.24);
+    --pink:#f4729e; --pink-lt:#ffa8c4; --mint:#6fd8cf; --gold:#f6c453; --green:#57c785;
+    --pink-ink:#c2447a; --mint-ink:#1f9b91; --gold-ink:#a97b16; --green-ink:#2b8a5a;
+    --txt:#2b2438; --dim:#6e6485; --dim2:#9b91b3;
     --r:18px;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
@@ -28,8 +29,9 @@
     letter-spacing:-.01em; line-height:1.45;
     min-height:100dvh;
     background-image:
-      radial-gradient(90% 45% at 88% -6%, rgba(255,46,136,.20), transparent 60%),
-      radial-gradient(70% 40% at 0% 4%, rgba(37,230,220,.14), transparent 62%);
+      radial-gradient(90% 45% at 88% -6%, rgba(255,168,196,.34), transparent 60%),
+      radial-gradient(70% 40% at 0% 4%, rgba(111,216,207,.26), transparent 62%),
+      radial-gradient(80% 50% at 50% 110%, rgba(246,196,83,.18), transparent 66%);
     background-attachment:fixed;
   }
   h1,h2,h3,p{margin:0}
@@ -42,7 +44,7 @@
     position:sticky;top:0;z-index:30;
     padding:calc(10px + env(safe-area-inset-top)) 0 10px;
     display:flex;align-items:center;gap:10px;
-    background:linear-gradient(180deg, rgba(7,6,12,.96) 62%, rgba(7,6,12,0));
+    background:linear-gradient(180deg, rgba(251,248,255,.97) 62%, rgba(251,248,255,0));
     backdrop-filter:blur(10px);
   }
   .brand{display:flex;align-items:baseline;gap:8px;min-width:0}
@@ -51,9 +53,10 @@
   .chip{
     margin-left:auto;flex:0 0 auto;display:flex;align-items:center;gap:6px;
     padding:7px 12px;border-radius:999px;border:1px solid var(--line2);
-    background:rgba(255,255,255,.05);font-size:12px;font-weight:700;
+    background:rgba(255,255,255,.86);font-size:12px;font-weight:700;
+    box-shadow:0 6px 16px -14px rgba(90,70,120,.8);
   }
-  .chip b{color:var(--gold)}
+  .chip b{color:var(--pink-ink)}
   .views{position:relative}
   .view{display:none;animation:fade .22s ease}
   .view.on{display:block}
@@ -61,41 +64,45 @@
 
   /* ---------- shared bits ---------- */
   .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim2);font-weight:700}
-  .card{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--r)}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    box-shadow:0 14px 34px -30px rgba(90,70,120,.75);
+  }
   .badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:6px;letter-spacing:-.02em}
-  .badge.film{background:rgba(255,46,136,.16);color:#ff85b8;border:1px solid rgba(255,46,136,.34)}
-  .badge.mood{background:rgba(37,230,220,.13);color:#7df0e8;border:1px solid rgba(37,230,220,.3)}
-  .badge.ok{background:rgba(94,242,160,.14);color:#8bf7bb;border:1px solid rgba(94,242,160,.3)}
+  .badge.film{background:rgba(255,168,196,.30);color:var(--pink-ink);border:1px solid rgba(244,114,158,.40)}
+  .badge.mood{background:rgba(111,216,207,.26);color:var(--mint-ink);border:1px solid rgba(111,216,207,.50)}
+  .badge.ok{background:rgba(87,199,133,.20);color:var(--green-ink);border:1px solid rgba(87,199,133,.42)}
   .btn{
     display:flex;align-items:center;justify-content:center;gap:7px;
     width:100%;min-height:52px;border-radius:14px;font-weight:800;font-size:15px;
-    border:1px solid var(--line2);background:rgba(255,255,255,.055);
+    border:1px solid var(--line2);background:#fff;color:var(--txt);
+    box-shadow:0 8px 20px -20px rgba(90,70,120,.9);
     transition:transform .08s ease, opacity .15s ease;
   }
   .btn:active{transform:scale(.985)}
   .btn.primary{
-    background:linear-gradient(120deg,#ff2e88,#ff5fa0 46%,#ff8fc0);
-    color:#180110;border:0;box-shadow:0 10px 30px -12px rgba(255,46,136,.9);
+    background:linear-gradient(120deg,#ffc2d8,#ffa8c4 46%,#ffb9cf);
+    color:#5a1338;border:0;box-shadow:0 12px 26px -16px rgba(244,114,158,.9);
   }
-  .btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--txt)}
-  .btn[disabled]{opacity:.36;box-shadow:none}
+  .btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--txt);box-shadow:none}
+  .btn[disabled]{opacity:.4;box-shadow:none}
   .btn.sm{min-height:42px;font-size:13px;border-radius:11px;width:auto;padding:0 14px}
 
   /* ---------- list view ---------- */
   .hero{padding:6px 2px 14px}
   .hero h1{font-size:26px;font-weight:900;letter-spacing:-.045em;line-height:1.2}
-  .hero h1 em{font-style:normal;background:linear-gradient(96deg,var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero h1 em{font-style:normal;background:linear-gradient(96deg,var(--pink),var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent}
   .hero p{color:var(--dim);font-size:13px;margin-top:7px}
   .testbar{
     display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:14px;
-    border:1px dashed var(--line2);background:rgba(255,209,102,.05);margin-bottom:14px;
+    border:1px dashed var(--line2);background:rgba(246,196,83,.14);margin-bottom:14px;
   }
   .testbar .t{flex:1;min-width:0}
   .testbar .t b{display:block;font-size:12.5px}
   .testbar .t i{display:block;font-style:normal;font-size:11px;color:var(--dim2);margin-top:1px}
-  .sw{position:relative;flex:0 0 auto;width:48px;height:28px;border-radius:999px;background:#2a2540;border:1px solid var(--line2);transition:.18s}
-  .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#8d86a8;transition:.18s}
-  .sw.on{background:linear-gradient(120deg,#ff2e88,#ff7ab0);border-color:transparent}
+  .sw{position:relative;flex:0 0 auto;width:48px;height:28px;border-radius:999px;background:#ece6f8;border:1px solid var(--line2);transition:.18s}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#bdb1d6;transition:.18s}
+  .sw.on{background:linear-gradient(120deg,#ffb3cd,#ff9ec0);border-color:transparent}
   .sw.on::after{left:23px;background:#fff}
   .zone{margin:18px 2px 8px;display:flex;align-items:center;gap:8px}
   .zone b{font-size:12.5px;font-weight:800}
@@ -106,31 +113,31 @@
     display:grid;grid-template-columns:76px 1fr auto;gap:12px;align-items:center;
     padding:10px;text-align:left;width:100%;
   }
-  .spot .thumb{position:relative;width:76px;height:76px;border-radius:12px;overflow:hidden;background:#0a0812}
+  .spot .thumb{position:relative;width:76px;height:76px;border-radius:12px;overflow:hidden;background:#f4effc}
   .spot .thumb img{width:100%;height:100%;object-fit:cover;display:block}
   .spot .thumb .smp{position:absolute;left:4px;bottom:4px;font-size:7.5px;font-weight:800;letter-spacing:0;
-    background:rgba(0,0,0,.66);color:#d6cfea;padding:1px 3px;border-radius:3px;line-height:1.2}
+    background:rgba(74,58,96,.62);color:#fbf6ff;padding:1px 3px;border-radius:3px;line-height:1.2}
   .spot .mid{min-width:0}
   .spot .nm{font-size:15px;font-weight:800;letter-spacing:-.03em;display:flex;align-items:center;gap:5px}
   .spot .zh{font-size:11px;color:var(--dim2);margin-top:1px}
   .spot .mv{font-size:11.5px;color:var(--dim);margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .spot .dist{font-size:11px;color:var(--cyan);margin-top:4px;font-weight:700}
+  .spot .dist{font-size:11px;color:var(--mint-ink);margin-top:4px;font-weight:700}
   .spot .right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
   .stampmark{
     width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
-    border:1.5px dashed rgba(255,255,255,.22);font-size:13px;color:var(--dim2);
+    border:1.5px dashed rgba(120,95,160,.30);font-size:13px;color:var(--dim2);
   }
-  .stampmark.done{border:1.5px solid transparent;background:linear-gradient(120deg,rgba(255,46,136,.9),rgba(37,230,220,.75));color:#0b0510;font-size:15px}
+  .stampmark.done{border:1.5px solid transparent;background:linear-gradient(120deg,#ffb3cd,#a9ece6);color:#5a1f3c;font-size:15px}
   .arrow{color:var(--dim2);font-size:15px}
 
   /* ---------- shoot view ---------- */
   .shoothead{display:flex;align-items:center;gap:10px;padding:4px 2px 12px}
-  .back{width:38px;height:38px;border-radius:12px;border:1px solid var(--line2);display:grid;place-items:center;font-size:16px;flex:0 0 auto}
+  .back{width:38px;height:38px;border-radius:12px;border:1px solid var(--line2);display:grid;place-items:center;font-size:16px;flex:0 0 auto;background:#fff}
   .shoothead .t{min-width:0;flex:1}
   .shoothead .t b{display:block;font-size:15px;font-weight:800;letter-spacing:-.03em}
   .shoothead .t span{font-size:11px;color:var(--dim2)}
   .cam{
-    position:relative;border-radius:20px;overflow:hidden;background:#050409;
+    position:relative;border-radius:20px;overflow:hidden;background:#241d33;
     aspect-ratio:3/4;border:1px solid var(--line2);
   }
   .cam video,.cam .shotimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -139,8 +146,8 @@
   .cam .refbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s;pointer-events:none}
   .cam.nolive:not(.photo) .refbg{opacity:.30}
   .cam .scrim{position:absolute;inset:0;background:
-    linear-gradient(180deg, rgba(4,3,8,.72), transparent 26%, transparent 55%, rgba(4,3,8,.82));pointer-events:none}
-  .cam .fallback{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:var(--dim)}
+    linear-gradient(180deg, rgba(36,29,51,.72), transparent 26%, transparent 55%, rgba(36,29,51,.82));pointer-events:none}
+  .cam .fallback{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:#e5dcf7}
   .cam.nolive .fallback{display:grid}
   .cam.nolive video{display:none}
   .cam.photo .fallback{display:none}
@@ -149,7 +156,7 @@
   .fallback .fi{font-size:34px;margin-bottom:8px}
   .fallback p{font-size:12.5px;max-width:250px}
   .reticle{position:absolute;inset:16% 14%;pointer-events:none}
-  .reticle i{position:absolute;width:22px;height:22px;border:2px solid rgba(255,255,255,.55);border-radius:3px}
+  .reticle i{position:absolute;width:22px;height:22px;border:2px solid rgba(255,255,255,.62);border-radius:3px}
   .reticle i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0}
   .reticle i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0}
   .reticle i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0}
@@ -157,34 +164,15 @@
   .gauge{
     position:absolute;top:12px;left:50%;transform:translateX(-50%);
     display:flex;flex-direction:column;align-items:center;gap:6px;
-    padding:8px 14px 9px;border-radius:16px;background:rgba(8,6,14,.66);
-    border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);min-width:150px
+    padding:8px 14px 9px;border-radius:16px;background:rgba(38,30,54,.62);
+    border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(8px);min-width:150px
   }
   .gauge .num{font-size:26px;font-weight:900;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
-  .gauge .num small{font-size:12px;font-weight:800;color:var(--dim);margin-left:2px}
-  .gauge .bar{position:relative;width:126px;height:6px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
-  .gauge .bar i{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:99px;background:linear-gradient(90deg,#ff2e88,#ffd166,#25e6dc);transition:width .25s}
-  .gauge .bar u{position:absolute;top:-3px;bottom:-3px;left:75%;width:2px;background:rgba(255,255,255,.85);border-radius:2px}
-  .gauge .lab{font-size:9.5px;color:var(--dim);letter-spacing:.04em;font-weight:700}
-  .mascot{position:absolute;left:12px;bottom:12px;display:flex;align-items:flex-end;gap:7px;max-width:74%}
-  .mascot .face{
-    width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;flex:0 0 auto;
-    background:radial-gradient(circle at 32% 26%, #2b2450, #100d1e);
-    border:2px solid rgba(37,230,220,.6);box-shadow:0 0 18px -4px rgba(37,230,220,.7);
-    animation:bob 2.6s ease-in-out infinite;
-  }
-  @keyframes bob{50%{transform:translateY(-4px)}}
-  .mascot .say{
-    font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:12px 12px 12px 4px;
-    background:rgba(10,8,18,.84);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(6px)
-  }
-  .cam .hint{position:absolute;right:12px;bottom:14px;display:flex;gap:6px}
-  .cam .hint button{
-    font-size:10.5px;font-weight:800;padding:6px 9px;border-radius:9px;
-    background:rgba(10,8,18,.7);border:1px solid rgba(255,255,255,.16);color:#e9e3ff
-  }
-  .cam .hint button.on{border-color:var(--cyan);color:var(--cyan)}
-  .cam .hint button{min-width:74px;font-variant-numeric:tabular-nums}
+  .gauge .num small{font-size:12px;font-weight:800;color:rgba(255,255,255,.72);margin-left:2px}
+  .gauge .bar{position:relative;width:126px;height:6px;border-radius:99px;background:rgba(255,255,255,.26);overflow:hidden}
+  .gauge .bar i{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:99px;background:linear-gradient(90deg,#ffa8c4,#f6c453,#7fe6dc);transition:width .25s}
+  .gauge .bar u{position:absolute;top:-3px;bottom:-3px;left:70%;width:2px;background:rgba(255,255,255,.9);border-radius:2px}
+  .gauge .lab{font-size:9.5px;color:rgba(255,255,255,.74);letter-spacing:.04em;font-weight:700}
 
   /* 세로 가이드 진하기 슬라이더 (오른쪽 가장자리) */
   .cam .gslide{
@@ -199,39 +187,49 @@
     touch-action:none;cursor:pointer
   }
   .cam .gslide input::-webkit-slider-runnable-track{
-    height:4px;border-radius:99px;background:rgba(255,255,255,.30);box-shadow:0 0 0 1px rgba(0,0,0,.32)
+    height:4px;border-radius:99px;background:rgba(255,255,255,.38);box-shadow:0 0 0 1px rgba(0,0,0,.18)
   }
   .cam .gslide input::-webkit-slider-thumb{
     -webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;
-    background:linear-gradient(140deg,#ff2e88,#ff9cc4);border:1.5px solid rgba(255,255,255,.94);
-    box-shadow:0 0 12px rgba(255,46,136,.9)
+    background:linear-gradient(140deg,#ffc2d8,#ff9ec0);border:1.5px solid rgba(255,255,255,.95);
+    box-shadow:0 0 10px rgba(255,168,196,.85)
   }
-  .cam .gslide input::-moz-range-track{height:4px;border-radius:99px;background:rgba(255,255,255,.30)}
-  .cam .gslide input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#ff5fa0;border:1.5px solid #fff}
+  .cam .gslide input::-moz-range-track{height:4px;border-radius:99px;background:rgba(255,255,255,.38)}
+  .cam .gslide input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#ffa8c4;border:1.5px solid #fff}
+  /* 슬라이더 바로 아래 작은 숫자 배지 (탭하면 0% ↔ 직전 값) */
+  .cam .gval{
+    position:absolute;right:2px;top:calc(50% + 88px);z-index:6;
+    width:28px;padding:2px 0;border-radius:7px;text-align:center;
+    font-size:10px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+    color:#fdfbff;background:rgba(38,30,54,.58);border:1px solid rgba(255,255,255,.22);
+    opacity:0;pointer-events:none;transition:opacity .2s ease, background .15s
+  }
+  .cam .gval.off{color:rgba(255,255,255,.62)}
+  .cam.live .gval{opacity:1;pointer-events:auto}
 
   /* 줌 컨트롤 (왼쪽 가장자리) */
   .cam .zoomer{
     position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:5;
     display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 3px;
-    border-radius:999px;background:rgba(8,6,14,.68);border:1px solid rgba(255,255,255,.15);
+    border-radius:999px;background:rgba(38,30,54,.58);border:1px solid rgba(255,255,255,.22);
     backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .2s ease
   }
-  .cam .zoomer button{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:900;line-height:1;color:#efe9ff}
+  .cam .zoomer button{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:900;line-height:1;color:#fdfbff}
   .cam .zoomer button:active{background:rgba(255,255,255,.16)}
-  .cam .zoomer #zoomVal{font-size:10px;font-weight:900;letter-spacing:-.04em;color:var(--cyan);font-variant-numeric:tabular-nums}
-  .cam .zoomer #zoomVal.hot{color:var(--gold)}
+  .cam .zoomer #zoomVal{font-size:10px;font-weight:900;letter-spacing:-.04em;color:#7fe6dc;font-variant-numeric:tabular-nums}
+  .cam .zoomer #zoomVal.hot{color:#f8cf74}
   .cam.live .gslide,.cam.live .zoomer{opacity:1;pointer-events:auto}
   .cambar{display:flex;flex-direction:column;gap:8px;margin-top:12px}
   .loc{
     display:flex;align-items:center;gap:8px;padding:11px 13px;border-radius:13px;
-    background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:12px
+    background:#fff;border:1px solid var(--line);font-size:12px
   }
   .loc b{font-weight:800}
   .loc .dot{width:7px;height:7px;border-radius:50%;background:var(--dim2);flex:0 0 auto}
-  .loc.ok .dot{background:var(--green);box-shadow:0 0 10px var(--green)}
-  .loc.bad .dot{background:var(--pink);box-shadow:0 0 10px var(--pink)}
-  .loc .act{margin-left:auto;font-size:11px;font-weight:800;color:var(--cyan);flex:0 0 auto}
-  .refstrip{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+  .loc.ok .dot{background:var(--green);box-shadow:0 0 8px var(--green)}
+  .loc.bad .dot{background:var(--pink);box-shadow:0 0 8px var(--pink)}
+  .loc .act{margin-left:auto;font-size:11px;font-weight:800;color:var(--mint-ink);flex:0 0 auto}
+  .refstrip{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:13px;background:#fff;border:1px solid var(--line)}
   .refstrip img{width:40px;height:52px;object-fit:cover;border-radius:7px;flex:0 0 auto}
   .refstrip .t{min-width:0}
   .refstrip .t b{font-size:11px;display:block;color:var(--dim)}
@@ -240,25 +238,69 @@
   .notebox{font-size:11px;color:var(--dim2);line-height:1.55;padding:0 4px}
   .result{
     display:none;margin-top:12px;padding:14px;border-radius:16px;
-    border:1px solid rgba(94,242,160,.34);background:linear-gradient(160deg,rgba(94,242,160,.10),rgba(37,230,220,.06))
+    border:1px solid rgba(87,199,133,.44);background:linear-gradient(160deg,rgba(87,199,133,.12),rgba(111,216,207,.10))
   }
   .result.on{display:block}
   .result h3{font-size:14px;font-weight:900;letter-spacing:-.03em}
   .result p{font-size:11.5px;color:var(--dim);margin-top:3px}
   .result .row{display:flex;gap:8px;margin-top:11px}
 
+  /* ---------- map view ---------- */
+  .mapintro{padding:2px 2px 10px}
+  .mapintro h1{font-size:23px;font-weight:900;letter-spacing:-.045em}
+  .mapintro p{font-size:12px;color:var(--dim);margin-top:5px}
+  .outchips{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 9px}
+  .outchips:empty{display:none}
+  .outchips .outlab{font-size:10.5px;font-weight:800;color:var(--dim2)}
+  .outchip{font-size:11.5px;font-weight:800;padding:7px 11px;border-radius:999px;border:1px dashed rgba(244,114,158,.5);background:#fff;color:var(--pink-ink)}
+  .mapwrap{padding:7px;overflow:hidden}
+  #hkmapsvg{display:block;width:100%;height:auto;border-radius:13px;background:#eaf5fd}
+  .sea{fill:#eaf5fd}
+  .land{fill:#e7f4ec;stroke:#c3dfd1;stroke-width:1.6;stroke-linejoin:round}
+  .land.isle{fill:#edf7f1;stroke:#cfe6d9;stroke-width:1.2}
+  .label{font-size:13px;font-weight:800;fill:#8b80a6;letter-spacing:-.01em}
+  .label.sm{font-size:11px;fill:#a397bb}
+  .label.sea{font-size:10px;fill:#93bdd4;letter-spacing:.16em;font-weight:800}
+  .pin{cursor:pointer}
+  .pin .hit{fill:transparent}
+  .pin .halo{fill:rgba(244,114,158,.22);stroke:rgba(244,114,158,.45);stroke-width:1.2;opacity:0;transition:opacity .15s}
+  .pin .pinbody{fill:#ff9ec0;stroke:#fff;stroke-width:2.8;transition:r .15s}
+  .pin.done .pinbody{fill:#57c785;stroke:#fff}
+  .pin .chk{font-size:11px;font-weight:900;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+  .pin .lbl{font-size:12px;font-weight:800;fill:#4a3f63;text-anchor:middle;opacity:0;transition:opacity .15s;paint-order:stroke;stroke:#fff;stroke-width:3.5;stroke-linejoin:round}
+  .pin.sel .lbl{opacity:1}
+  .pin.sel .halo{opacity:1}
+  .pin.sel .pinbody{stroke:#c2447a;stroke-width:3}
+  .pin .leader{stroke:rgba(120,95,160,.5);stroke-width:1.4;stroke-dasharray:3 3}
+  .maplegend{display:flex;gap:14px;padding:8px 5px 1px;font-size:10.5px;color:var(--dim);font-weight:700}
+  .maplegend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+  .maplegend .k1{background:#ff9ec0}
+  .maplegend .k2{background:#57c785}
+
+  .mapcard{display:grid;grid-template-columns:88px 1fr;gap:12px;padding:11px;margin-top:12px;align-items:start}
+  .mapcard.empty{display:block;text-align:center;color:var(--dim);font-size:12px;padding:22px 14px;line-height:1.6}
+  .mapcard img.mcimg{width:88px;height:110px;object-fit:cover;border-radius:11px;display:block;background:#f4effc}
+  .mapcard .mcbody{min-width:0}
+  .mapcard .mcname{font-size:15px;font-weight:900;letter-spacing:-.03em;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .mapcard .mczh{font-size:11px;color:var(--dim2);margin-top:2px}
+  .mapcard .mcmv{font-size:11.5px;color:var(--dim);margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .mapcard .mctip{font-size:11.5px;color:var(--txt);margin-top:6px;line-height:1.5}
+  .mapcard .mcdist{font-size:11px;color:var(--mint-ink);font-weight:800;margin-top:6px}
+  .mapcard .mcstamp{font-size:11px;color:var(--green-ink);font-weight:800;margin-top:6px}
+  .mapcard .mcgo{grid-column:1 / -1;margin-top:11px}
+
   /* ---------- passport ---------- */
   .pp{
     position:relative;border-radius:22px;padding:18px 16px 16px;overflow:hidden;
     background:
-      radial-gradient(120% 80% at 100% 0%, rgba(255,46,136,.18), transparent 55%),
-      radial-gradient(90% 70% at 0% 100%, rgba(37,230,220,.14), transparent 60%),
-      linear-gradient(150deg,#131024,#0b0916 60%,#120e22);
-    border:1px solid rgba(255,255,255,.14);
-    box-shadow:0 30px 70px -40px rgba(255,46,136,.55), inset 0 1px 0 rgba(255,255,255,.08);
+      radial-gradient(120% 80% at 100% 0%, rgba(255,168,196,.34), transparent 55%),
+      radial-gradient(90% 70% at 0% 100%, rgba(111,216,207,.28), transparent 60%),
+      linear-gradient(150deg,#ffffff,#fdfaff 60%,#f8f2ff);
+    border:1px solid var(--line);
+    box-shadow:0 24px 50px -40px rgba(90,70,120,.9), inset 0 1px 0 rgba(255,255,255,.9);
   }
   .pp::before{
-    content:"";position:absolute;inset:8px;border-radius:16px;border:1px dashed rgba(255,255,255,.14);pointer-events:none
+    content:"";position:absolute;inset:8px;border-radius:16px;border:1px dashed rgba(120,95,160,.20);pointer-events:none
   }
   .pp .head{display:flex;align-items:flex-start;gap:12px;position:relative}
   .pp .head .t b{display:block;font-size:11px;letter-spacing:.22em;color:var(--dim2);font-weight:800}
@@ -268,26 +310,26 @@
   .pp .count b{font-size:30px;font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
   .pp .count b span{font-size:15px;color:var(--dim2);font-weight:800}
   .pp .count i{display:block;font-style:normal;font-size:9.5px;color:var(--dim2);letter-spacing:.18em;font-weight:800}
-  .ppbar{height:7px;border-radius:99px;background:rgba(255,255,255,.1);margin:14px 0 4px;overflow:hidden;position:relative}
-  .ppbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pink),var(--gold),var(--cyan));transition:width .4s}
+  .ppbar{height:7px;border-radius:99px;background:rgba(120,95,160,.14);margin:14px 0 4px;overflow:hidden;position:relative}
+  .ppbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffa8c4,#f6c453,#6fd8cf);transition:width .4s}
   .slots{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:14px;position:relative}
   .slot{
-    display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:13px;min-height:64px;
-    border:1px dashed rgba(255,255,255,.16);background:rgba(255,255,255,.025)
+    display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:13px;min-height:64px;text-align:left;
+    border:1px dashed rgba(120,95,160,.24);background:rgba(255,255,255,.6)
   }
   .slot .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:16px;flex:0 0 auto;
-    border:1px dashed rgba(255,255,255,.2);color:var(--dim2)}
+    border:1px dashed rgba(120,95,160,.30);color:var(--dim2)}
   .slot .tx{min-width:0}
   .slot .tx b{font-size:11.5px;font-weight:800;display:block;letter-spacing:-.02em}
   .slot .tx span{font-size:9.5px;color:var(--dim2);display:block;margin-top:1px}
-  .slot.done{border:1px solid rgba(255,46,136,.5);background:linear-gradient(120deg,rgba(255,46,136,.13),rgba(37,230,220,.08))}
-  .slot.done .ic{border:1.5px solid transparent;background:linear-gradient(120deg,#ff2e88,#25e6dc);color:#0b0510;font-size:16px;
-    box-shadow:0 0 16px -4px rgba(255,46,136,.9)}
-  .slot.done .tx b{color:#fff}
-  .slot.done .tx span{color:#ffb6d4}
+  .slot.done{border:1px solid rgba(244,114,158,.44);background:linear-gradient(120deg,rgba(255,168,196,.16),rgba(111,216,207,.14))}
+  .slot.done .ic{border:1.5px solid transparent;background:linear-gradient(120deg,#ffb3cd,#9fe8e1);color:#5a1f3c;font-size:16px;
+    box-shadow:0 6px 16px -10px rgba(244,114,158,.9)}
+  .slot.done .tx b{color:var(--txt)}
+  .slot.done .tx span{color:var(--pink-ink)}
   .slot.empty .ic{font-size:13px}
   .pp .foot{margin-top:14px;font-size:9.5px;color:var(--dim2);line-height:1.6;position:relative}
-  .pp .foot b{color:#cfc7e6;font-weight:700}
+  .pp .foot b{color:#4a3f63;font-weight:700}
   .pptools{display:flex;gap:8px;margin-top:14px}
   .resetwrap{margin-top:10px}
   .confirm{display:none;gap:8px;margin-top:8px}
@@ -301,23 +343,23 @@
   nav.tabs{
     position:fixed;left:0;right:0;bottom:0;z-index:40;
     padding:8px 12px calc(8px + env(safe-area-inset-bottom));
-    background:linear-gradient(180deg,rgba(7,6,12,.55),rgba(7,6,12,.97) 40%);
-    backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.07)
+    background:linear-gradient(180deg,rgba(251,248,255,.70),rgba(251,248,255,.98) 40%);
+    backdrop-filter:blur(14px);border-top:1px solid var(--line)
   }
-  nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
   nav.tabs button{
     display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px;border-radius:12px;
     font-size:10.5px;font-weight:800;color:var(--dim2);letter-spacing:-.02em
   }
-  nav.tabs button .ico{font-size:18px;line-height:1;filter:grayscale(1) opacity(.55)}
-  nav.tabs button.on{color:#fff;background:rgba(255,255,255,.06)}
+  nav.tabs button .ico{font-size:18px;line-height:1;filter:grayscale(1) opacity(.45)}
+  nav.tabs button.on{color:var(--pink-ink);background:rgba(244,114,158,.13)}
   nav.tabs button.on .ico{filter:none}
 
   /* ---------- app install hint ---------- */
   .installbar{
     display:none;align-items:center;gap:10px;padding:10px 11px;border-radius:14px;margin:0 0 12px;
-    border:1px solid rgba(37,230,220,.32);
-    background:linear-gradient(120deg,rgba(37,230,220,.10),rgba(255,46,136,.10));
+    border:1px solid rgba(111,216,207,.55);
+    background:linear-gradient(120deg,rgba(111,216,207,.16),rgba(255,168,196,.16));
   }
   .installbar.on{display:flex}
   .installbar .t{flex:1;min-width:0}
@@ -325,9 +367,9 @@
   .installbar .t i{display:block;font-style:normal;font-size:11px;color:var(--dim2);margin-top:1px}
   .installbar button.go{
     flex:0 0 auto;min-height:34px;padding:0 13px;border-radius:10px;font-size:12px;font-weight:800;
-    background:linear-gradient(120deg,#ff2e88,#ff7ab0);color:#180110;box-shadow:0 8px 22px -14px rgba(255,46,136,.95)
+    background:linear-gradient(120deg,#ffb3cd,#ffc9a6);color:#5a1338;box-shadow:0 8px 18px -14px rgba(244,114,158,.95)
   }
-  .installbar button.x{flex:0 0 auto;width:30px;height:30px;border-radius:9px;border:1px solid var(--line2);color:var(--dim);font-size:12px;display:grid;place-items:center}
+  .installbar button.x{flex:0 0 auto;width:30px;height:30px;border-radius:9px;border:1px solid var(--line2);color:var(--dim);font-size:12px;display:grid;place-items:center;background:#fff}
   @media (display-mode:standalone){ .installbar{display:none!important} }
   .installbar button.go[hidden]{display:none}
 
@@ -354,6 +396,8 @@
     .shootwrap{display:grid;grid-template-columns:minmax(340px,1fr) 1fr;gap:20px;align-items:start}
     .cam{aspect-ratio:4/5}
     .hero h1{font-size:32px}
+    .mapflex{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
+    .mapcard{margin-top:0}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -379,7 +423,7 @@
 
       <div class="hero">
         <h1>홍콩 영화 속 <em>그 앵글</em>에서<br>한 장 찍고 도장 받기</h1>
-        <p>명소마다 영화 장면 같은 기준 사진이 있어요. 같은 자리에서 같은 각도로 찍으면 일치율이 올라가고, 75%를 넘으면 여권에 도장이 찍혀요.</p>
+        <p>명소마다 영화 장면 같은 기준 사진이 있어요. 같은 자리에서 같은 각도로 찍으면 일치율이 올라가고, 70%를 넘으면 여권에 도장이 찍혀요.</p>
       </div>
 
       <button class="testbar" id="testToggle" aria-pressed="false">
@@ -397,6 +441,40 @@
         명소 이름 옆 표시는 <span class="badge film">영화 촬영지</span> 실제 촬영 근거가 확인된 곳,
         <span class="badge mood">영화풍 명소</span> 촬영 근거가 약하거나 없는 곳이에요.
       </p>
+    </section>
+
+    <!-- ========== 지도 ========== -->
+    <section class="view" id="view-map">
+      <div class="mapintro">
+        <h1>홍콩 정복 지도</h1>
+        <p>핀을 누르면 그 자리의 기준 사진과 촬영 팁이 나와요. 도장을 찍은 자리는 초록 핀으로 바뀝니다.</p>
+      </div>
+
+      <div class="outchips" id="outChips"></div>
+
+      <div class="mapflex">
+        <div class="mapwrap card">
+          <svg id="hkmapsvg" viewBox="0 0 1000 470" preserveAspectRatio="xMidYMid meet" role="img" aria-label="홍콩 지도">
+            <defs>
+              <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#f2f9fe"/>
+                <stop offset="1" stop-color="#e3f1fb"/>
+              </linearGradient>
+              <linearGradient id="landG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#eef8f2"/>
+                <stop offset="1" stop-color="#ddf0e6"/>
+              </linearGradient>
+            </defs>
+            <rect class="sea" x="0" y="0" width="1000" height="470" fill="url(#seaG)"/>
+            <g id="landLayer"></g>
+            <g id="labelLayer"></g>
+            <g id="pinLayer"></g>
+          </svg>
+          <div class="maplegend"><span><i class="k1"></i>미정복</span><span><i class="k2"></i>정복 완료</span></div>
+        </div>
+
+        <div class="mapcard card empty" id="mapCard">지도에서 핀을 눌러 정복할 자리를 골라 보세요.</div>
+      </div>
     </section>
 
     <!-- ========== 2. 촬영 ========== -->
@@ -427,22 +505,14 @@
             <div class="gauge">
               <div class="num"><span id="scoreNum">–</span><small>%</small></div>
               <div class="bar"><i id="scoreBar"></i><u></u></div>
-              <div class="lab">일치율 · 기준선 75%</div>
-            </div>
-
-            <div class="mascot">
-              <div class="face">🐱</div>
-              <div class="say" id="say">앵글을 맞춰 봐요</div>
-            </div>
-
-            <div class="hint">
-              <button id="ghostBtn" type="button" aria-label="기준 이미지 겹쳐보기 켜기 끄기">👻 55%</button>
+              <div class="lab">일치율 · 기준선 70%</div>
             </div>
 
             <div class="gslide" aria-hidden="false">
               <input id="ghostRange" type="range" min="0" max="90" step="1" value="55"
                      aria-label="기준 이미지 진하기">
             </div>
+            <button class="gval" id="ghostPct" type="button" aria-label="기준 이미지 진하기 숫자, 누르면 껐다 켜기">55%</button>
 
             <div class="zoomer" id="zoomer">
               <button id="zoomIn" type="button" aria-label="확대">＋</button>
@@ -524,7 +594,7 @@
         <button class="btn ghost sm" id="toListBtn" style="flex:1">명소 보러 가기</button>
       </div>
       <div class="confirm" id="confirmRow">
-        <button class="btn sm" id="resetYes" style="flex:1;border-color:rgba(255,46,136,.5);color:#ff9cc4">정말 지울게요</button>
+        <button class="btn sm" id="resetYes" style="flex:1;border-color:rgba(244,114,158,.55);color:#c2447a">정말 지울게요</button>
         <button class="btn ghost sm" id="resetNo" style="flex:1">취소</button>
       </div>
     </section>
@@ -533,7 +603,8 @@
 
 <nav class="tabs">
   <div class="in">
-    <button class="on" data-tab="list"><span class="ico">🗺️</span>명소</button>
+    <button class="on" data-tab="list"><span class="ico">📍</span>명소</button>
+    <button data-tab="map"><span class="ico">🗺️</span>지도</button>
     <button data-tab="shoot"><span class="ico">📷</span>촬영</button>
     <button data-tab="passport"><span class="ico">🛂</span>여권</button>
   </div>
@@ -544,7 +615,7 @@
 "use strict";
 
 /* ---------------------------------------------------------------- data */
-var PASS = 75;
+var PASS = 70;
 var NEAR_M = 100;
 
 var SPOTS = [
@@ -645,6 +716,7 @@ var ghostVal = 0.55, ghostPrev = 0.55;   /* 기준 이미지 진하기 (0 ~ 0.9)
 var zoom = 1, zoomCaps = null, zoomTrack = null, zoomHw = 1, hwBusy = false, hwPending = null;
 var pinch = {on:false, dist:0, zoom:1};
 var tabNow = "list";
+var mapSel = null;          /* 지도에서 고른 명소 */
 
 var $ = function(id){ return document.getElementById(id); };
 
@@ -652,7 +724,7 @@ var $ = function(id){ return document.getElementById(id); };
 function show(tab){
   tabNow = tab;
   try{ document.body.classList.toggle("shoot-mode", tab==="shoot"); }catch(e){}
-  ["list","shoot","passport"].forEach(function(t){
+  ["list","map","shoot","passport"].forEach(function(t){
     $("view-"+t).classList.toggle("on", t===tab);
   });
   var btns = document.querySelectorAll("nav.tabs button");
@@ -660,6 +732,7 @@ function show(tab){
   try{ window.scrollTo(0,0); }catch(e){}
   try{ sessionStorage.setItem("hka_tab", tab); }catch(e){}
   if(tab==="list"){ renderList(); }
+  if(tab==="map"){ renderMap(); }
   if(tab==="passport"){ renderPassport(); }
   if(tab==="shoot"){ if(current) enterShoot(current); else show("list"); }
   else { stopLive(); }
@@ -704,7 +777,7 @@ function renderList(){
       var b = document.createElement("button");
       b.className = "spot card";
       b.innerHTML =
-        '<div class="thumb"><img src="'+s.img+'" alt="">'+(s.sample===false?'<span class="smp" style="background:rgba(37,230,220,.82);color:#061214">내 사진</span>':'<span class="smp">샘플</span>')+'</div>'+
+        '<div class="thumb"><img src="'+s.img+'" alt="">'+(s.sample===false?'<span class="smp" style="background:rgba(111,216,207,.92);color:#0f3f3b">내 사진</span>':'<span class="smp">샘플</span>')+'</div>'+
         '<div class="mid">'+
           '<div class="nm">'+s.emoji+' '+s.name+'</div>'+
           '<div class="zh">'+s.zh+'</div>'+
@@ -970,10 +1043,10 @@ function setShootMode(isLive){
 
 function captureFrame(){
   var v = $("video");
-  if(!v.videoWidth){ $("say").textContent = "카메라 준비 중이에요"; return; }
+  if(!v.videoWidth){ say("카메라 준비 중이에요"); return; }
   var crop = camCrop(v.videoWidth, v.videoHeight);
   var out = Math.round(crop.side);
-  if(!(out > 0)){ $("say").textContent = "카메라 준비 중이에요"; return; }
+  if(!(out > 0)){ say("카메라 준비 중이에요"); return; }
   out = Math.max(720, Math.min(1440, out));   /* 단변 최대 1440, 최소 1080 목표 */
   var c = document.createElement("canvas");
   c.width = out; c.height = out;
@@ -1031,6 +1104,15 @@ function pack(d){
     hist[Math.min(15, v*16|0)]++;
     cr[Math.min(3, r>>6)]++; cg[Math.min(3, g>>6)]++; cb[Math.min(3, b>>6)]++;
   }
+  /* 16x16 다운샘플 명도 구조: 2x2 블록 평균이라 손떨림·화각 차이에 훨씬 관대하다 */
+  var g16 = new Float32Array(256);
+  for(var by=0; by<16; by++){
+    for(var bx=0; bx<16; bx++){
+      var oy = by*2*N + bx*2, acc = 0;
+      acc += gray[oy]; acc += gray[oy+1]; acc += gray[oy+N]; acc += gray[oy+N+1];
+      g16[by*16 + bx] = acc/4;
+    }
+  }
   /* edges (gradient magnitude) */
   var edge = new Float32Array(n);
   var emax = 0;
@@ -1046,7 +1128,7 @@ function pack(d){
   if(emax>0) for(var j=0;j<n;j++) edge[j] /= emax;
   for(var h=0;h<16;h++) hist[h] /= n;
   for(var q=0;q<4;q++){ cr[q]/=n; cg[q]/=n; cb[q]/=n; }
-  return {gray:gray, edge:edge, hist:hist, cr:cr, cg:cg, cb:cb};
+  return {gray:gray, g16:g16, edge:edge, hist:hist, cr:cr, cg:cg, cb:cb};
 }
 function zc(a,b){
   var n=a.length, ma=0, mb=0, i;
@@ -1056,6 +1138,40 @@ function zc(a,b){
   for(i=0;i<n;i++){ var x=a[i]-ma, y=b[i]-mb; num+=x*y; da+=x*x; db+=y*y; }
   if(da<=1e-9 || db<=1e-9) return 0;
   return num/Math.sqrt(da*db);
+}
+/* 두 격자를 (dy,dx)만큼 어긋나게 놓고 겹치는 부분만 상관계수로 본다 */
+function corrRect(a, b, n, dy, dx){
+  var y0 = dy>0?dy:0, y1 = (n+dy<n)?(n+dy):n;
+  var x0 = dx>0?dx:0, x1 = (n+dx<n)?(n+dx):n;
+  var cnt = (y1-y0)*(x1-x0);
+  if(cnt < 16) return -2;
+  var ma=0, mb=0, x, y, ra, rb;
+  for(y=y0;y<y1;y++){
+    ra = (y-dy)*n; rb = y*n;
+    for(x=x0;x<x1;x++){ ma += a[ra + x - dx]; mb += b[rb + x]; }
+  }
+  ma/=cnt; mb/=cnt;
+  var num=0, da=0, db=0, va, vb;
+  for(y=y0;y<y1;y++){
+    ra = (y-dy)*n; rb = y*n;
+    for(x=x0;x<x1;x++){
+      va = a[ra + x - dx] - ma; vb = b[rb + x] - mb;
+      num += va*vb; da += va*va; db += vb*vb;
+    }
+  }
+  if(da<=1e-9 || db<=1e-9) return 0;
+  return num/Math.sqrt(da*db);
+}
+/* ±1칸까지 밀어 보며 가장 잘 맞는 위치의 상관계수를 쓴다 (손떨림 완화) */
+function zcBest(a, b, n, r){
+  var best = 0, dy, dx, v;
+  for(dy=-r; dy<=r; dy++){
+    for(dx=-r; dx<=r; dx++){
+      v = corrRect(a, b, n, dy, dx);
+      if(v > best) best = v;
+    }
+  }
+  return best;
 }
 function inter(a,b){
   var s=0; for(var i=0;i<a.length;i++) s += Math.min(a[i],b[i]); return s;
@@ -1090,13 +1206,18 @@ function refStats(spot){
 }
 function scoreOf(a, b){
   if(!a || !b) return 0;
-  var p = Math.max(0, zc(a.gray, b.gray));
-  var e = Math.max(0, zc(a.edge, b.edge));
+  /* 구조: 16x16(관대) + 32x32(세부) 를 반반 */
+  var s16 = Math.max(0, zcBest(a.g16, b.g16, 16, 1));
+  var s32 = Math.max(0, zcBest(a.gray, b.gray, 32, 1));
+  var struct = Math.min(1, 0.5*s16 + 0.5*s32);
+  var e = Math.max(0, Math.min(1, zc(a.edge, b.edge)));
   var h = 0.45*inter(a.hist,b.hist) + 0.55*(inter(a.cr,b.cr)+inter(a.cg,b.cg)+inter(a.cb,b.cb))/3;
-  var raw = 0.50*p + 0.20*e + 0.30*h;
+  h = Math.max(0, Math.min(1, h));
+  /* 색 분포가 절반도 안 겹치면 색 점수는 0에 가깝게 — 다른 장면이 색만 비슷해 점수를 받지 않도록 */
+  h = Math.pow(Math.max(0, (h - 0.35)/0.65), 3);
+  var raw = 0.50*struct + 0.10*e + 0.40*h;
   if(raw<0) raw=0; if(raw>1) raw=1;
-  var v = Math.pow(raw, 0.78) * 100;
-  return Math.max(0, Math.min(99, Math.round(v)));
+  return Math.max(0, Math.min(99, Math.round(Math.pow(raw, 0.65) * 100)));
 }
 function measure(src, w, h, crop){
   if(!current) return null;
@@ -1106,15 +1227,17 @@ function measure(src, w, h, crop){
 }
 
 /* ---------------------------------------------------------- score paint */
+function say(msg){ var el = $("say"); if(el) el.textContent = msg; }
 function paintScore(v){
-  var el = $("scoreNum"); el.textContent = v;
-  $("scoreBar").style.width = Math.max(2, v) + "%";
-  var col = v>=PASS ? "#5ef2a0" : (v>=55 ? "#ffd166" : "#ff7ab0");
+  var el = $("scoreNum"); if(!el) return;
+  el.textContent = v;
+  var bar = $("scoreBar"); if(bar) bar.style.width = Math.max(2, v) + "%";
+  var col = v>=PASS ? "#7fe6dc" : (v>=55 ? "#f8cf74" : "#ffb3cd");
   el.style.color = col;
-  $("say").textContent = sayFor(v);
+  say(sayFor(v));
 }
 function sayFor(v){
-  if(v>=90) return "거의 똑같아요! 이대로 찍자";
+  if(v>=92) return "거의 똑같아요! 이대로 찍자";
   if(v>=PASS) return "좋아요, 통과! 도장 찍자";
   if(v>=60) return "거의 다 왔어, 조금만 더";
   if(v>=40) return "앵글을 조금만 더 맞춰 봐";
@@ -1128,10 +1251,10 @@ function paintGhost(){
   if(g){ g.style.opacity = ghostVal; }
   var r = $("ghostRange");
   if(r && Math.round(+r.value) !== Math.round(ghostVal*100)) r.value = Math.round(ghostVal*100);
-  var b = $("ghostBtn");
-  if(b){
-    b.textContent = ghostVal > 0.001 ? ("👻 " + Math.round(ghostVal*100) + "%") : "👻 끔";
-    b.classList.toggle("on", ghostVal > 0.001);
+  var v = $("ghostPct");
+  if(v){
+    v.textContent = Math.round(ghostVal*100) + "%";
+    v.classList.toggle("off", !(ghostVal > 0.001));
   }
 }
 function setGhostVal(p){
@@ -1166,7 +1289,7 @@ function handleFile(file){
     var s = measure(im, im.naturalWidth, im.naturalHeight);
     showShot(url, s||0);
   };
-  im.onerror = function(){ $("say").textContent = "사진을 읽지 못했어요"; };
+  im.onerror = function(){ say("사진을 읽지 못했어요"); };
   im.src = url;
 }
 function showShot(url, score){
@@ -1183,9 +1306,9 @@ function showShot(url, score){
   if(score>=PASS && canShoot()){
     saveAndCelebrate(score);
   } else if(score>=PASS){
-    $("say").textContent = "앵글은 좋아요! 위치가 " + NEAR_M + "m 밖이에요";
+    say("앵글은 좋아요! 위치가 " + NEAR_M + "m 밖이에요");
   } else {
-    $("say").textContent = sayFor(score);
+    say(sayFor(score));
   }
 }
 function saveAndCelebrate(score){
@@ -1258,19 +1381,19 @@ $("fileIn").addEventListener("change", function(e){
 $("shootBtn").addEventListener("click", function(ev){
   if(!canShoot()){
     ev.preventDefault();
-    $("say").textContent = testMode() ? "찍어 보세요" : (NEAR_M+"m 안에서만 찍을 수 있어요. 테스트 모드를 켜면 미리 연습돼요");
+    say(testMode() ? "찍어 보세요" : (NEAR_M+"m 안에서만 찍을 수 있어요. 테스트 모드를 켜면 미리 연습돼요"));
     if(!testMode()){ $("locBox").scrollIntoView({block:"center", behavior:"smooth"}); }
     return;
   }
   if($("shootBtn").getAttribute("data-live")==="1"){
     ev.preventDefault();
     resetShot();
-    $("say").textContent = "찍었어요, 채점 중…";
+    say("찍었어요, 채점 중…");
     setTimeout(captureFrame, 60);
     return;
   }
   /* 실시간 카메라가 없는 환경: 라벨이 폰 카메라를 열고, 돌아오면 change 이벤트로 채점한다 */
-  $("say").textContent = "카메라로 한 장 찍어 주세요";
+  say("카메라로 한 장 찍어 주세요");
 });
 $("retakeBtn").addEventListener("click", function(){
   resetShot();
@@ -1287,13 +1410,11 @@ $("demoBtn").addEventListener("click", function(){
     var s = measure(im, im.naturalWidth, im.naturalHeight);
     showShot(current.img, s||99);
     if(s>=PASS && !canShoot()){
-      $("say").textContent = "샘플 채점 " + s + "% · 위치 때문에 도장은 테스트 모드에서";
+      say("샘플 채점 " + s + "% · 위치 때문에 도장은 테스트 모드에서");
     }
-  }).catch(function(){ $("say").textContent = "기준 이미지를 못 불러왔어요"; });
+  }).catch(function(){ say("기준 이미지를 못 불러왔어요"); });
 });
-$("ghostBtn").addEventListener("click", function(){
-  toggleGhost();
-});
+$("ghostPct").addEventListener("click", function(){ toggleGhost(); });
 $("ghostRange").addEventListener("input", function(e){
   setGhostVal((+e.target.value)/100);
 });
@@ -1348,8 +1469,182 @@ document.addEventListener("visibilitychange", function(){
   if(document.visibilityState==="visible"){
     if(tabNow==="passport") renderPassport();
     if(tabNow==="list") renderList();
+    if(tabNow==="map"){ renderPins(); renderMapCard(); }
   }
 });
+
+/* ---------------------------------------------------------------- map */
+var MAPB = {lng0:113.86, lng1:114.26, lat0:22.18, lat1:22.37, w:1000, h:470};
+function mapX(lng){ return Math.round(((lng - MAPB.lng0) / (MAPB.lng1 - MAPB.lng0)) * MAPB.w * 10) / 10; }
+function mapY(lat){ return Math.round(((MAPB.lat1 - lat) / (MAPB.lat1 - MAPB.lat0)) * MAPB.h * 10) / 10; }
+function inHK(s){
+  return !!s && typeof s.lat === "number" && typeof s.lng === "number" &&
+    s.lat >= MAPB.lat0 && s.lat <= MAPB.lat1 && s.lng >= MAPB.lng0 && s.lng <= MAPB.lng1;
+}
+
+/* 해안선 좌표 (지도 좌표계 0~1000 x 0~470). 위경도 투영식으로 계산한 지점들을 잇는다. */
+var LAND = {
+  lantau: [[14,470],[6,430],[28,404],[58,392],[68,368],[92,348],[116,340],[112,316],[132,298],[156,292],[152,272],[172,256],[196,250],[200,232],[220,220],[244,216],[254,200],[274,192],[296,192],[308,178],[330,170],[352,174],[372,160],[392,156],[410,146],[424,128],[436,114],[452,112],[462,126],[456,146],[438,158],[420,166],[404,176],[396,196],[386,212],[392,232],[410,248],[420,266],[404,280],[386,288],[382,308],[392,326],[380,344],[362,356],[358,376],[340,392],[322,404],[306,422],[286,438],[262,450],[236,460],[206,466]],
+  cheklapkok: [[106,166],[96,150],[102,132],[120,118],[148,110],[184,106],[214,112],[230,126],[234,144],[222,160],[198,168],[166,172],[134,170]],
+  kowloon: [[600,-20],[1010,-20],[1010,30],[996,66],[982,100],[968,134],[956,164],[944,190],[936,208],[922,212],[906,204],[888,192],[868,182],[846,176],[826,178],[806,182],[788,186],[772,190],[762,196],[748,198],[734,190],[718,178],[704,162],[690,142],[676,120],[662,96],[646,68],[630,38],[614,6]],
+  hkisland: [[648,246],[656,218],[674,208],[694,203],[716,200],[738,201],[760,204],[780,207],[798,211],[810,215],[820,208],[832,192],[846,186],[862,190],[878,198],[894,206],[910,218],[922,236],[930,258],[930,278],[922,298],[908,316],[890,332],[868,346],[844,358],[818,362],[794,358],[772,346],[752,332],[734,314],[716,294],[700,274],[684,254],[664,250]],
+  lamma: [[756,404],[784,396],[812,404],[822,420],[808,436],[782,442],[760,432],[750,418]]
+};
+var MAPLABELS = [
+  {t:"란타우 섬", x:148, y:326, c:"label"},
+  {t:"홍콩 국제공항", x:166, y:190, c:"label sm"},
+  {t:"디즈니랜드", x:436, y:100, c:"label sm"},
+  {t:"가우룽", x:876, y:108, c:"label"},
+  {t:"침사추이", x:818, y:158, c:"label sm"},
+  {t:"케이타운", x:606, y:236, c:"label sm"},
+  {t:"센트럴 · 소호", x:758, y:238, c:"label sm"},
+  {t:"빅토리아 하버", x:700, y:196, c:"label sea"},
+  {t:"SOUTH CHINA SEA", x:862, y:398, c:"label sea"},
+  {t:"람마 섬", x:786, y:418, c:"label sm"}
+];
+
+var SVGNS = "http://www.w3.org/2000/svg";
+function svgEl(n, attrs){
+  var e = document.createElementNS(SVGNS, n);
+  if(attrs) for(var k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+function r1(v){ return Math.round(v*10)/10; }
+/* 닫힌 점 목록을 부드러운 곡선(Catmull-Rom → 베지어)으로 잇는다 */
+function smoothPath(pts){
+  var n = pts.length, d = "M" + pts[0][0] + "," + pts[0][1], i;
+  for(i=0;i<n;i++){
+    var p0 = pts[(i-1+n)%n], p1 = pts[i], p2 = pts[(i+1)%n], p3 = pts[(i+2)%n];
+    var c1x = p1[0] + (p2[0]-p0[0])/6, c1y = p1[1] + (p2[1]-p0[1])/6;
+    var c2x = p2[0] - (p3[0]-p1[0])/6, c2y = p2[1] - (p3[1]-p1[1])/6;
+    d += "C" + r1(c1x) + "," + r1(c1y) + " " + r1(c2x) + "," + r1(c2y) + " " + p2[0] + "," + p2[1];
+  }
+  return d + "Z";
+}
+function drawLand(){
+  var host = $("landLayer");
+  if(!host || host.childNodes.length) return;
+  for(var k in LAND){
+    host.appendChild(svgEl("path", {d:smoothPath(LAND[k]), "class":"land" + (k==="lamma" ? " isle" : "")}));
+  }
+  var lb = $("labelLayer");
+  if(!lb) return;
+  MAPLABELS.forEach(function(L){
+    var t = svgEl("text", {x:L.x, y:L.y, "class":L.c, "text-anchor":"middle"});
+    t.textContent = L.t;
+    lb.appendChild(t);
+  });
+}
+
+function pinNode(s, tx, ty, px, py){
+  var st = getStamp(s.id);
+  var sel = !!(mapSel && mapSel.id === s.id);
+  var g = svgEl("g", {"class":"pin" + (st ? " done" : "") + (sel ? " sel" : ""), role:"button", tabindex:"0",
+    "aria-label": s.name + (st ? " · 정복 완료" : " · 미정복")});
+  if(Math.abs(px-tx) > 1 || Math.abs(py-ty) > 1){
+    g.appendChild(svgEl("line", {"class":"leader", x1:tx, y1:ty, x2:px, y2:py}));
+  }
+  g.appendChild(svgEl("circle", {"class":"halo", cx:px, cy:py, r:16}));
+  g.appendChild(svgEl("circle", {"class":"pinbody", cx:px, cy:py, r:9.5}));
+  if(st){
+    var c = svgEl("text", {"class":"chk", x:px, y:py});
+    c.textContent = "✓";
+    g.appendChild(c);
+  }
+  var lbl = svgEl("text", {"class":"lbl", x:px, y:py + 26});
+  lbl.textContent = s.name;
+  g.appendChild(lbl);
+  g.appendChild(svgEl("circle", {"class":"hit", cx:px, cy:py, r:22}));
+  function pick(e){ if(e && e.stopPropagation) e.stopPropagation(); selectMapSpot(s); }
+  g.addEventListener("click", pick);
+  g.addEventListener("keydown", function(e){
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); pick(e); }
+  });
+  return g;
+}
+
+/* 겹치는 핀은 옆으로 살짝 밀고, 실제 위치까지 점선을 이어 둔다 */
+function renderPins(){
+  var host = $("pinLayer"); if(!host) return;
+  host.innerHTML = "";
+  var list = SPOTS.filter(inHK).map(function(s){
+    return {s:s, x:mapX(s.lng), y:mapY(s.lat)};
+  }).sort(function(a,b){ return (a.y - b.y) || (a.x - b.x); });
+  var offs = [[0,0],[-44,0],[44,0],[0,-36],[0,36],[-44,-36],[44,36],[-44,36],[44,-36]];
+  var placed = [];
+  list.forEach(function(o){
+    var px = o.x, py = o.y, k, i;
+    for(k=0;k<offs.length;k++){
+      var cxok = o.x + offs[k][0], cyok = o.y + offs[k][1], ok = true;
+      if(cxok < 26 || cxok > 974 || cyok < 26 || cyok > 452) continue;
+      for(i=0;i<placed.length;i++){
+        var ddx = placed[i].x - cxok, ddy = placed[i].y - cyok;
+        if(ddx*ddx + ddy*ddy < 30*30){ ok = false; break; }
+      }
+      if(ok){ px = cxok; py = cyok; break; }
+    }
+    placed.push({x:px, y:py});
+    host.appendChild(pinNode(o.s, o.x, o.y, px, py));
+  });
+}
+
+function selectMapSpot(s){
+  mapSel = s;
+  renderPins();
+  renderMapCard();
+}
+
+function renderOutSpots(){
+  var host = $("outChips"); if(!host) return;
+  var out = SPOTS.filter(function(s){ return !inHK(s); });
+  host.innerHTML = "";
+  if(!out.length) return;
+  var lab = document.createElement("span");
+  lab.className = "outlab";
+  lab.textContent = "지도 밖";
+  host.appendChild(lab);
+  out.forEach(function(s){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "outchip";
+    b.textContent = s.emoji + " " + s.name;
+    b.addEventListener("click", function(){ openSpot(s); });
+    host.appendChild(b);
+  });
+}
+
+function renderMapCard(){
+  var host = $("mapCard"); if(!host) return;
+  var s = mapSel;
+  if(!s){
+    host.className = "mapcard card empty";
+    host.textContent = "지도에서 핀을 눌러 정복할 자리를 골라 보세요.";
+    return;
+  }
+  var st = getStamp(s.id);
+  var d = (testMode() || geo.status !== "ok") ? null : distanceTo(s);
+  host.className = "mapcard card";
+  host.innerHTML =
+    '<img class="mcimg" src="'+s.img+'" alt="'+s.name+' 기준 사진">' +
+    '<div class="mcbody">' +
+      '<div class="mcname">'+s.emoji+' '+s.name+'</div>' +
+      '<div class="mczh">'+s.zh+'</div>' +
+      '<div class="mcmv"><span class="badge '+(s.kind==="film"?"film":"mood")+'">'+(s.kind==="film"?"영화 촬영지":"영화풍 명소")+'</span>'+s.movie+'</div>' +
+      '<p class="mctip">'+s.tip+'</p>' +
+      (d != null ? '<p class="mcdist">📍 여기서 '+distText(d)+(d<=NEAR_M ? " · 지금 촬영 가능" : " · "+NEAR_M+"m 안에서 촬영")+'</p>' : '') +
+      (st ? '<p class="mcstamp">✓ 정복 완료 · '+st.score+'%</p>' : '') +
+    '</div>' +
+    '<button class="btn primary mcgo" id="mcGo" type="button">📸 이 자리 정복하기</button>';
+  var go = $("mcGo");
+  if(go) go.addEventListener("click", function(){ openSpot(s); });
+}
+
+function renderMap(){
+  drawLand();
+  renderPins();
+  renderOutSpots();
+  renderMapCard();
+}
 
 /* ---------------------------------------------------------------- PWA */
 var deferredInstall = null;
