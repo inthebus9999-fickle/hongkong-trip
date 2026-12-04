@@ -329,6 +329,7 @@
   }
   .installbar button.x{flex:0 0 auto;width:30px;height:30px;border-radius:9px;border:1px solid var(--line2);color:var(--dim);font-size:12px;display:grid;place-items:center}
   @media (display-mode:standalone){ .installbar{display:none!important} }
+  .installbar button.go[hidden]{display:none}
 
   /* ---------- full-screen camera (shoot view) ---------- */
   body.shoot-mode header.top{display:none}
@@ -336,6 +337,9 @@
   body.shoot-mode .shoothead{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:10px}
   body.shoot-mode #view-shoot{animation:none}
   body.shoot-mode .cam{border-radius:16px}
+  @media (display-mode:standalone){
+    body.shoot-mode .shoothead{padding-top:calc(8px + max(env(safe-area-inset-top), 14px))}
+  }
   @media (min-width:820px){
     body.shoot-mode .app{padding-left:24px;padding-right:24px}
     body.shoot-mode .cam{border-radius:20px}
@@ -367,7 +371,7 @@
       <div class="installbar" id="installBar">
         <span class="t">
           <b>앱처럼 전체화면으로 보기</b>
-          <i>홈 화면에 추가하면 주소창 없이 넓게 보여요</i>
+          <i id="installTip">홈 화면에 추가하면 주소창 없이 넓게 보여요</i>
         </span>
         <button class="go" id="installBtn">설치</button>
         <button class="x" id="installClose" aria-label="설치 안내 닫기">✕</button>
@@ -1358,11 +1362,20 @@ function standaloneMode(){
   return window.navigator.standalone === true;
 }
 function installHintClosed(){ try{ return localStorage.getItem("hka_install_hide")==="1"; }catch(e){ return false; } }
+function refreshInstallHint(){
+  if(!installBar) return;
+  if(standaloneMode() || installHintClosed()){ installBar.classList.remove("on"); return; }
+  if($("installBtn")) $("installBtn").hidden = !deferredInstall;
+  if($("installTip")) $("installTip").textContent = deferredInstall
+    ? "홈 화면에 추가하면 주소창 없이 넓게 보여요"
+    : "크롬 오른쪽 위 ⋮ 메뉴 → '홈 화면에 추가'를 누르면 주소창 없이 열려요";
+  installBar.classList.add("on");
+}
 
 window.addEventListener("beforeinstallprompt", function(e){
   e.preventDefault();
   deferredInstall = e;
-  if(installBar && !standaloneMode() && !installHintClosed()) installBar.classList.add("on");
+  refreshInstallHint();
 });
 
 if($("installBtn")) $("installBtn").addEventListener("click", function(){
@@ -1382,6 +1395,8 @@ window.addEventListener("appinstalled", function(){
   deferredInstall = null;
   if(installBar) installBar.classList.remove("on");
 });
+
+refreshInstallHint();
 
 if("serviceWorker" in navigator){
   window.addEventListener("load", function(){
