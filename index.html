@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>홍콩 영화 앵글 여권</title>
+<style>
+  :root{
+    --bg:#07060c; --bg2:#0c0a14; --card:#121020; --card2:#17142a;
+    --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
+    --pink:#ff2e88; --cyan:#25e6dc; --gold:#ffd166; --green:#5ef2a0;
+    --txt:#f5f2ff; --dim:#a49dc0; --dim2:#6f6889;
+    --r:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    letter-spacing:-.01em; line-height:1.45;
+    min-height:100dvh;
+    background-image:
+      radial-gradient(90% 45% at 88% -6%, rgba(255,46,136,.20), transparent 60%),
+      radial-gradient(70% 40% at 0% 4%, rgba(37,230,220,.14), transparent 62%);
+    background-attachment:fixed;
+  }
+  h1,h2,h3,p{margin:0}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  .mono{font-variant-numeric:tabular-nums}
+
+  /* ---------- shell ---------- */
+  .app{max-width:560px;margin:0 auto;padding:0 14px calc(86px + env(safe-area-inset-bottom));}
+  header.top{
+    position:sticky;top:0;z-index:30;
+    padding:calc(10px + env(safe-area-inset-top)) 0 10px;
+    display:flex;align-items:center;gap:10px;
+    background:linear-gradient(180deg, rgba(7,6,12,.96) 62%, rgba(7,6,12,0));
+    backdrop-filter:blur(10px);
+  }
+  .brand{display:flex;align-items:baseline;gap:8px;min-width:0}
+  .brand b{font-size:17px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+  .brand span{font-size:11px;color:var(--dim2);white-space:nowrap}
+  .chip{
+    margin-left:auto;flex:0 0 auto;display:flex;align-items:center;gap:6px;
+    padding:7px 12px;border-radius:999px;border:1px solid var(--line2);
+    background:rgba(255,255,255,.05);font-size:12px;font-weight:700;
+  }
+  .chip b{color:var(--gold)}
+  .views{position:relative}
+  .view{display:none;animation:fade .22s ease}
+  .view.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---------- shared bits ---------- */
+  .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim2);font-weight:700}
+  .card{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--r)}
+  .badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:6px;letter-spacing:-.02em}
+  .badge.film{background:rgba(255,46,136,.16);color:#ff85b8;border:1px solid rgba(255,46,136,.34)}
+  .badge.mood{background:rgba(37,230,220,.13);color:#7df0e8;border:1px solid rgba(37,230,220,.3)}
+  .badge.ok{background:rgba(94,242,160,.14);color:#8bf7bb;border:1px solid rgba(94,242,160,.3)}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    width:100%;min-height:52px;border-radius:14px;font-weight:800;font-size:15px;
+    border:1px solid var(--line2);background:rgba(255,255,255,.055);
+    transition:transform .08s ease, opacity .15s ease;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.primary{
+    background:linear-gradient(120deg,#ff2e88,#ff5fa0 46%,#ff8fc0);
+    color:#180110;border:0;box-shadow:0 10px 30px -12px rgba(255,46,136,.9);
+  }
+  .btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--txt)}
+  .btn[disabled]{opacity:.36;box-shadow:none}
+  .btn.sm{min-height:42px;font-size:13px;border-radius:11px;width:auto;padding:0 14px}
+
+  /* ---------- list view ---------- */
+  .hero{padding:6px 2px 14px}
+  .hero h1{font-size:26px;font-weight:900;letter-spacing:-.045em;line-height:1.2}
+  .hero h1 em{font-style:normal;background:linear-gradient(96deg,var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--dim);font-size:13px;margin-top:7px}
+  .testbar{
+    display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:14px;
+    border:1px dashed var(--line2);background:rgba(255,209,102,.05);margin-bottom:14px;
+  }
+  .testbar .t{flex:1;min-width:0}
+  .testbar .t b{display:block;font-size:12.5px}
+  .testbar .t i{display:block;font-style:normal;font-size:11px;color:var(--dim2);margin-top:1px}
+  .sw{position:relative;flex:0 0 auto;width:48px;height:28px;border-radius:999px;background:#2a2540;border:1px solid var(--line2);transition:.18s}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#8d86a8;transition:.18s}
+  .sw.on{background:linear-gradient(120deg,#ff2e88,#ff7ab0);border-color:transparent}
+  .sw.on::after{left:23px;background:#fff}
+  .zone{margin:18px 2px 8px;display:flex;align-items:center;gap:8px}
+  .zone b{font-size:12.5px;font-weight:800}
+  .zone span{font-size:11px;color:var(--dim2)}
+  .zone::after{content:"";flex:1;height:1px;background:var(--line)}
+  .spots{display:grid;gap:10px}
+  .spot{
+    display:grid;grid-template-columns:76px 1fr auto;gap:12px;align-items:center;
+    padding:10px;text-align:left;width:100%;
+  }
+  .spot .thumb{position:relative;width:76px;height:76px;border-radius:12px;overflow:hidden;background:#0a0812}
+  .spot .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .spot .thumb .smp{position:absolute;left:4px;bottom:4px;font-size:7.5px;font-weight:800;letter-spacing:0;
+    background:rgba(0,0,0,.66);color:#d6cfea;padding:1px 3px;border-radius:3px;line-height:1.2}
+  .spot .mid{min-width:0}
+  .spot .nm{font-size:15px;font-weight:800;letter-spacing:-.03em;display:flex;align-items:center;gap:5px}
+  .spot .zh{font-size:11px;color:var(--dim2);margin-top:1px}
+  .spot .mv{font-size:11.5px;color:var(--dim);margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .spot .dist{font-size:11px;color:var(--cyan);margin-top:4px;font-weight:700}
+  .spot .right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .stampmark{
+    width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+    border:1.5px dashed rgba(255,255,255,.22);font-size:13px;color:var(--dim2);
+  }
+  .stampmark.done{border:1.5px solid transparent;background:linear-gradient(120deg,rgba(255,46,136,.9),rgba(37,230,220,.75));color:#0b0510;font-size:15px}
+  .arrow{color:var(--dim2);font-size:15px}
+
+  /* ---------- shoot view ---------- */
+  .shoothead{display:flex;align-items:center;gap:10px;padding:4px 2px 12px}
+  .back{width:38px;height:38px;border-radius:12px;border:1px solid var(--line2);display:grid;place-items:center;font-size:16px;flex:0 0 auto}
+  .shoothead .t{min-width:0;flex:1}
+  .shoothead .t b{display:block;font-size:15px;font-weight:800;letter-spacing:-.03em}
+  .shoothead .t span{font-size:11px;color:var(--dim2)}
+  .cam{
+    position:relative;border-radius:20px;overflow:hidden;background:#050409;
+    aspect-ratio:3/4;border:1px solid var(--line2);
+  }
+  .cam video,.cam .shotimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .cam .ghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s;pointer-events:none;mix-blend-mode:screen}
+  .cam .ghost.on{opacity:.38}
+  .cam .refbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s;pointer-events:none}
+  .cam.nolive:not(.photo) .refbg{opacity:.30}
+  .cam .scrim{position:absolute;inset:0;background:
+    linear-gradient(180deg, rgba(4,3,8,.72), transparent 26%, transparent 55%, rgba(4,3,8,.82));pointer-events:none}
+  .cam .fallback{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:var(--dim)}
+  .cam.nolive .fallback{display:grid}
+  .cam.nolive video{display:none}
+  .cam.photo .fallback{display:none}
+  .cam.photo video{display:none}
+  .cam.live .fallback{display:none}
+  .fallback .fi{font-size:34px;margin-bottom:8px}
+  .fallback p{font-size:12.5px;max-width:250px}
+  .reticle{position:absolute;inset:16% 14%;pointer-events:none}
+  .reticle i{position:absolute;width:22px;height:22px;border:2px solid rgba(255,255,255,.55);border-radius:3px}
+  .reticle i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0}
+  .reticle i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0}
+  .reticle i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0}
+  .reticle i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0}
+  .gauge{
+    position:absolute;top:12px;left:50%;transform:translateX(-50%);
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    padding:8px 14px 9px;border-radius:16px;background:rgba(8,6,14,.66);
+    border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);min-width:150px
+  }
+  .gauge .num{font-size:26px;font-weight:900;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+  .gauge .num small{font-size:12px;font-weight:800;color:var(--dim);margin-left:2px}
+  .gauge .bar{position:relative;width:126px;height:6px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+  .gauge .bar i{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:99px;background:linear-gradient(90deg,#ff2e88,#ffd166,#25e6dc);transition:width .25s}
+  .gauge .bar u{position:absolute;top:-3px;bottom:-3px;left:75%;width:2px;background:rgba(255,255,255,.85);border-radius:2px}
+  .gauge .lab{font-size:9.5px;color:var(--dim);letter-spacing:.04em;font-weight:700}
+  .mascot{position:absolute;left:12px;bottom:12px;display:flex;align-items:flex-end;gap:7px;max-width:74%}
+  .mascot .face{
+    width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;flex:0 0 auto;
+    background:radial-gradient(circle at 32% 26%, #2b2450, #100d1e);
+    border:2px solid rgba(37,230,220,.6);box-shadow:0 0 18px -4px rgba(37,230,220,.7);
+    animation:bob 2.6s ease-in-out infinite;
+  }
+  @keyframes bob{50%{transform:translateY(-4px)}}
+  .mascot .say{
+    font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:12px 12px 12px 4px;
+    background:rgba(10,8,18,.84);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(6px)
+  }
+  .cam .hint{position:absolute;right:12px;bottom:14px;display:flex;gap:6px}
+  .cam .hint button{
+    font-size:10.5px;font-weight:800;padding:6px 9px;border-radius:9px;
+    background:rgba(10,8,18,.7);border:1px solid rgba(255,255,255,.16);color:#e9e3ff
+  }
+  .cam .hint button.on{border-color:var(--cyan);color:var(--cyan)}
+  .cambar{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .loc{
+    display:flex;align-items:center;gap:8px;padding:11px 13px;border-radius:13px;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:12px
+  }
+  .loc b{font-weight:800}
+  .loc .dot{width:7px;height:7px;border-radius:50%;background:var(--dim2);flex:0 0 auto}
+  .loc.ok .dot{background:var(--green);box-shadow:0 0 10px var(--green)}
+  .loc.bad .dot{background:var(--pink);box-shadow:0 0 10px var(--pink)}
+  .loc .act{margin-left:auto;font-size:11px;font-weight:800;color:var(--cyan);flex:0 0 auto}
+  .refstrip{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+  .refstrip img{width:40px;height:52px;object-fit:cover;border-radius:7px;flex:0 0 auto}
+  .refstrip .t{min-width:0}
+  .refstrip .t b{font-size:11px;display:block;color:var(--dim)}
+  .refstrip .t p{font-size:11.5px;color:var(--txt)}
+  .refstrip .t i{font-style:normal;font-size:10px;color:var(--dim2);display:block;margin-top:2px}
+  .notebox{font-size:11px;color:var(--dim2);line-height:1.55;padding:0 4px}
+  .result{
+    display:none;margin-top:12px;padding:14px;border-radius:16px;
+    border:1px solid rgba(94,242,160,.34);background:linear-gradient(160deg,rgba(94,242,160,.10),rgba(37,230,220,.06))
+  }
+  .result.on{display:block}
+  .result h3{font-size:14px;font-weight:900;letter-spacing:-.03em}
+  .result p{font-size:11.5px;color:var(--dim);margin-top:3px}
+  .result .row{display:flex;gap:8px;margin-top:11px}
+
+  /* ---------- passport ---------- */
+  .pp{
+    position:relative;border-radius:22px;padding:18px 16px 16px;overflow:hidden;
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgba(255,46,136,.18), transparent 55%),
+      radial-gradient(90% 70% at 0% 100%, rgba(37,230,220,.14), transparent 60%),
+      linear-gradient(150deg,#131024,#0b0916 60%,#120e22);
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 30px 70px -40px rgba(255,46,136,.55), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .pp::before{
+    content:"";position:absolute;inset:8px;border-radius:16px;border:1px dashed rgba(255,255,255,.14);pointer-events:none
+  }
+  .pp .head{display:flex;align-items:flex-start;gap:12px;position:relative}
+  .pp .head .t b{display:block;font-size:11px;letter-spacing:.22em;color:var(--dim2);font-weight:800}
+  .pp .head .t h2{font-size:20px;font-weight:900;letter-spacing:-.05em;margin-top:2px}
+  .pp .head .t p{font-size:10.5px;color:var(--dim2);margin-top:4px;letter-spacing:.04em}
+  .pp .count{margin-left:auto;text-align:right;flex:0 0 auto}
+  .pp .count b{font-size:30px;font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+  .pp .count b span{font-size:15px;color:var(--dim2);font-weight:800}
+  .pp .count i{display:block;font-style:normal;font-size:9.5px;color:var(--dim2);letter-spacing:.18em;font-weight:800}
+  .ppbar{height:7px;border-radius:99px;background:rgba(255,255,255,.1);margin:14px 0 4px;overflow:hidden;position:relative}
+  .ppbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pink),var(--gold),var(--cyan));transition:width .4s}
+  .slots{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:14px;position:relative}
+  .slot{
+    display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:13px;min-height:64px;
+    border:1px dashed rgba(255,255,255,.16);background:rgba(255,255,255,.025)
+  }
+  .slot .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:16px;flex:0 0 auto;
+    border:1px dashed rgba(255,255,255,.2);color:var(--dim2)}
+  .slot .tx{min-width:0}
+  .slot .tx b{font-size:11.5px;font-weight:800;display:block;letter-spacing:-.02em}
+  .slot .tx span{font-size:9.5px;color:var(--dim2);display:block;margin-top:1px}
+  .slot.done{border:1px solid rgba(255,46,136,.5);background:linear-gradient(120deg,rgba(255,46,136,.13),rgba(37,230,220,.08))}
+  .slot.done .ic{border:1.5px solid transparent;background:linear-gradient(120deg,#ff2e88,#25e6dc);color:#0b0510;font-size:16px;
+    box-shadow:0 0 16px -4px rgba(255,46,136,.9)}
+  .slot.done .tx b{color:#fff}
+  .slot.done .tx span{color:#ffb6d4}
+  .slot.empty .ic{font-size:13px}
+  .pp .foot{margin-top:14px;font-size:9.5px;color:var(--dim2);line-height:1.6;position:relative}
+  .pp .foot b{color:#cfc7e6;font-weight:700}
+  .pptools{display:flex;gap:8px;margin-top:14px}
+  .resetwrap{margin-top:10px}
+  .confirm{display:none;gap:8px;margin-top:8px}
+  .confirm.on{display:flex}
+  .ppintro{padding:2px 4px 14px}
+  .ppintro h1{font-size:24px;font-weight:900;letter-spacing:-.045em}
+  .ppintro p{font-size:12.5px;color:var(--dim);margin-top:6px}
+
+  .srfile{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+  /* ---------- tabbar ---------- */
+  nav.tabs{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(7,6,12,.55),rgba(7,6,12,.97) 40%);
+    backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.07)
+  }
+  nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  nav.tabs button{
+    display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px;border-radius:12px;
+    font-size:10.5px;font-weight:800;color:var(--dim2);letter-spacing:-.02em
+  }
+  nav.tabs button .ico{font-size:18px;line-height:1;filter:grayscale(1) opacity(.55)}
+  nav.tabs button.on{color:#fff;background:rgba(255,255,255,.06)}
+  nav.tabs button.on .ico{filter:none}
+
+  /* ---------- wide ---------- */
+  @media (min-width:820px){
+    .app{max-width:960px;padding-left:24px;padding-right:24px}
+    nav.tabs .in{max-width:960px}
+    .spots{grid-template-columns:1fr 1fr}
+    .slots{grid-template-columns:repeat(4,1fr)}
+    .shootwrap{display:grid;grid-template-columns:minmax(340px,1fr) 1fr;gap:20px;align-items:start}
+    .cam{aspect-ratio:4/5}
+    .hero h1{font-size:32px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><b>🎬 영화 앵글 여권</b><span>HONG KONG</span></div>
+    <div class="chip" id="topChip">도장 <b id="topCount">0</b> / 10</div>
+  </header>
+
+  <main class="views">
+    <!-- ========== 1. 명소 ========== -->
+    <section class="view on" id="view-list">
+      <div class="hero">
+        <h1>홍콩 영화 속 <em>그 앵글</em>에서<br>한 장 찍고 도장 받기</h1>
+        <p>명소마다 영화 장면 같은 기준 사진이 있어요. 같은 자리에서 같은 각도로 찍으면 일치율이 올라가고, 75%를 넘으면 여권에 도장이 찍혀요.</p>
+      </div>
+
+      <button class="testbar" id="testToggle" aria-pressed="false">
+        <span class="t">
+          <b>테스트 모드 · 위치 무시</b>
+          <i>홍콩에 가기 전에 집에서 미리 찍어 보기</i>
+        </span>
+        <span class="sw" id="testSw"></span>
+      </button>
+
+      <div id="spotList"></div>
+
+      <p class="notebox" style="margin-top:16px">
+        기준 사진은 지금은 <b>샘플 일러스트</b>예요. 실제 영화 장면 사진을 보내 주시면 그 사진으로 바꿔 드릴게요.
+        명소 이름 옆 표시는 <span class="badge film">영화 촬영지</span> 실제 촬영 근거가 확인된 곳,
+        <span class="badge mood">영화풍 명소</span> 촬영 근거가 약하거나 없는 곳이에요.
+      </p>
+    </section>
+
+    <!-- ========== 2. 촬영 ========== -->
+    <section class="view" id="view-shoot">
+      <div class="shoothead">
+        <button class="back" id="backBtn" aria-label="목록으로">←</button>
+        <div class="t"><b id="shootName">명소</b><span id="shootSub">영화 · 지역</span></div>
+        <span class="badge" id="shootBadge"></span>
+      </div>
+
+      <div class="shootwrap">
+        <div>
+          <div class="cam" id="cam">
+            <video id="video" playsinline muted autoplay></video>
+            <img class="shotimg" id="shotImg" alt="" style="display:none">
+            <img class="refbg" id="refBg" alt="">
+            <img class="ghost" id="ghost" alt="">
+            <div class="scrim"></div>
+            <div class="reticle"><i></i><i></i><i></i><i></i></div>
+
+            <div class="fallback" id="fallback">
+              <div>
+                <div class="fi">📷</div>
+                <p>이 화면에서는 실시간 카메라가 열리지 않아요.<br>아래 촬영 버튼을 누르면 폰 카메라가 열려요.</p>
+              </div>
+            </div>
+
+            <div class="gauge">
+              <div class="num"><span id="scoreNum">0</span><small>%</small></div>
+              <div class="bar"><i id="scoreBar"></i><u></u></div>
+              <div class="lab">일치율 · 기준선 75%</div>
+            </div>
+
+            <div class="mascot">
+              <div class="face">🐱</div>
+              <div class="say" id="say">앵글을 맞춰 봐요</div>
+            </div>
+
+            <div class="hint">
+              <button id="ghostBtn" type="button">기준 겹쳐보기</button>
+            </div>
+          </div>
+
+          <div class="cambar">
+            <div class="loc" id="locBox">
+              <span class="dot"></span>
+              <span id="locText">위치 확인 전</span>
+              <button class="act" id="locBtn" type="button">위치 확인</button>
+            </div>
+            <button class="btn ghost sm" id="testHint" style="display:none">🧪 테스트 모드 켜고 위치 없이 연습하기</button>
+
+            <input id="fileIn" class="srfile" type="file" accept="image/*" capture="environment" aria-label="사진 찍기">
+            <label class="btn primary" id="shootBtn" for="fileIn">📸 촬영하기</label>
+
+            <div class="row" style="display:flex;gap:8px">
+              <button class="btn ghost sm" id="retakeBtn" style="flex:1">다시 찍기</button>
+              <button class="btn ghost sm" id="stampBtn" style="flex:1" disabled>이 사진으로 도장</button>
+            </div>
+            <button class="btn ghost sm" id="demoBtn" style="width:100%">샘플 이미지로 채점 흐름 미리보기</button>
+            <p class="notebox" id="demoNote"></p>
+          </div>
+        </div>
+
+        <div>
+          <div class="refstrip">
+            <img id="refThumb" alt="">
+            <div class="t">
+              <b>기준 사진 · 샘플 이미지</b>
+              <p id="refTip">앵글 설명</p>
+            </div>
+          </div>
+
+          <div class="result" id="result">
+            <h3 id="resTitle">도장 찍혔어요</h3>
+            <p id="resDesc"></p>
+            <div class="row">
+              <button class="btn ghost sm" id="resPassport" style="flex:1">여권 보기</button>
+              <button class="btn primary sm" id="resNext" style="flex:1">다음 명소</button>
+            </div>
+          </div>
+
+          <p class="notebox" style="margin-top:12px" id="honestNote"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 3. 여권 ========== -->
+    <section class="view" id="view-passport">
+      <div class="ppintro">
+        <h1>홍콩 영화 여권</h1>
+        <p>넷이 각자 가고 싶은 곳에서 찍어도, 도장은 이 여권 한 장에 같이 쌓여요. 10칸을 다 채우면 완주.</p>
+      </div>
+
+      <div class="pp">
+        <div class="head">
+          <div class="t">
+            <b>HONG KONG · CINEMA</b>
+            <h2>영화 앵글 여권</h2>
+            <p id="ppNo">PASSPORT No. HK-2026-001</p>
+          </div>
+          <div class="count"><b id="ppCount">0<span> / 10</span></b><i>STAMPS</i></div>
+        </div>
+        <div class="ppbar"><i id="ppBar" style="width:0%"></i></div>
+        <div class="slots" id="slots"></div>
+        <div class="foot">
+          이 페이지는 <b>초안</b>이에요. 지금 기준 사진은 샘플 일러스트이고,
+          실제 영화 장면 사진과 명소 10곳은 보내 주시는 대로 바뀝니다.<br>
+          도장은 이 기기 브라우저에 저장돼요.
+        </div>
+      </div>
+
+      <div class="pptools">
+        <button class="btn ghost sm" id="resetBtn" style="flex:1">도장 초기화</button>
+        <button class="btn ghost sm" id="toListBtn" style="flex:1">명소 보러 가기</button>
+      </div>
+      <div class="confirm" id="confirmRow">
+        <button class="btn sm" id="resetYes" style="flex:1;border-color:rgba(255,46,136,.5);color:#ff9cc4">정말 지울게요</button>
+        <button class="btn ghost sm" id="resetNo" style="flex:1">취소</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabs">
+  <div class="in">
+    <button class="on" data-tab="list"><span class="ico">🗺️</span>명소</button>
+    <button data-tab="shoot"><span class="ico">📷</span>촬영</button>
+    <button data-tab="passport"><span class="ico">🛂</span>여권</button>
+  </div>
+</nav>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------------------------------------------------------- data */
+var PASS = 75;
+var NEAR_M = 100;
+
+var SPOTS = [
+  {
+    id:"hometest", zone:"테스트 · 우리 집", emoji:"🏠",
+    name:"거실 창가 (테스트)", zh:"Home Test · 광명동",
+    movie:"실제 사진 동작 테스트", kind:"mood", sample:false,
+    tip:"소파 쪽에서 거실 창문·건조대·좌측 화분이 같은 위치에 오게 맞춰 찍어 보세요.",
+    note:"성민 님이 보내주신 테스트 사진이에요. 집 위치(광명동)로 넣어 뒀으니, 테스트 모드를 켜거나 끄고 둘 다 시험해 보세요!",
+    lat:37.4730, lng:126.8551,
+    addr:"광명시 광명동 자택",
+    img:"assets/spot-hometest.jpg"
+  },
+  {
+    id:"chungking", zone:"침사추이", emoji:"🏙️",
+    name:"청킹맨션", zh:"重慶大廈 · Chungking Mansions",
+    movie:"중경삼림 (1994)", kind:"film",
+    tip:"네이선로드에서 건물을 45° 위로 올려, 네온 간판이 화면 가득 차게.",
+    note:"영화 《중경삼림》의 실제 촬영지예요. 낡은 타워에 창문과 간판이 빽빽한 그 골목.",
+    lat:22.2961982, lng:114.1726027,
+    addr:"36-44 Nathan Rd, Tsim Sha Tsui",
+    img:"assets/spot-chungking.png"
+  },
+  {
+    id:"kowloonpark", zone:"침사추이", emoji:"🏮",
+    name:"가우룽 공원 중국정원", zh:"九龍公園 · Kowloon Park",
+    movie:"촬영지 등록 공원 (대표작 미확인)", kind:"mood",
+    tip:"연못 위로 정자 지붕이 걸치게, 붉은 기둥을 화면 아래 3분의 1에.",
+    note:"홍콩 영화 촬영지로도 등록된 공원이지만, 이 정원의 대표 영화 장면은 확인하지 못했어요. 그래서 '영화풍 명소'로 표시해요.",
+    lat:22.3003928, lng:114.1707929,
+    addr:"22 Austin Rd, Tsim Sha Tsui",
+    img:"assets/spot-kowloonpark.png"
+  },
+  {
+    id:"kennedytown", zone:"케네디 타운", emoji:"🏀",
+    name:"케이타운 농구장", zh:"科士街遊樂場 · Forbes St Playground",
+    movie:"드라마 《난홍》 촬영지", kind:"mood",
+    tip:"철망 너머로 빌딩 사이 항구가 보이게. 농구대를 오른쪽에 걸쳐 주세요.",
+    note:"영화 《어느 날 달과 만나다》(2018)는 도보 3분 거리 山市街에서 찍혔고, 이 농구장은 드라마 《난홍》(2025) 촬영지예요. 영화 촬영지로는 근거가 약해 '영화풍 명소'로 표시합니다.",
+    lat:22.281009, lng:114.126845,
+    addr:"Near Forbes St, Kennedy Town",
+    img:"assets/spot-kennedytown.png"
+  },
+  {
+    id:"airport", zone:"공항", emoji:"✈️",
+    name:"홍콩공항 제1터미널", zh:"香港國際機場 T1 · HKIA",
+    movie:"러시아워 2 (2001)", kind:"film",
+    tip:"아치형 지붕이 화면 위쪽을 덮게, 체크인 카운터 줄을 아래에.",
+    note:"영화 《러시아워 2》 결말 장면이 T1 밖에서 찍혔어요. 《스노든》(2016)도 이 터미널을 썼습니다.",
+    lat:22.3137223, lng:113.9309139,
+    addr:"1 Sky Plaza Dr, Chek Lap Kok",
+    img:"assets/spot-airport.png"
+  },
+  {
+    id:"inspirationlake", zone:"디즈니랜드", emoji:"⛲",
+    name:"딕신 호수", zh:"迪欣湖 · Inspiration Lake",
+    movie:"드라마·웨딩 촬영지", kind:"mood",
+    tip:"분수 물줄기와 파란 오두막이 같이 들어오게, 호수는 아래 절반.",
+    note:"영화 촬영지로 확인된 근거는 아직 없어요. 드라마·웨딩 촬영지로 알려진 호수라 '영화풍 명소'로 표시합니다.",
+    lat:22.3195034, lng:114.0375655,
+    addr:"Inspiration Dr, Disneyland Resort",
+    img:"assets/spot-inspirationlake.png"
+  }
+];
+
+var EXTRA_SLOTS = 5; /* 계획 중인 나머지 명소 자리 (초안: 아직 비어 있음) */
+
+/* ---------------------------------------------------------------- store */
+var LS = window.localStorage;
+function lsGet(k){ try{ return LS.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ LS.setItem(k,v); return true; }catch(e){ return false; } }
+function lsDel(k){ try{ LS.removeItem(k); }catch(e){} }
+function stampKey(id){ return "hka_stamp_" + id; }
+function getStamp(id){
+  var raw = lsGet(stampKey(id)); if(!raw) return null;
+  try{ var o = JSON.parse(raw); if(o && typeof o.score === "number") return o; }catch(e){}
+  return {score:0};
+}
+function setStamp(id, score){
+  lsSet(stampKey(id), JSON.stringify({score:score, at:new Date().toISOString()}));
+}
+function countStamps(){
+  var n=0; for(var i=0;i<SPOTS.length;i++){ if(getStamp(SPOTS[i].id)) n++; } return n;
+}
+function testMode(){ return lsGet("hka_testmode") === "1"; }
+function setTestMode(on){ lsSet("hka_testmode", on ? "1":"0"); }
+
+/* ---------------------------------------------------------------- state */
+var current = null;          /* 선택한 명소 */
+var live = false;            /* getUserMedia 성공 여부 */
+var stream = null;
+var liveTimer = null;
+var smooth = 0;
+var lastShot = null;         /* 방금 찍은 사진의 점수 */
+var geo = {status:"idle", lat:null, lng:null};  /* idle | asking | ok | denied | unavailable */
+var geoAsked = false;
+var ghostOn = false;
+var tabNow = "list";
+
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---------------------------------------------------------------- views */
+function show(tab){
+  tabNow = tab;
+  ["list","shoot","passport"].forEach(function(t){
+    $("view-"+t).classList.toggle("on", t===tab);
+  });
+  var btns = document.querySelectorAll("nav.tabs button");
+  for(var i=0;i<btns.length;i++) btns[i].classList.toggle("on", btns[i].getAttribute("data-tab")===tab);
+  try{ window.scrollTo(0,0); }catch(e){}
+  try{ sessionStorage.setItem("hka_tab", tab); }catch(e){}
+  if(tab==="list"){ renderList(); }
+  if(tab==="passport"){ renderPassport(); }
+  if(tab==="shoot"){ if(current) enterShoot(current); else show("list"); }
+  else { stopLive(); }
+}
+
+/* ---------------------------------------------------------------- list */
+function distText(m){
+  if(m==null) return "";
+  if(m < 1000) return Math.round(m) + "m";
+  return (m/1000).toFixed(m<10000?1:0) + "km";
+}
+function haversine(a1,o1,a2,o2){
+  var R=6371000, rad=Math.PI/180;
+  var dLat=(a2-a1)*rad, dLon=(o2-o1)*rad;
+  var s=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a1*rad)*Math.cos(a2*rad)*Math.sin(dLon/2)*Math.sin(dLon/2);
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(s)));
+}
+function distanceTo(spot){
+  if(geo.status!=="ok") return null;
+  return haversine(geo.lat, geo.lng, spot.lat, spot.lng);
+}
+
+function renderList(){
+  $("topCount").textContent = countStamps();
+  var host = $("spotList");
+  host.innerHTML = "";
+  var zones = [];
+  SPOTS.forEach(function(s){ if(zones.indexOf(s.zone)<0) zones.push(s.zone); });
+
+  zones.forEach(function(z){
+    var zh = document.createElement("div");
+    zh.className = "zone";
+    var list = SPOTS.filter(function(s){ return s.zone===z; });
+    zh.innerHTML = "<b>"+z+"</b><span>"+list.length+"곳</span>";
+    host.appendChild(zh);
+
+    var wrap = document.createElement("div");
+    wrap.className = "spots";
+    list.forEach(function(s){
+      var st = getStamp(s.id);
+      var d = testMode() ? null : distanceTo(s);
+      var b = document.createElement("button");
+      b.className = "spot card";
+      b.innerHTML =
+        '<div class="thumb"><img src="'+s.img+'" alt="">'+(s.sample===false?'<span class="smp" style="background:rgba(37,230,220,.82);color:#061214">내 사진</span>':'<span class="smp">샘플</span>')+'</div>'+
+        '<div class="mid">'+
+          '<div class="nm">'+s.emoji+' '+s.name+'</div>'+
+          '<div class="zh">'+s.zh+'</div>'+
+          '<div class="mv"><span class="badge '+(s.kind==="film"?"film":"mood")+'">'+(s.kind==="film"?"영화 촬영지":"영화풍 명소")+'</span>'+s.movie+'</div>'+
+          (d!=null ? '<div class="dist">📍 '+(d<=NEAR_M ? "여기서 "+distText(d)+" · 촬영 가능" : "여기서 "+distText(d))+'</div>' : '')+
+        '</div>'+
+        '<div class="right">'+
+          (st ? '<div class="stampmark done">✓</div><span class="badge ok">'+st.score+'%</span>' : '<div class="stampmark">＋</div>')+
+          '<span class="arrow">›</span>'+
+        '</div>';
+      b.addEventListener("click", function(){ openSpot(s); });
+      wrap.appendChild(b);
+    });
+    host.appendChild(wrap);
+  });
+}
+
+/* ---------------------------------------------------------------- location */
+function paintLoc(){
+  var box = $("locBox"), txt = $("locText"), btn = $("locBtn");
+  box.className = "loc";
+  $("testHint").style.display = canShoot() ? "none" : "flex";
+  if(testMode()){
+    box.classList.add("ok");
+    txt.innerHTML = "<b>테스트 모드</b> · 위치 무시하고 찍기";
+    btn.textContent = "해제";
+    btn.onclick = function(){ flipTestMode(); };
+    return;
+  }
+  btn.onclick = requestGeo;
+  if(geo.status==="ok" && current){
+    var d = distanceTo(current);
+    if(d!=null && d<=NEAR_M){ box.classList.add("ok"); txt.innerHTML = "<b>"+distText(d)+"</b> · 여기예요. 찍어 보세요"; }
+    else { box.classList.add("bad"); txt.innerHTML = "현재 <b>"+distText(d)+"</b> · "+NEAR_M+"m 안으로 가야 촬영돼요"; }
+    btn.textContent = "새로고침";
+  } else if(geo.status==="ok"){
+    box.classList.add("ok"); txt.textContent = "위치 확인됨"; btn.textContent = "새로고침";
+  } else if(geo.status==="asking"){
+    txt.textContent = "위치 확인 중…"; btn.textContent = "…";
+  } else if(geo.status==="denied"){
+    box.classList.add("bad"); txt.textContent = "위치 권한이 없어요"; btn.textContent = "다시 시도";
+  } else if(geo.status==="unavailable"){
+    txt.textContent = "이 환경에서는 위치를 쓸 수 없어요"; btn.textContent = "다시 시도";
+  } else {
+    txt.textContent = "위치 확인 전"; btn.textContent = "위치 확인";
+  }
+}
+function requestGeo(){
+  if(!navigator.geolocation){ geo.status="unavailable"; paintLoc(); return; }
+  geo.status = "asking"; geoAsked = true; paintLoc();
+  navigator.geolocation.getCurrentPosition(
+    function(p){ geo.status="ok"; geo.lat=p.coords.latitude; geo.lng=p.coords.longitude; paintLoc(); renderList(); },
+    function(){ geo.status="denied"; paintLoc(); },
+    {enableHighAccuracy:true, timeout:12000, maximumAge:30000}
+  );
+}
+function canShoot(){
+  if(testMode()) return true;
+  if(geo.status!=="ok" || !current) return false;
+  var d = distanceTo(current);
+  return d!=null && d<=NEAR_M;
+}
+
+/* ---------------------------------------------------------------- camera */
+function enterShoot(spot){
+  $("shootName").textContent = spot.emoji + " " + spot.name;
+  $("shootSub").textContent = spot.zone + " · " + spot.addr;
+  var bd = $("shootBadge");
+  bd.className = "badge " + (spot.kind==="film"?"film":"mood");
+  bd.textContent = spot.kind==="film" ? "영화 촬영지" : "영화풍 명소";
+  $("refThumb").src = spot.img;
+  $("refTip").textContent = spot.tip;
+  $("ghost").src = spot.img;
+  $("refBg").src = spot.img;
+  $("honestNote").textContent = spot.note;
+  $("demoNote").textContent = "샘플 일러스트끼리 채점하면 99%가 나와요. 실제 사진과는 점수가 낮게 나오는 게 정상이에요.";
+  resetShot();
+  paintLoc();
+  if(!geoAsked) requestGeo();
+
+  startLive();
+}
+
+function stopLive(){
+  if(liveTimer){ clearInterval(liveTimer); liveTimer=null; }
+  if(stream){ try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} stream=null; }
+  live = false;
+  var v = $("video"); if(v){ v.srcObject = null; }
+  $("cam").classList.remove("live");
+  $("cam").classList.add("nolive");
+  setShootMode(false);
+}
+
+function startLive(){
+  var camEl = $("cam"), v = $("video");
+  camEl.classList.add("nolive");
+  if(live && stream) return;
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ setShootMode(false); return; }
+  navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ideal:"environment"}, width:{ideal:1280}, height:{ideal:1707} }, audio:false })
+    .then(function(s){
+      stream = s; live = true;
+      v.srcObject = s;
+      var p = v.play(); if(p && p.catch) p.catch(function(){});
+      camEl.classList.remove("nolive"); camEl.classList.add("live");
+      setShootMode(true);
+      startLoop();
+    })
+    .catch(function(){ live = false; camEl.classList.remove("live"); camEl.classList.add("nolive"); setShootMode(false); });
+}
+
+/* 실시간 카메라가 되면 촬영 버튼은 셔터가 되고, 아니면 폰 카메라(파일 입력)를 연다 */
+function setShootMode(isLive){
+  var b = $("shootBtn");
+  if(isLive){ b.removeAttribute("for"); b.textContent = "◉ 셔터"; b.setAttribute("data-live","1"); }
+  else { b.setAttribute("for","fileIn"); b.textContent = "📸 촬영하기"; b.removeAttribute("data-live"); }
+}
+
+function captureFrame(){
+  var v = $("video");
+  if(!v.videoWidth){ $("say").textContent = "카메라 준비 중이에요"; return; }
+  var vw = v.videoWidth, vh = v.videoHeight;
+  var side = Math.min(vw, vh);
+  var sx = (vw-side)/2, sy = (vh-side)/2;
+  var c = document.createElement("canvas");
+  c.width = 720; c.height = 720;
+  c.getContext("2d").drawImage(v, sx, sy, side, side, 0, 0, 720, 720);
+  var s = measure(c, c.width, c.height);
+  showShot(c.toDataURL("image/jpeg", 0.86), s||0);
+}
+
+function startLoop(){
+  if(liveTimer) clearInterval(liveTimer);
+  liveTimer = setInterval(function(){
+    if(!live || tabNow!=="shoot" || !current) return;
+    var v = $("video");
+    if(!v.videoWidth) return;
+    var s = measure(v, v.videoWidth, v.videoHeight);
+    if(s==null) return;
+    smooth = smooth ? (smooth*0.62 + s*0.38) : s;
+    paintScore(Math.round(smooth));
+  }, 380);
+}
+
+/* ---------------------------------------------------------- scoring core */
+var CV = null, CX = null;
+var N = 32;
+function canvas32(){
+  if(!CV){ CV = document.createElement("canvas"); CV.width = N; CV.height = N; CX = CV.getContext("2d", {willReadFrequently:true}); }
+  return CX;
+}
+function statsOf(src, sw, sh){
+  var side = Math.min(sw, sh);
+  var sx = (sw - side)/2, sy = (sh - side)/2;
+  var ctx = canvas32();
+  try{
+    ctx.clearRect(0,0,N,N);
+    ctx.drawImage(src, sx, sy, side, side, 0, 0, N, N);
+    var d = ctx.getImageData(0,0,N,N).data;
+    return pack(d);
+  }catch(e){ return null; }
+}
+function pack(d){
+  var n = N*N;
+  var gray = new Float32Array(n);
+  var hist = new Float32Array(16);
+  var cr = new Float32Array(4), cg = new Float32Array(4), cb = new Float32Array(4);
+  for(var i=0;i<n;i++){
+    var r=d[i*4], g=d[i*4+1], b=d[i*4+2];
+    var v = (0.299*r + 0.587*g + 0.114*b)/255;
+    gray[i] = v;
+    hist[Math.min(15, v*16|0)]++;
+    cr[Math.min(3, r>>6)]++; cg[Math.min(3, g>>6)]++; cb[Math.min(3, b>>6)]++;
+  }
+  /* edges (gradient magnitude) */
+  var edge = new Float32Array(n);
+  var emax = 0;
+  for(var y=0;y<N-1;y++){
+    for(var x=0;x<N-1;x++){
+      var k = y*N+x;
+      var gx = gray[k+1]-gray[k], gy = gray[k+N]-gray[k];
+      var m = Math.sqrt(gx*gx+gy*gy);
+      edge[k] = m;
+      if(m>emax) emax = m;
+    }
+  }
+  if(emax>0) for(var j=0;j<n;j++) edge[j] /= emax;
+  for(var h=0;h<16;h++) hist[h] /= n;
+  for(var q=0;q<4;q++){ cr[q]/=n; cg[q]/=n; cb[q]/=n; }
+  return {gray:gray, edge:edge, hist:hist, cr:cr, cg:cg, cb:cb};
+}
+function zc(a,b){
+  var n=a.length, ma=0, mb=0, i;
+  for(i=0;i<n;i++){ ma+=a[i]; mb+=b[i]; }
+  ma/=n; mb/=n;
+  var num=0, da=0, db=0;
+  for(i=0;i<n;i++){ var x=a[i]-ma, y=b[i]-mb; num+=x*y; da+=x*x; db+=y*y; }
+  if(da<=1e-9 || db<=1e-9) return 0;
+  return num/Math.sqrt(da*db);
+}
+function inter(a,b){
+  var s=0; for(var i=0;i<a.length;i++) s += Math.min(a[i],b[i]); return s;
+}
+var refCache = {};
+function loadRef(spot){
+  if(refCache[spot.id]) return Promise.resolve(refCache[spot.id]);
+  return new Promise(function(res, rej){
+    var im = new Image();
+    im.onload = function(){ refCache[spot.id] = im; res(im); };
+    im.onerror = function(){ rej(new Error("ref")); };
+    im.src = spot.img;
+  });
+}
+function refStats(spot){
+  var im = refCache[spot.id];
+  if(!im || !im.naturalWidth) return null;
+  return statsOf(im, im.naturalWidth, im.naturalHeight);
+}
+function scoreOf(a, b){
+  if(!a || !b) return 0;
+  var p = Math.max(0, zc(a.gray, b.gray));
+  var e = Math.max(0, zc(a.edge, b.edge));
+  var h = 0.45*inter(a.hist,b.hist) + 0.55*(inter(a.cr,b.cr)+inter(a.cg,b.cg)+inter(a.cb,b.cb))/3;
+  var raw = 0.50*p + 0.20*e + 0.30*h;
+  if(raw<0) raw=0; if(raw>1) raw=1;
+  var v = Math.pow(raw, 0.78) * 100;
+  return Math.max(0, Math.min(99, Math.round(v)));
+}
+function measure(src, w, h){
+  if(!current) return null;
+  var a = refStats(current), b = statsOf(src, w, h);
+  if(!a || !b) return null;
+  return scoreOf(a,b);
+}
+
+/* ---------------------------------------------------------- score paint */
+function paintScore(v){
+  var el = $("scoreNum"); el.textContent = v;
+  $("scoreBar").style.width = Math.max(2, v) + "%";
+  var col = v>=PASS ? "#5ef2a0" : (v>=55 ? "#ffd166" : "#ff7ab0");
+  el.style.color = col;
+  $("say").textContent = sayFor(v);
+}
+function sayFor(v){
+  if(v>=90) return "거의 똑같아요! 이대로 찍자";
+  if(v>=PASS) return "좋아요, 통과! 도장 찍자";
+  if(v>=60) return "거의 다 왔어, 조금만 더";
+  if(v>=40) return "앵글을 조금만 더 맞춰 봐";
+  if(v>0) return "앵글이 많이 달라";
+  return "앵글을 맞춰 봐요";
+}
+
+/* ---------------------------------------------------------- shot flow */
+function resetShot(){
+  lastShot = null; smooth = 0;
+  $("shotImg").style.display = "none";
+  $("shotImg").removeAttribute("src");
+  $("cam").classList.remove("photo");
+  setShootMode(live);
+  $("stampBtn").disabled = true;
+  $("result").classList.remove("on");
+  paintScore(0);
+}
+
+function handleFile(file){
+  if(!file) return;
+  var url = URL.createObjectURL(file);
+  var im = new Image();
+  im.onload = function(){
+    var s = measure(im, im.naturalWidth, im.naturalHeight);
+    showShot(url, s||0);
+  };
+  im.onerror = function(){ $("say").textContent = "사진을 읽지 못했어요"; };
+  im.src = url;
+}
+function showShot(url, score){
+  lastShot = score;
+  var si = $("shotImg");
+  si.src = url; si.style.display = "block";
+  $("cam").classList.add("photo");
+  $("cam").classList.remove("live");
+  setShootMode(false);
+  paintScore(score);
+  $("stampBtn").disabled = !(score>=PASS && canShoot());
+  $("ghost").classList.remove("on"); ghostOn = false; $("ghostBtn").classList.remove("on");
+
+  if(score>=PASS && canShoot()){
+    saveAndCelebrate(score);
+  } else if(score>=PASS){
+    $("say").textContent = "앵글은 좋아요! 위치가 " + NEAR_M + "m 밖이에요";
+  } else {
+    $("say").textContent = sayFor(score);
+  }
+}
+function saveAndCelebrate(score){
+  setStamp(current.id, score);
+  $("topCount").textContent = countStamps();
+  $("result").classList.add("on");
+  $("resTitle").textContent = "도장 찍혔어요 · " + score + "%";
+  $("resDesc").textContent = current.name + " 도장이 여권에 들어갔어요. 지금 " + countStamps() + " / 10.";
+  if(navigator.vibrate){ try{ navigator.vibrate([18,40,18]); }catch(e){} }
+}
+
+/* ---------------------------------------------------------- passport */
+function renderPassport(){
+  var n = countStamps();
+  $("ppCount").innerHTML = n + "<span> / 10</span>";
+  $("ppBar").style.width = (n/10*100) + "%";
+  $("topCount").textContent = n;
+  var host = $("slots");
+  host.innerHTML = "";
+  SPOTS.forEach(function(s){
+    var st = getStamp(s.id);
+    var el = document.createElement("button");
+    el.className = "slot " + (st ? "done" : "empty");
+    el.innerHTML =
+      '<span class="ic">'+(st ? "✓" : "＋")+'</span>'+
+      '<span class="tx"><b>'+s.name+'</b><span>'+(st ? s.movie.split(" (")[0]+" · "+st.score+"%" : "아직 도장 없음")+'</span></span>';
+    el.addEventListener("click", function(){ openSpot(s); });
+    host.appendChild(el);
+  });
+  for(var i=0;i<EXTRA_SLOTS;i++){
+    var d = document.createElement("div");
+    d.className = "slot empty";
+    d.style.opacity = ".5";
+    d.innerHTML = '<span class="ic">🔒</span><span class="tx"><b>곧 추가</b><span>명소 '+(SPOTS.length+i+1)+'번째 자리</span></span>';
+    host.appendChild(d);
+  }
+}
+
+/* ---------------------------------------------------------- wiring */
+function openSpot(s){
+  current = s;
+  show("shoot");
+}
+
+document.querySelectorAll("nav.tabs button").forEach(function(b){
+  b.addEventListener("click", function(){ show(b.getAttribute("data-tab")); });
+});
+$("backBtn").addEventListener("click", function(){ show("list"); });
+
+function applyTestUI(){
+  $("testSw").classList.toggle("on", testMode());
+  $("testToggle").setAttribute("aria-pressed", testMode() ? "true" : "false");
+}
+function flipTestMode(){
+  setTestMode(!testMode());
+  applyTestUI();
+  renderList();
+  if(current) paintLoc();
+}
+$("testToggle").addEventListener("click", flipTestMode);
+$("testHint").addEventListener("click", flipTestMode);
+
+$("fileIn").addEventListener("change", function(e){
+  var f = e.target.files && e.target.files[0];
+  handleFile(f);
+  e.target.value = "";
+});
+$("shootBtn").addEventListener("click", function(ev){
+  if(!canShoot()){
+    ev.preventDefault();
+    $("say").textContent = testMode() ? "찍어 보세요" : (NEAR_M+"m 안에서만 찍을 수 있어요. 테스트 모드를 켜면 미리 연습돼요");
+    if(!testMode()){ $("locBox").scrollIntoView({block:"center", behavior:"smooth"}); }
+    return;
+  }
+  if($("shootBtn").getAttribute("data-live")==="1"){
+    ev.preventDefault();
+    resetShot();
+    $("say").textContent = "찍었어요, 채점 중…";
+    setTimeout(captureFrame, 60);
+    return;
+  }
+  /* 실시간 카메라가 없는 환경: 라벨이 폰 카메라를 열고, 돌아오면 change 이벤트로 채점한다 */
+  $("say").textContent = "카메라로 한 장 찍어 주세요";
+});
+$("retakeBtn").addEventListener("click", function(){
+  resetShot();
+  if(live){ $("cam").classList.remove("nolive"); $("cam").classList.add("live"); }
+  else { startLive(); }
+});
+$("stampBtn").addEventListener("click", function(){
+  if(lastShot==null || !current) return;
+  if(lastShot>=PASS && canShoot()) saveAndCelebrate(lastShot);
+});
+$("demoBtn").addEventListener("click", function(){
+  if(!current) return;
+  loadRef(current).then(function(im){
+    var s = measure(im, im.naturalWidth, im.naturalHeight);
+    showShot(current.img, s||99);
+    if(s>=PASS && !canShoot()){
+      $("say").textContent = "샘플 채점 " + s + "% · 위치 때문에 도장은 테스트 모드에서";
+    }
+  }).catch(function(){ $("say").textContent = "기준 이미지를 못 불러왔어요"; });
+});
+$("ghostBtn").addEventListener("click", function(){
+  ghostOn = !ghostOn;
+  $("ghost").classList.toggle("on", ghostOn);
+  this.classList.toggle("on", ghostOn);
+});
+$("resPassport").addEventListener("click", function(){ show("passport"); });
+$("resNext").addEventListener("click", function(){
+  var i = SPOTS.indexOf(current);
+  var next = SPOTS[(i+1) % SPOTS.length];
+  openSpot(next);
+});
+$("resetBtn").addEventListener("click", function(){ $("confirmRow").classList.add("on"); });
+$("resetNo").addEventListener("click", function(){ $("confirmRow").classList.remove("on"); });
+$("resetYes").addEventListener("click", function(){
+  SPOTS.forEach(function(s){ lsDel(stampKey(s.id)); });
+  $("confirmRow").classList.remove("on");
+  renderPassport(); renderList();
+});
+$("toListBtn").addEventListener("click", function(){ show("list"); });
+
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState==="visible"){
+    if(tabNow==="passport") renderPassport();
+    if(tabNow==="list") renderList();
+  }
+});
+
+/* boot */
+(function boot(){
+  applyTestUI();
+  SPOTS.forEach(function(s){ loadRef(s).catch(function(){}); });
+  renderList();
+  renderPassport();
+  var t = null; try{ t = sessionStorage.getItem("hka_tab"); }catch(e){}
+  show(t==="passport" ? "passport" : "list");
+})();
+
+})();
+</script>
+</body>
+</html>
