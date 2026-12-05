@@ -102,11 +102,11 @@
   /* ---------- list view ---------- */
   .hero{
     position:relative;overflow:hidden;isolation:isolate;
-    margin:2px 0 14px;padding:16px 16px 84px;border-radius:20px;
+    margin:2px 0 14px;padding:16px 16px 72px;border-radius:20px;
     background:linear-gradient(180deg,#fffdf8 0%,#fdf9f3 52%,#faf2e7 100%);
     border:1px solid rgba(84,93,107,.07);
   }
-  .hero .heroscene{position:absolute;left:0;right:0;bottom:0;width:100%;height:76px;display:block;z-index:0;pointer-events:none}
+  .hero .heroscene{position:absolute;left:0;right:0;bottom:0;width:100%;height:70px;display:block;z-index:0;pointer-events:none}
   .hero .herotxt{position:relative;z-index:1}
   .hero h1{font-size:26px;font-weight:900;letter-spacing:-.045em;line-height:1.24;color:var(--slate)}
   .hero h1 em{font-style:normal;color:var(--orange)}
@@ -174,6 +174,8 @@
   .cam.live .fallback{display:none}
   .fallback .fi{font-size:34px;margin-bottom:8px}
   .fallback p{font-size:12.5px;max-width:250px}
+  .cam .fallback > div{padding:16px 18px 18px;border-radius:16px;max-width:268px;
+    background:rgba(38,44,54,.62);backdrop-filter:blur(6px);box-shadow:0 16px 32px -24px rgba(0,0,0,.7)}
   .reticle{position:absolute;inset:16% 14%;pointer-events:none}
   .reticle i{position:absolute;width:22px;height:22px;border:2px solid rgba(255,255,255,.62);border-radius:3px}
   .reticle i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0}
@@ -292,8 +294,8 @@
   }
   .hpin.sel .plabel{display:block}
   .sea{fill:#eef5f8}
-  .land{fill:#e6efe4;stroke:#cfdfcb;stroke-width:1.6;stroke-linejoin:round}
-  .land.isle{fill:#edf3e8;stroke:#d8e6d2;stroke-width:1.2}
+  .land{fill:#e4eddf;stroke:#c6d9c1;stroke-width:1.6;stroke-linejoin:round}
+  .land.isle{fill:#ebf1e5;stroke:#d2e1cb;stroke-width:1.2}
   .label{font-size:17px;font-weight:800;fill:#838a96;letter-spacing:-.01em}
   .label.sm{font-size:13.5px;fill:#a7acb5}
   .label.sea{font-size:10.5px;fill:#a5bac5;letter-spacing:.16em;font-weight:800}
@@ -446,21 +448,22 @@
       </div>
 
       <div class="hero">
-        <svg class="heroscene" viewBox="0 0 560 80" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-          <circle cx="492" cy="30" r="15" fill="#fbeacb"/>
-          <g fill="#faf3e9">
-            <ellipse cx="86" cy="18" rx="26" ry="9"/>
-            <ellipse cx="112" cy="21" rx="19" ry="7"/>
-            <ellipse cx="62" cy="22" rx="15" ry="6"/>
-            <ellipse cx="396" cy="14" rx="20" ry="7"/>
-            <ellipse cx="414" cy="17" rx="14" ry="5"/>
+        <svg class="heroscene" viewBox="0 0 560 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <circle cx="498" cy="24" r="12" fill="#f9e2b8"/>
+          <g fill="#fbf4e9">
+            <ellipse cx="92" cy="16" rx="26" ry="9"/>
+            <ellipse cx="118" cy="19" rx="19" ry="7"/>
+            <ellipse cx="68" cy="20" rx="15" ry="6"/>
+            <ellipse cx="398" cy="12" rx="20" ry="7"/>
+            <ellipse cx="416" cy="15" rx="14" ry="5"/>
           </g>
-          <path d="M0 46 C60 30 120 34 180 42 C240 50 300 30 360 36 C420 42 490 28 560 40 L560 80 L0 80 Z" fill="#f8f0e4"/>
-          <path d="M0 64 C70 52 140 60 210 64 C280 68 340 54 410 58 C470 61 520 56 560 60 L560 80 L0 80 Z" fill="#f3e7d6"/>
-          <g fill="#ecdec6">
-            <path d="M148 62 l5 -11 l5 11 z"/>
-            <path d="M162 64 l4 -9 l4 9 z"/>
-            <path d="M452 60 l5 -11 l5 11 z"/>
+          <path d="M0 40 C60 26 120 30 180 38 C240 46 300 26 360 32 C420 38 490 24 560 36 L560 80 L0 80 Z" fill="#f8efe1"/>
+          <path d="M0 56 C70 44 140 52 210 56 C280 60 340 46 410 50 C470 53 520 48 560 52 L560 80 L0 80 Z" fill="#f1e2cc"/>
+          <g fill="#e5d3b6">
+            <path d="M146 54 l5 -11 l5 11 z"/>
+            <path d="M160 56 l4 -9 l4 9 z"/>
+            <path d="M452 51 l5 -11 l5 11 z"/>
+            <path d="M466 53 l4 -9 l4 9 z"/>
           </g>
         </svg>
         <div class="herotxt">
