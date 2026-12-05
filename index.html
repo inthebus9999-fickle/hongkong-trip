@@ -91,7 +91,7 @@
   /* ---------- list view ---------- */
   .hero{padding:6px 2px 14px}
   .hero h1{font-size:26px;font-weight:900;letter-spacing:-.045em;line-height:1.2}
-  .hero h1 em{font-style:normal;background:linear-gradient(96deg,var(--pink),var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero h1 em{font-style:normal;background:linear-gradient(96deg,#f4729e,#2fb3a8);-webkit-background-clip:text;background-clip:text;color:transparent}
   .hero p{color:var(--dim);font-size:13px;margin-top:7px}
   .testbar{
     display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:14px;
@@ -254,24 +254,31 @@
   .outchips .outlab{font-size:10.5px;font-weight:800;color:var(--dim2)}
   .outchip{font-size:11.5px;font-weight:800;padding:7px 11px;border-radius:999px;border:1px dashed rgba(244,114,158,.5);background:#fff;color:var(--pink-ink)}
   .mapwrap{padding:7px;overflow:hidden}
-  #hkmapsvg{display:block;width:100%;height:auto;border-radius:13px;background:#eaf5fd}
+  .mapbox{position:relative;border-radius:13px;overflow:hidden;background:#eaf5fd}
+  #hkmapsvg{display:block;width:100%;height:auto}
+  .pinlayer{position:absolute;inset:0;pointer-events:none}
+  .hpin{
+    position:absolute;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;
+    display:grid;place-items:center;pointer-events:auto;
+    background:#ff9ec0;border:2.5px solid #fff;color:#fff;font-size:13px;font-weight:900;line-height:1;
+    box-shadow:0 5px 12px -5px rgba(90,70,120,.7);transition:transform .12s ease
+  }
+  .hpin:active{transform:scale(.94)}
+  .hpin.done{background:#57c785}
+  .hpin.sel{background:#c2447a;box-shadow:0 0 0 3px rgba(194,68,122,.28),0 6px 14px -6px rgba(90,70,120,.8);z-index:3}
+  .hpin .plabel{
+    position:absolute;top:33px;left:50%;transform:translateX(-50%);white-space:nowrap;
+    font-size:10.5px;font-weight:800;color:#4a3f63;background:rgba(255,255,255,.94);
+    border:1px solid rgba(120,95,160,.18);border-radius:6px;padding:1px 5px;display:none
+  }
+  .hpin.sel .plabel{display:block}
   .sea{fill:#eaf5fd}
   .land{fill:#e7f4ec;stroke:#c3dfd1;stroke-width:1.6;stroke-linejoin:round}
   .land.isle{fill:#edf7f1;stroke:#cfe6d9;stroke-width:1.2}
-  .label{font-size:13px;font-weight:800;fill:#8b80a6;letter-spacing:-.01em}
-  .label.sm{font-size:11px;fill:#a397bb}
-  .label.sea{font-size:10px;fill:#93bdd4;letter-spacing:.16em;font-weight:800}
-  .pin{cursor:pointer}
-  .pin .hit{fill:transparent}
-  .pin .halo{fill:rgba(244,114,158,.22);stroke:rgba(244,114,158,.45);stroke-width:1.2;opacity:0;transition:opacity .15s}
-  .pin .pinbody{fill:#ff9ec0;stroke:#fff;stroke-width:2.8;transition:r .15s}
-  .pin.done .pinbody{fill:#57c785;stroke:#fff}
-  .pin .chk{font-size:11px;font-weight:900;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-  .pin .lbl{font-size:12px;font-weight:800;fill:#4a3f63;text-anchor:middle;opacity:0;transition:opacity .15s;paint-order:stroke;stroke:#fff;stroke-width:3.5;stroke-linejoin:round}
-  .pin.sel .lbl{opacity:1}
-  .pin.sel .halo{opacity:1}
-  .pin.sel .pinbody{stroke:#c2447a;stroke-width:3}
-  .pin .leader{stroke:rgba(120,95,160,.5);stroke-width:1.4;stroke-dasharray:3 3}
+  .label{font-size:17px;font-weight:800;fill:#8b80a6;letter-spacing:-.01em}
+  .label.sm{font-size:13.5px;fill:#a397bb}
+  .label.sea{font-size:10.5px;fill:#93bdd4;letter-spacing:.16em;font-weight:800}
+  .leader{stroke:rgba(120,95,160,.55);stroke-width:1.6;stroke-dasharray:4 4}
   .maplegend{display:flex;gap:14px;padding:8px 5px 1px;font-size:10.5px;color:var(--dim);font-weight:700}
   .maplegend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
   .maplegend .k1{background:#ff9ec0}
@@ -396,8 +403,6 @@
     .shootwrap{display:grid;grid-template-columns:minmax(340px,1fr) 1fr;gap:20px;align-items:start}
     .cam{aspect-ratio:4/5}
     .hero h1{font-size:32px}
-    .mapflex{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
-    .mapcard{margin-top:0}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -454,6 +459,7 @@
 
       <div class="mapflex">
         <div class="mapwrap card">
+          <div class="mapbox" id="mapBox">
           <svg id="hkmapsvg" viewBox="0 0 1000 470" preserveAspectRatio="xMidYMid meet" role="img" aria-label="홍콩 지도">
             <defs>
               <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1">
@@ -468,8 +474,10 @@
             <rect class="sea" x="0" y="0" width="1000" height="470" fill="url(#seaG)"/>
             <g id="landLayer"></g>
             <g id="labelLayer"></g>
-            <g id="pinLayer"></g>
+            <g id="leaderLayer"></g>
           </svg>
+          <div class="pinlayer" id="pinLayerH"></div>
+          </div>
           <div class="maplegend"><span><i class="k1"></i>미정복</span><span><i class="k2"></i>정복 완료</span></div>
         </div>
 
@@ -1482,25 +1490,31 @@ function inHK(s){
     s.lat >= MAPB.lat0 && s.lat <= MAPB.lat1 && s.lng >= MAPB.lng0 && s.lng <= MAPB.lng1;
 }
 
-/* 해안선 좌표 (지도 좌표계 0~1000 x 0~470). 위경도 투영식으로 계산한 지점들을 잇는다. */
+/* 해안선 (지도 좌표 0~1000 x 0~470). 실제 위경도를 같은 투영식으로 옮긴 지점들을 잇는다. */
 var LAND = {
-  lantau: [[14,470],[6,430],[28,404],[58,392],[68,368],[92,348],[116,340],[112,316],[132,298],[156,292],[152,272],[172,256],[196,250],[200,232],[220,220],[244,216],[254,200],[274,192],[296,192],[308,178],[330,170],[352,174],[372,160],[392,156],[410,146],[424,128],[436,114],[452,112],[462,126],[456,146],[438,158],[420,166],[404,176],[396,196],[386,212],[392,232],[410,248],[420,266],[404,280],[386,288],[382,308],[392,326],[380,344],[362,356],[358,376],[340,392],[322,404],[306,422],[286,438],[262,450],[236,460],[206,466]],
-  cheklapkok: [[106,166],[96,150],[102,132],[120,118],[148,110],[184,106],[214,112],[230,126],[234,144],[222,160],[198,168],[166,172],[134,170]],
-  kowloon: [[600,-20],[1010,-20],[1010,30],[996,66],[982,100],[968,134],[956,164],[944,190],[936,208],[922,212],[906,204],[888,192],[868,182],[846,176],[826,178],[806,182],[788,186],[772,190],[762,196],[748,198],[734,190],[718,178],[704,162],[690,142],[676,120],[662,96],[646,68],[630,38],[614,6]],
-  hkisland: [[648,246],[656,218],[674,208],[694,203],[716,200],[738,201],[760,204],[780,207],[798,211],[810,215],[820,208],[832,192],[846,186],[862,190],[878,198],[894,206],[910,218],[922,236],[930,258],[930,278],[922,298],[908,316],[890,332],[868,346],[844,358],[818,362],[794,358],[772,346],[752,332],[734,314],[716,294],[700,274],[684,254],[664,250]],
-  lamma: [[756,404],[784,396],[812,404],[822,420],[808,436],[782,442],[760,432],[750,418]]
+  /* 란타우: 타이오 → 퉁충 → 써니베이·디즈니랜드 → 무이워 → 남쪽 해안 → 서쪽 끝 */
+  lantau: [[-6,300],[26,266],[52,238],[78,224],[120,213],[160,205],[207,200],[250,190],[300,172],[345,150],[392,121],[420,112],[444,108],[466,120],[478,142],[472,166],[454,190],[430,212],[404,232],[372,252],[350,262],[332,282],[315,300],[295,320],[270,336],[240,348],[205,357],[170,362],[130,359],[95,368],[55,378],[15,386],[-12,390],[-28,368],[-26,332]],
+  /* 청랍각(공항) */
+  cheklapkok: [[108,168],[96,152],[98,136],[112,120],[140,110],[175,104],[205,108],[222,120],[226,138],[214,156],[188,168],[152,174],[124,172]],
+  /* 가우룽 반도 + 신계 (침사추이 끝이 남쪽으로 뻗은 모양) */
+  kowloon: [[620,-20],[1010,-20],[1010,60],[1000,120],[985,160],[965,185],[940,208],[928,176],[912,141],[885,128],[862,124],[835,140],[812,166],[790,186],[772,190],[756,178],[750,168],[737,133],[700,99],[675,55],[650,20],[628,-8]],
+  /* 홍콩섬 (케네디타운 ~ 차이완, 남쪽은 스탠리·애버딘) */
+  hkisland: [[650,236],[652,222],[668,215],[690,209],[712,208],[736,211],[760,216],[785,220],[808,222],[820,214],[834,196],[852,192],[870,198],[888,206],[904,214],[918,228],[930,246],[944,264],[958,300],[965,352],[960,396],[938,398],[914,384],[890,372],[862,360],[838,348],[812,336],[786,326],[760,316],[736,306],[712,292],[692,276],[674,258],[660,246]],
+  /* 람마섬 */
+  lamma: [[565,412],[580,386],[602,368],[630,360],[658,368],[672,390],[668,412],[648,426],[618,430],[588,422]]
 };
+
 var MAPLABELS = [
-  {t:"란타우 섬", x:148, y:326, c:"label"},
-  {t:"홍콩 국제공항", x:166, y:190, c:"label sm"},
-  {t:"디즈니랜드", x:436, y:100, c:"label sm"},
-  {t:"가우룽", x:876, y:108, c:"label"},
-  {t:"침사추이", x:818, y:158, c:"label sm"},
-  {t:"케이타운", x:606, y:236, c:"label sm"},
-  {t:"센트럴 · 소호", x:758, y:238, c:"label sm"},
-  {t:"빅토리아 하버", x:700, y:196, c:"label sea"},
-  {t:"SOUTH CHINA SEA", x:862, y:398, c:"label sea"},
-  {t:"람마 섬", x:786, y:418, c:"label sm"}
+  {t:"란타우 섬", x:168, y:300, c:"label"},
+  {t:"홍콩 국제공항", x:164, y:194, c:"label sm"},
+  {t:"디즈니랜드", x:442, y:94, c:"label sm"},
+  {t:"가우룽", x:868, y:78, c:"label"},
+  {t:"침사추이", x:838, y:150, c:"label sm"},
+  {t:"케이타운", x:600, y:236, c:"label sm"},
+  {t:"센트럴 · 소호", x:772, y:246, c:"label sm"},
+  {t:"빅토리아 하버", x:700, y:198, c:"label sea"},
+  {t:"SOUTH CHINA SEA", x:836, y:436, c:"label sea"},
+  {t:"람마 섬", x:612, y:398, c:"label sm"}
 ];
 
 var SVGNS = "http://www.w3.org/2000/svg";
@@ -1536,55 +1550,47 @@ function drawLand(){
   });
 }
 
-function pinNode(s, tx, ty, px, py){
-  var st = getStamp(s.id);
-  var sel = !!(mapSel && mapSel.id === s.id);
-  var g = svgEl("g", {"class":"pin" + (st ? " done" : "") + (sel ? " sel" : ""), role:"button", tabindex:"0",
-    "aria-label": s.name + (st ? " · 정복 완료" : " · 미정복")});
-  if(Math.abs(px-tx) > 1 || Math.abs(py-ty) > 1){
-    g.appendChild(svgEl("line", {"class":"leader", x1:tx, y1:ty, x2:px, y2:py}));
-  }
-  g.appendChild(svgEl("circle", {"class":"halo", cx:px, cy:py, r:16}));
-  g.appendChild(svgEl("circle", {"class":"pinbody", cx:px, cy:py, r:9.5}));
-  if(st){
-    var c = svgEl("text", {"class":"chk", x:px, y:py});
-    c.textContent = "✓";
-    g.appendChild(c);
-  }
-  var lbl = svgEl("text", {"class":"lbl", x:px, y:py + 26});
-  lbl.textContent = s.name;
-  g.appendChild(lbl);
-  g.appendChild(svgEl("circle", {"class":"hit", cx:px, cy:py, r:22}));
-  function pick(e){ if(e && e.stopPropagation) e.stopPropagation(); selectMapSpot(s); }
-  g.addEventListener("click", pick);
-  g.addEventListener("keydown", function(e){
-    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); pick(e); }
-  });
-  return g;
-}
-
-/* 겹치는 핀은 옆으로 살짝 밀고, 실제 위치까지 점선을 이어 둔다 */
+/* 핀은 화면 픽셀 크기로 그린다(% 배치). 지도가 작은 폰에서도 손가락으로 누를 수 있게. */
 function renderPins(){
-  var host = $("pinLayer"); if(!host) return;
+  var host = $("pinLayerH"); if(!host) return;
   host.innerHTML = "";
+  var lead = $("leaderLayer"); if(lead) lead.innerHTML = "";
+  var box = $("mapBox");
+  var bw = (box && box.clientWidth) || 1000, bh = (box && box.clientHeight) || 470;
+  var ux = 1000 / Math.max(1, bw), uy = 470 / Math.max(1, bh);   /* 1px 당 지도 단위 */
   var list = SPOTS.filter(inHK).map(function(s){
     return {s:s, x:mapX(s.lng), y:mapY(s.lat)};
   }).sort(function(a,b){ return (a.y - b.y) || (a.x - b.x); });
-  var offs = [[0,0],[-44,0],[44,0],[0,-36],[0,36],[-44,-36],[44,36],[-44,36],[44,-36]];
+  /* 겹치면 화면 픽셀 기준으로 옆/위아래로 비켜 놓고, 실제 자리까지 점선을 이어 둔다 */
+  var offs = [[0,0],[-46,0],[46,0],[0,-42],[0,42],[-46,-42],[46,42],[-46,42],[46,-42],[0,-84],[0,84],[92,0],[-92,0]];
   var placed = [];
   list.forEach(function(o){
     var px = o.x, py = o.y, k, i;
     for(k=0;k<offs.length;k++){
-      var cxok = o.x + offs[k][0], cyok = o.y + offs[k][1], ok = true;
-      if(cxok < 26 || cxok > 974 || cyok < 26 || cyok > 452) continue;
+      var tx = o.x + offs[k][0]*ux, ty = o.y + offs[k][1]*uy, ok = true;
+      if(tx < 20*ux || tx > 1000 - 20*ux || ty < 20*uy || ty > 470 - 20*uy) continue;
       for(i=0;i<placed.length;i++){
-        var ddx = placed[i].x - cxok, ddy = placed[i].y - cyok;
-        if(ddx*ddx + ddy*ddy < 30*30){ ok = false; break; }
+        var dx = (placed[i].x - tx)/ux, dy = (placed[i].y - ty)/uy;
+        if(dx*dx + dy*dy < 40*40){ ok = false; break; }
       }
-      if(ok){ px = cxok; py = cyok; break; }
+      if(ok){ px = tx; py = ty; break; }
     }
     placed.push({x:px, y:py});
-    host.appendChild(pinNode(o.s, o.x, o.y, px, py));
+
+    var st = getStamp(o.s.id);
+    var sel = !!(mapSel && mapSel.id === o.s.id);
+    if(Math.abs(px-o.x) > 1 || Math.abs(py-o.y) > 1){
+      if(lead) lead.appendChild(svgEl("line", {"class":"leader", x1:o.x, y1:o.y, x2:px, y2:py}));
+    }
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "hpin" + (st ? " done" : "") + (sel ? " sel" : "");
+    b.style.left = (px/1000*100).toFixed(3) + "%";
+    b.style.top = (py/470*100).toFixed(3) + "%";
+    b.setAttribute("aria-label", o.s.name + (st ? " · 정복 완료" : " · 미정복"));
+    b.innerHTML = (st ? "✓" : "") + '<span class="plabel">' + o.s.name + '</span>';
+    b.addEventListener("click", function(e){ if(e && e.stopPropagation) e.stopPropagation(); selectMapSpot(o.s); });
+    host.appendChild(b);
   });
 }
 
@@ -1645,6 +1651,12 @@ function renderMap(){
   renderOutSpots();
   renderMapCard();
 }
+
+var mapResizeT = null;
+window.addEventListener("resize", function(){
+  if(mapResizeT) clearTimeout(mapResizeT);
+  mapResizeT = setTimeout(function(){ if(tabNow === "map") renderPins(); }, 180);
+});
 
 /* ---------------------------------------------------------------- PWA */
 var deferredInstall = null;
