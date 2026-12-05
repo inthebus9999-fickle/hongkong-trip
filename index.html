@@ -2506,11 +2506,16 @@ function hideLabelsUnderBadges(){
   var labels = document.querySelectorAll("#labelLayer text");
   var badgeHost = $("zoneWho");
   var badges = badgeHost ? badgeHost.children : [];
-  for(var i=0;i<labels.length;i++){
+  var i, j;
+  /* 먼저 모두 다시 보이게 해 놓고 측정한다 (숨은 글자는 크기가 0이라 겹침을 찾지 못한다) */
+  for(i=0;i<labels.length;i++){
+    if(!labels[i].getAttribute("data-zone")) labels[i].style.display = "";
+  }
+  for(i=0;i<labels.length;i++){
     var L = labels[i];
     if(L.getAttribute("data-zone")) continue;   /* 지역 지명은 syncZoneLabels가 맡는다 */
     var r = L.getBoundingClientRect(), hit = false;
-    for(var j=0;j<badges.length;j++){
+    for(j=0;j<badges.length;j++){
       var b = badges[j].getBoundingClientRect();
       if(r.left < b.right + 2 && r.right > b.left - 2 && r.top < b.bottom + 2 && r.bottom > b.top - 2){ hit = true; break; }
     }
