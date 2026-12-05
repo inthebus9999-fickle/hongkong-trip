@@ -2498,7 +2498,24 @@ function renderZoneBadges(){
     }
     host.appendChild(el);
   });
+  hideLabelsUnderBadges();
   syncZoneLabels();
+}
+/* 배지가 지도 지명을 가리면 그 지명은 잠시 숨긴다 (잘린 글자가 어색하게 남지 않게) */
+function hideLabelsUnderBadges(){
+  var labels = document.querySelectorAll("#labelLayer text");
+  var badgeHost = $("zoneWho");
+  var badges = badgeHost ? badgeHost.children : [];
+  for(var i=0;i<labels.length;i++){
+    var L = labels[i];
+    if(L.getAttribute("data-zone")) continue;   /* 지역 지명은 syncZoneLabels가 맡는다 */
+    var r = L.getBoundingClientRect(), hit = false;
+    for(var j=0;j<badges.length;j++){
+      var b = badges[j].getBoundingClientRect();
+      if(r.left < b.right + 2 && r.right > b.left - 2 && r.top < b.bottom + 2 && r.bottom > b.top - 2){ hit = true; break; }
+    }
+    L.style.display = hit ? "none" : "";
+  }
 }
 /* 배지에 지역 이름이 들어가므로, 점령된 지역의 지도 지명은 중복되지 않게 잠시 숨긴다 */
 function syncZoneLabels(){
