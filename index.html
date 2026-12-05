@@ -153,6 +153,7 @@
   }
   .zowner .av{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-size:9.5px;
     background:#fff;border:1.5px solid var(--pc);flex:0 0 auto}
+  .zowner .av + .av{margin-left:-5px}
   .zowner.none{border-style:dashed;border-color:var(--line2);color:var(--dim2);padding:1px 6px}
   /* 스팟 카드·지도 카드에 붙는 '지금 1등' 미니 칩 */
   .whoMini{
@@ -408,15 +409,15 @@
     width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;line-height:1;
     background:#fff;border:1.5px solid var(--pc);flex:0 0 auto
   }
-  .zwho .nm{font-size:9px;font-weight:900;color:var(--slate);letter-spacing:-.02em;line-height:1.3}
-  .zwho .cr{font-size:9px;line-height:1}
+  .zwho .ring + .ring{margin-left:-6px}
+  .zwho .cnt{font-size:9px;font-weight:900;color:var(--slate);letter-spacing:-.02em;line-height:1.2}
   .zwho .zl{
     font-size:7.5px;font-weight:900;letter-spacing:-.02em;color:var(--dim);line-height:1.5;
     background:rgba(255,255,255,.88);border-radius:5px;padding:0 4px;white-space:nowrap
   }
   @media (max-width:380px){
     .zwho .ring{width:18px;height:18px;font-size:10px;border-width:1.5px}
-    .zwho .nm{font-size:8.5px}
+    .zwho .cnt{font-size:8.5px}
     .zwho .pill{padding:1px 5px 1px 1px;gap:3px}
     .zwho .zl{font-size:7px}
   }
@@ -473,6 +474,14 @@
   .mapcard .mchead{display:flex;align-items:center;gap:7px;min-width:0}
   .mapcard .mczone{font-size:10.5px;color:var(--dim2);font-weight:700;letter-spacing:-.01em;white-space:nowrap}
   .mapcard .mcname{font-size:16px;font-weight:900;letter-spacing:-.03em;display:flex;gap:7px;align-items:center;flex-wrap:wrap;color:var(--slate)}
+  /* 스팟 점유 상태 칩: 점유자 아바타 + '점유' / '미점유' (이름·% 없이) */
+  .mapcard .pstate{
+    display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:900;color:var(--slate);
+    background:#fff;border:1.5px solid var(--pc,var(--line2));border-radius:999px;padding:1px 8px 1px 2px;line-height:1.5
+  }
+  .mapcard .pstate .av{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:9px;
+    background:#fff;border:1.5px solid var(--pc);flex:0 0 auto}
+  .mapcard .pstate.none{color:var(--dim2);border-style:dashed;border-color:var(--line2);background:#f8f5ef;padding:1px 8px}
   .mapcard .mcdist{font-size:11px;color:var(--mint-ink);font-weight:800}
   .mapcard .mcgo{margin-top:3px}
   /* 지도 핀 카드 안의 기준 vs 내 사진 */
@@ -715,7 +724,7 @@
     <section class="view" id="view-map">
       <div class="mapintro">
           <h1>홍콩 정복 지도</h1>
-          <p>스팟마다 가장 높은 일치율을 찍은 사람이 그 자리를 점유하고, 지역에서 가장 많은 스팟을 가진 사람이 지역을 점령해요. 점령자 프로필이 지도에 떠요.</p>
+          <p>스팟마다 가장 높은 일치율을 찍은 사람이 그 자리를 점유하고, 지역에서 가장 많은 스팟을 가진 사람이 지역을 점령해요. 지도 위 프로필 옆 숫자가 그 지역에서 가진 스팟 개수예요.</p>
       </div>
 
       <div class="outchips" id="outChips"></div>
@@ -1147,7 +1156,7 @@ function zoneStand(zone){
   else res.co = cand.map(playerById).filter(Boolean);
   return res;
 }
-/* 지도·카드에 쓰는 "👑 현재 1등: 홍키 (88%) · 내 기록: 81%" 줄 */
+/* 촬영 화면에 쓰는 "현재 1등: 홍키 (88%) · 내 기록: 81%" 줄 (여기는 기준 %가 필요하다) */
 function duelHTML(sid){
   var top = spotTop(sid), second = spotSecond(sid), me = curPlayer(), mine = getRec(me.id, sid);
   var cls = "duel", html;
@@ -1156,13 +1165,13 @@ function duelHTML(sid){
   }
   if(top.p.id === me.id){
     cls += " mine";
-    html = '<span class="crown">👑</span><span class="av" style="--pc:'+top.p.color+'">'+top.p.emoji+'</span>'+
+    html = '<span class="av" style="--pc:'+top.p.color+'">'+top.p.emoji+'</span>'+
       '<span><b>내가 1등</b> · '+top.score+'%'+(second ? ' <span style="color:var(--dim2)">2등 '+second.p.emoji+' '+second.p.name+' '+second.score+'%</span>' : '')+'</span>'+
       '<span class="gap">수성하자</span>';
   } else {
     var need = top.score + 1;
     var gap = need > 99 ? "역전 불가" : (need + "% 필요");
-    html = '<span class="crown">👑</span><span class="av" style="--pc:'+top.p.color+'">'+top.p.emoji+'</span>'+
+    html = '<span class="av" style="--pc:'+top.p.color+'">'+top.p.emoji+'</span>'+
       '<span>현재 1등: <b>'+esc(top.p.name)+'</b> ('+top.score+'%) · 내 기록: '+(mine ? mine.score+'%' : '없음')+'</span>'+
       '<span class="gap">'+gap+'</span>';
   }
@@ -1258,9 +1267,18 @@ function distanceTo(spot){
 }
 
 function zoneChipHTML(r){
-  if(r.winner) return '<span class="zowner" style="--pc:'+r.winner.color+'"><span class="av">'+r.winner.emoji+'</span>👑 '+esc(r.winner.name)+'</span>';
+  if(r.winner) return '<span class="zowner" style="--pc:'+r.winner.color+'"><span class="av">'+r.winner.emoji+'</span>'+esc(r.winner.name)+'</span>';
   if(r.co && r.co.length) return '<span class="zowner none">공동 '+r.co.map(function(p){ return esc(p.name); }).join("·")+'</span>';
   return '<span class="zowner none">미점령</span>';
+}
+/* 지도 카드는 이름·왕관 대신 점유한 스팟 개수를 쓴다 (예: 🐻 1/2) */
+function zoneChipCountHTML(r){
+  if(r.winner) return '<span class="zowner" style="--pc:'+r.winner.color+'"><span class="av">'+r.winner.emoji+'</span>'+r.topCount+'/'+r.total+'</span>';
+  if(r.co && r.co.length){
+    return '<span class="zowner" style="--pc:'+r.co[0].color+'">'+
+      r.co.slice(0,2).map(function(p){ return '<span class="av">'+p.emoji+'</span>'; }).join("")+r.topCount+'/'+r.total+'</span>';
+  }
+  return '<span class="zowner none">미점유 0/'+r.total+'</span>';
 }
 function renderList(){
   $("topCount").textContent = countStamps();
@@ -1295,7 +1313,7 @@ function renderList(){
         '</div>'+
         '<div class="right">'+
           (st ? '<div class="stampmark done">✓</div><span class="badge ok">'+st.score+'%</span>' : '<div class="stampmark">＋</div>')+
-          (top ? '<span class="whoMini" style="--pc:'+top.p.color+'"><span class="av">'+top.p.emoji+'</span>'+(top.p.id===curPlayerId()?'👑 ':'')+esc(top.p.name)+' '+top.score+'%</span>' : '')+
+          (top ? '<span class="whoMini" style="--pc:'+top.p.color+'"><span class="av">'+top.p.emoji+'</span>'+esc(top.p.name)+' '+top.score+'%</span>' : '')+
           '<span class="arrow">›</span>'+
         '</div>';
       b.addEventListener("click", function(){ openSpot(s); });
@@ -1970,7 +1988,7 @@ function saveAndCelebrate(score){
   var low = best.score > score ? " 이번 " + score + "%는 최고 기록보다 낮아서 저장하지 않았어요." : "";
   $("result").classList.add("on");
   if(top && top.p.id === me.id){
-    $("resTitle").textContent = "👑 " + spot.name + " 1등 점령! · " + best.score + "%";
+    $("resTitle").textContent = spot.name + " 1등 점령! · " + best.score + "%";
     $("resDesc").textContent = me.emoji + " " + me.name + josaGa(me.name) + " " + spot.zone + "에서 " +
       (zr.counts[me.id]||1) + "/" + zr.total + " 스팟을 가지고 있어요" +
       (zr.winner && zr.winner.id === me.id ? " · 지역 점령까지!" : (zr.winner ? " · 지역은 " + zr.winner.name + " 점령중" : "")) + low;
@@ -2016,10 +2034,10 @@ function renderPassport(){
     el.className = "slot " + (st ? "done" : "empty");
     var hasPh = !!(st && st.img);
     var line;
-    if(st && top && top.p.id === me.id) line = "👑 내가 1등 · " + st.score + "%";
-    else if(st && top) line = "나 " + st.score + "% · 👑" + top.p.name + " " + top.score + "%";
+    if(st && top && top.p.id === me.id) line = "내가 1등 · " + st.score + "%";
+    else if(st && top) line = "나 " + st.score + "% · " + top.p.name + " " + top.score + "%";
     else if(st) line = s.movie.split(" (")[0] + " · " + st.score + "%";
-    else if(top) line = "👑 " + top.p.name + " " + top.score + "% 점유중";
+    else if(top) line = top.p.name + " " + top.score + "% 점유중";
     else line = "아직 도장 없음";
     el.innerHTML =
       '<span class="ic'+(hasPh?" hasph":"")+'"'+(hasPh? ' style="background-image:url('+st.img+')"':'')+'>'+(st ? "✓" : "＋")+'</span>'+
@@ -2042,13 +2060,13 @@ function renderPassport(){
 /* 여권 아래 지역 점령 현황 */
 function renderZoneStand(){
   var host = $("zoneStand"); if(!host) return;
-  var html = '<h3>👑 지역 점령 현황</h3>';
+  var html = '<h3>지역 점령 현황</h3>';
   allZones().forEach(function(z){
     var r = zoneStand(z), who = r.winner;
     var pc = who ? who.color : "#d8cfc2";
     var em = who ? who.emoji : (r.co.length ? r.co[0].emoji : "🗺️");
     var st;
-    if(who) st = "👑 " + esc(who.name) + " 점령중 (" + r.topCount + "/" + r.total + ")";
+    if(who) st = esc(who.name) + " 점령중 (" + r.topCount + "/" + r.total + ")";
     else if(r.co.length) st = "공동 " + r.co.map(function(p){ return esc(p.name); }).join("·") + " (" + r.topCount + "/" + r.total + ")";
     else st = "아직 주인 없음 (0/" + r.total + ")";
     html += '<div class="zs">'+
@@ -2431,9 +2449,9 @@ function renderPins(){
     b.style.left = (px/1000*100).toFixed(3) + "%";
     b.style.top = (py/400*100).toFixed(3) + "%";
     if(owner) b.style.background = owner.color;
-    b.setAttribute("aria-label", o.s.name + (owner ? " · 1등 " + owner.name + " " + top.score + "%" : " · 아직 주인 없음"));
+    b.setAttribute("aria-label", o.s.name + (owner ? " · " + owner.name + " 점유" : " · 미점유"));
     b.innerHTML = (owner ? owner.emoji : "") +
-      '<span class="plabel">' + o.s.name + (owner ? " · " + (owner.id===curPlayerId() ? "👑 내가 " : "👑 " + esc(owner.name) + " ") + top.score + "%" : " · 주인 없음") + '</span>';
+      '<span class="plabel">' + (owner ? "점유 1/1" : "미점유 0/1") + '</span>';
     b.addEventListener("click", function(e){ if(e && e.stopPropagation) e.stopPropagation(); selectMapSpot(o.s); });
     host.appendChild(b);
   });
@@ -2478,12 +2496,12 @@ function renderZoneBadges(){
     el.style.transform = "translate(-50%,0)";
     if(who){
       el.style.setProperty("--pc", who.color);
-      el.innerHTML = '<span class="pill"><span class="ring">'+who.emoji+'</span><span class="nm">'+esc(who.name)+'</span><span class="cr">👑</span></span><span class="zl">'+esc(z)+'</span>';
-      el.setAttribute("aria-label", z + " 점령 " + who.name);
+      el.innerHTML = '<span class="pill"><span class="ring">'+who.emoji+'</span><span class="cnt">'+r.topCount+'/'+r.total+'</span></span><span class="zl">'+esc(z)+'</span>';
+      el.setAttribute("aria-label", z + " 점령 " + who.name + " " + r.topCount + "/" + r.total);
     } else {
       el.style.setProperty("--pc", "#cfc6b8");
-      el.innerHTML = '<span class="pill"><span class="ring">'+(co[0] ? co[0].emoji : "🗺️")+'</span><span class="nm">공동 '+co.map(function(p){ return esc(p.name); }).join("·")+'</span><span class="cr">👑</span></span><span class="zl">'+esc(z)+'</span>';
-      el.setAttribute("aria-label", z + " 공동 점령");
+      el.innerHTML = '<span class="pill">'+co.slice(0,2).map(function(p){ return '<span class="ring">'+p.emoji+'</span>'; }).join("")+'<span class="cnt">'+r.topCount+'/'+r.total+'</span></span><span class="zl">'+esc(z)+'</span>';
+      el.setAttribute("aria-label", z + " 공동 점령 " + r.topCount + "/" + r.total);
     }
     host.appendChild(el);
   });
@@ -2549,19 +2567,21 @@ function renderMapCard(){
   var mine = st && st.img;
   var zr = zoneStand(s.zone);
   var top = spotTop(s.id);
+  var state = top
+    ? '<span class="pstate" style="--pc:'+top.p.color+'"><span class="av">'+top.p.emoji+'</span>점유</span>'
+    : '<span class="pstate none">미점유</span>';
   host.className = "mapcard card";
   host.innerHTML =
-    '<div class="mchead">' + zoneChipHTML(zr) + '<span class="mczone">' + esc(s.zone) + '</span></div>' +
-    '<div class="mcname">'+s.emoji+' '+s.name+(st ? '<span class="badge ok">✓ '+st.score+'%</span>' : '')+'</div>' +
+    '<div class="mchead"><span class="mczone">' + esc(s.zone) + '</span>' + zoneChipCountHTML(zr) + '</div>' +
+    '<div class="mcname">'+s.emoji+' '+s.name+state+'</div>' +
     (d != null ? '<p class="mcdist">📍 여기서 '+distText(d)+(d<=NEAR_M ? " · 지금 촬영 가능" : " · "+NEAR_M+"m 안에서 촬영")+'</p>' : '') +
-    (top ? '<div class="mcduel">'+duelHTML(s.id)+'</div>' : '') +
     (st ?
       '<div class="mccmp">' +
         '<div class="mccmpg">' +
           '<figure><img src="'+s.img+'" alt="기준 사진"><figcaption>기준 · 다른 사람</figcaption></figure>' +
           '<figure>'+(mine ? '<img src="'+mine+'" alt="내 사진">' : '<div class="mcnone">내 사진 없음</div>')+'<figcaption>내 사진</figcaption></figure>' +
         '</div>' +
-        '<button class="btn ghost sm mccmpbtn" id="mcCmp" type="button">🖼️ 사진 비교 · '+st.score+'%</button>' +
+        '<button class="btn ghost sm mccmpbtn" id="mcCmp" type="button">🖼️ 사진 비교</button>' +
       '</div>' : '') +
     '<button class="btn primary mcgo" id="mcGo" type="button">📸 이 자리 정복하기</button>';
   var go = $("mcGo");
