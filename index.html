@@ -388,8 +388,8 @@
   }
   .maplegend .k1{background:var(--pin-todo)}
   .maplegend .k2{background:var(--pin-done)}
-  /* 스팟 1등 점유 핀: 점유자 색 + 점유자 이모지 */
-  .hpin.owned{font-size:12px;color:#fff;text-shadow:0 1px 2px rgba(38,44,54,.35)}
+  /* 스팟 1등 점유 핀: 점유자 색 점만 (캐릭터 그림은 지역 점령 배지가 맡는다) */
+  .hpin.owned{color:#fff}
   /* 지역 점령자 프로필 배지 (지도 위) */
   .zonelayer{position:absolute;inset:0;pointer-events:none;z-index:2}
   .pinlayer{z-index:3}
@@ -2444,7 +2444,8 @@ function renderPins(){
     b.style.top = (py/400*100).toFixed(3) + "%";
     if(owner) b.style.background = owner.color;
     b.setAttribute("aria-label", o.s.name + (owner ? " · " + owner.name + " 점유" : " · 미점유"));
-    b.innerHTML = (owner ? owner.emoji : "");
+    /* 핀은 색 점만 그린다. 캐릭터 그림은 지역 점령 배지에만 둔다 (같은 캐릭터가 두 번 보이지 않게). */
+    b.innerHTML = "";
     b.addEventListener("click", function(e){ if(e && e.stopPropagation) e.stopPropagation(); selectMapSpot(o.s); });
     host.appendChild(b);
   });
