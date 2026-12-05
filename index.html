@@ -380,7 +380,7 @@
   .mapcard .mcgo{grid-column:1 / -1;margin-top:11px}
   /* 지도 핀 카드 안의 기준 vs 내 사진 */
   .mapcard .mccmp{grid-column:1 / -1;margin-top:10px}
-  .mapcard .mccmpg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mapcard .mccmpg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:340px;margin:0 auto}
   .mapcard .mccmpg figure{margin:0;position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line2);background:var(--bg2)}
   .mapcard .mccmpg img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
   .mapcard .mccmpg figcaption{position:absolute;left:4px;right:4px;bottom:4px;text-align:center;font-size:9px;font-weight:800;color:#fff;
