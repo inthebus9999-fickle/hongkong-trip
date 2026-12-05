@@ -364,7 +364,7 @@
   .hpin{
     position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
     display:grid;place-items:center;pointer-events:auto;
-    background:var(--pin-todo);border:2.5px solid #fff;color:#fff;font-size:12.5px;font-weight:900;line-height:1;
+    background:#fff;border:2.5px solid var(--pin-todo);color:#fff;font-size:12.5px;font-weight:900;line-height:1;
     box-shadow:0 5px 12px -5px rgba(84,93,107,.45);transition:transform .12s ease
   }
   .hpin:active{transform:scale(.94)}
@@ -386,10 +386,11 @@
     display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:5px;vertical-align:-2px;
     box-shadow:0 0 0 2px #fff,0 2px 5px -2px rgba(84,93,107,.45)
   }
-  .maplegend .k1{background:var(--pin-todo)}
+  .maplegend .k1{background:#fff;box-shadow:0 0 0 2px var(--pin-todo),0 2px 5px -2px rgba(84,93,107,.35)}
   .maplegend .k2{background:var(--pin-done)}
-  /* 스팟 1등 점유 핀: 점유자 색 점만 (캐릭터 그림은 지역 점령 배지가 맡는다) */
-  .hpin.owned{color:#fff}
+  /* 스팟 1등 점유 핀: 점유자 색을 꽤 채운 점 (캐릭터 그림은 지역 점령 배지가 맡는다)
+     미점유 핀은 오렌지 테두리만 둔 빈 점으로 둔다 — 홍키 기본 색이 오렌지라 색만으로는 구분되지 않는다. */
+  .hpin.owned{color:#fff;border-color:#fff}
   /* 지역 점령자 프로필 배지 (지도 위) */
   .zonelayer{position:absolute;inset:0;pointer-events:none;z-index:2}
   .pinlayer{z-index:3}
