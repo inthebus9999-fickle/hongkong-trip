@@ -372,12 +372,7 @@
   /* 고른 핀도 색은 그대로 두고 테두리 링으로만 표시한다 (색이 바뀌면 범례와 달라 보인다) */
   .hpin.sel{box-shadow:0 0 0 3px rgba(84,93,107,.22),0 6px 14px -6px rgba(84,93,107,.5);z-index:3}
   .hpin.done.sel{background:var(--pin-done);box-shadow:0 0 0 3px rgba(94,179,132,.32),0 6px 14px -6px rgba(84,93,107,.5)}
-  .hpin .plabel{
-    position:absolute;top:33px;left:50%;transform:translateX(-50%);white-space:nowrap;
-    font-size:10.5px;font-weight:800;color:var(--slate);background:rgba(255,255,255,.96);
-    border:1px solid rgba(84,93,107,.16);border-radius:7px;padding:1px 5px;display:none
-  }
-  .hpin.sel .plabel{display:block}
+  /* 고른 핀은 링으로만 표시하고 말풍선은 두지 않는다 (이름·% 빼고, 상태는 아래 카드에) */
   .sea{fill:#eef5f8}
   .land{fill:#e3efe2;stroke:#c2d6c0;stroke-width:1.6;stroke-linejoin:round}
   .land.isle{fill:#ecf2e2;stroke:#cdddc4;stroke-width:1.2}
@@ -426,7 +421,6 @@
     .label.sm{font-size:18px}
     .label.sea{font-size:13px}
     .hpin{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:10.5px;border-width:2px}
-    .hpin .plabel{top:27px;font-size:10px}
     .hpin.owned{font-size:10.5px}
   }
 
@@ -2450,8 +2444,7 @@ function renderPins(){
     b.style.top = (py/400*100).toFixed(3) + "%";
     if(owner) b.style.background = owner.color;
     b.setAttribute("aria-label", o.s.name + (owner ? " · " + owner.name + " 점유" : " · 미점유"));
-    b.innerHTML = (owner ? owner.emoji : "") +
-      '<span class="plabel">' + (owner ? "점유 1/1" : "미점유 0/1") + '</span>';
+    b.innerHTML = (owner ? owner.emoji : "");
     b.addEventListener("click", function(e){ if(e && e.stopPropagation) e.stopPropagation(); selectMapSpot(o.s); });
     host.appendChild(b);
   });
