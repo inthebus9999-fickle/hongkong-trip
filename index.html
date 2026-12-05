@@ -2409,6 +2409,9 @@ var BADGE_OFFS = [
   [0,-24],[0,24],[-24,0],[24,0],[-24,-24],[24,-24],[-24,24],[24,24],
   [0,-36],[0,36],[-36,0],[36,0],[-36,-36],[36,-36],[-36,36],[36,36]
 ];
+/* 지도 위에서는 좁은 자리를 아끼려고 지역 이름을 짧게 쓴다 (카드에는 정식 이름) */
+var ZONE_SHORT = {"케네디 타운":"케이타운"};
+function zoneLabel(zone){ return ZONE_SHORT[zone] || zone; }
 function zoneAnchor(zone){
   var list = zoneSpots(zone).filter(inHK), x = 0, y = 0;
   if(!list.length) return null;
@@ -2442,7 +2445,7 @@ function renderZoneBadges(){
       el.style.setProperty("--pc", "#f27d32");
       pill = '<span class="pill"><span class="ring"></span><span class="cnt">0/'+r.total+'</span></span>';
     }
-    el.innerHTML = pill + '<span class="zl">'+esc(z)+'</span>';
+    el.innerHTML = pill + '<span class="zl">'+esc(zoneLabel(z))+'</span>';
     el.setAttribute("aria-label", z + " " + (who ? who.name + " 점령 " : (co.length ? "공동 점령 " : "미점령 ")) +
       r.topCount + "/" + r.total + " · 눌러서 스팟 고르기");
     el.addEventListener("click", function(e){ if(e && e.stopPropagation) e.stopPropagation(); selectMapZone(z); });
