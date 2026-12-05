@@ -2162,7 +2162,7 @@ function clearRecords(){
   /* 예전 버전 도장 키도 같이 정리 */
   SPOTS.forEach(function(s){ lsDel("hka_stamp_" + s.id); });
 }
-function clearSample(){ clearRecords(); refreshAll(); $("clearWarn").classList.remove("on"); }
+function clearSample(){ clearRecords(); refreshAll(); renderWho(); $("clearWarn").classList.remove("on"); }
 
 /* ---------------------------------------------------------- wiring */
 function openSpot(s){
