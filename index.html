@@ -2540,7 +2540,8 @@ function renderLegend(){
   });
   var html = '<span><i class="k1"></i>미점유</span>';
   owners.forEach(function(p){
-    html += '<span><i style="background:'+p.color+'"></i>'+esc(p.name)+' · '+counts[p.id]+'</span>';
+    /* 지도와 같이 이름 대신 프로필 + 먹은 스팟 개수만 */
+    html += '<span><i style="background:'+p.color+'"></i>'+p.emoji+' '+counts[p.id]+'</span>';
   });
   host.innerHTML = html;
 }
