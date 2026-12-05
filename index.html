@@ -20,6 +20,8 @@
     --orange:#f27d32; --orange-lt:#f39c44; --orange-soft:#fff2e5; --orange-ink:#b45c1b;
     --sky:#52a5dc; --sky-lt:#5caee3; --sky-soft:#eaf5fc; --sky-ink:#2f7099;
     --sage:#5eb384; --sage-soft:#eaf7f0; --sage-ink:#3d8560;
+    /* 지도 핀 = 범례 = 한 가지 색. 이 두 값만 바꾸면 셋이 같이 바뀐다. */
+    --pin-todo:#f27d32; --pin-done:#5eb384;
     --butter:#f8c662; --butter-soft:#fff8e2; --butter-ink:#96701c;
     --slate:#565e6d; --sand:#f5ede3; --sand2:#efe4d5;
     --txt:#545d6b; --dim:#838a96; --dim2:#a7acb5;
@@ -241,6 +243,14 @@
   .cam .zoomer #zoomVal.hot{color:#f8c662}
   .cam.live .gslide,.cam.live .zoomer{opacity:1;pointer-events:auto}
   .cambar{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  /* 카메라 하단의 앨범 사진 비교 버튼 */
+  .albbtn{
+    position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:7;
+    display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;cursor:pointer;
+    font-size:10.5px;font-weight:800;letter-spacing:-.02em;color:#fffaf2;white-space:nowrap;
+    background:rgba(46,52,63,.58);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px)
+  }
+  .albbtn:active{background:rgba(46,52,63,.75)}
   .loc{
     display:flex;align-items:center;gap:8px;padding:11px 13px;border-radius:13px;
     background:#fff;border:1px solid var(--line);font-size:12px
@@ -266,6 +276,45 @@
   .result p{font-size:11.5px;color:var(--dim);margin-top:3px}
   .result .row{display:flex;gap:8px;margin-top:11px}
 
+  /* ---------- 사진 비교 (기준 vs 내 사진) ---------- */
+  .cmp{padding:12px;border-radius:16px;border:1px solid var(--line);background:#fff;margin-top:12px}
+  .cmp:empty{display:none}
+  .cmphead{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .cmphead b{font-size:12.5px;font-weight:900;letter-spacing:-.03em;color:var(--slate)}
+  .cmpbadge{margin-left:auto;flex:0 0 auto;font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;
+    background:var(--orange-soft);color:var(--orange-ink);border:1px solid #fbdcc4;font-variant-numeric:tabular-nums}
+  .cmpbadge.ok{background:var(--sage-soft);color:var(--sage-ink);border-color:#d3ebdd}
+  .cmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .cmpfig{margin:0;position:relative;border-radius:12px;overflow:hidden;background:var(--bg2);border:1px solid var(--line2)}
+  .cmpfig img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+  .cmpfig figcaption{position:absolute;left:5px;right:5px;bottom:5px;text-align:center;
+    font-size:9.5px;font-weight:800;color:#fff;letter-spacing:-.02em;
+    background:rgba(38,44,54,.62);border-radius:7px;padding:2px 4px;backdrop-filter:blur(4px)}
+  .cmpnone{display:grid;place-items:center;aspect-ratio:4/5;font-size:10.5px;font-weight:800;color:var(--dim2);text-align:center;padding:8px;line-height:1.4}
+  .cmpbars{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+  .cmpbar{display:grid;grid-template-columns:36px 1fr 32px;align-items:center;gap:8px;font-size:10.5px;font-weight:800;color:var(--dim)}
+  .cmpbar .tr{height:6px;border-radius:99px;background:rgba(84,93,107,.12);overflow:hidden}
+  .cmpbar .tr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--orange-lt),var(--butter),var(--sage))}
+  .cmpbar b{text-align:right;font-variant-numeric:tabular-nums;color:var(--slate);font-weight:900}
+  .cmpnote{margin-top:9px;font-size:10.5px;color:var(--dim2);line-height:1.5}
+  .cmpacts{display:flex;gap:8px;margin-top:12px}
+
+  /* 여권·지도에서 여는 크게 보기 */
+  .cmpmodal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
+    padding:16px;background:rgba(38,44,54,.52);backdrop-filter:blur(5px)}
+  .cmpmodal.on{display:flex}
+  .cmpsheet{width:100%;max-width:440px;max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;
+    background:#fffdf9;border-radius:20px;padding:15px;box-shadow:0 30px 60px -30px rgba(0,0,0,.55)}
+  .cmpsheet .cmp{margin-top:0;padding:0;border:0;background:transparent}
+  .cmpsheet .cmptop{display:flex;align-items:flex-start;gap:9px;margin-bottom:11px}
+  .cmpsheet .cmptop .t{min-width:0;flex:1}
+  .cmpsheet .cmptop .t b{display:block;font-size:15px;font-weight:900;letter-spacing:-.03em;color:var(--slate)}
+  .cmpsheet .cmptop .t span{font-size:10.5px;color:var(--dim2)}
+  .cmpsheet .cmpx{width:32px;height:32px;border-radius:10px;border:1px solid var(--line2);background:#fff;
+    display:grid;place-items:center;font-size:14px;font-weight:800;color:var(--dim);flex:0 0 auto}
+  .cmpsheet .cmpfig img{aspect-ratio:3/4}
+  .cmpsheet .cmpnone{aspect-ratio:3/4}
+
   /* ---------- map view ---------- */
   .mapintro{padding:2px 2px 10px}
   .mapintro h1{font-size:23px;font-weight:900;letter-spacing:-.045em}
@@ -281,12 +330,14 @@
   .hpin{
     position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
     display:grid;place-items:center;pointer-events:auto;
-    background:var(--orange);border:2.5px solid #fff;color:#fff;font-size:12.5px;font-weight:900;line-height:1;
+    background:var(--pin-todo);border:2.5px solid #fff;color:#fff;font-size:12.5px;font-weight:900;line-height:1;
     box-shadow:0 5px 12px -5px rgba(84,93,107,.45);transition:transform .12s ease
   }
   .hpin:active{transform:scale(.94)}
-  .hpin.done{background:var(--sage);color:#fff}
-  .hpin.sel{background:#e06f22;color:#fff;box-shadow:0 0 0 3px rgba(242,125,50,.28),0 6px 14px -6px rgba(84,93,107,.5);z-index:3}
+  .hpin.done{background:var(--pin-done);color:#fff}
+  /* 고른 핀도 색은 그대로 두고 테두리 링으로만 표시한다 (색이 바뀌면 범례와 달라 보인다) */
+  .hpin.sel{box-shadow:0 0 0 3px rgba(84,93,107,.22),0 6px 14px -6px rgba(84,93,107,.5);z-index:3}
+  .hpin.done.sel{background:var(--pin-done);box-shadow:0 0 0 3px rgba(94,179,132,.32),0 6px 14px -6px rgba(84,93,107,.5)}
   .hpin .plabel{
     position:absolute;top:33px;left:50%;transform:translateX(-50%);white-space:nowrap;
     font-size:10.5px;font-weight:800;color:var(--slate);background:rgba(255,255,255,.96);
@@ -301,9 +352,13 @@
   .label.sea{font-size:10.5px;fill:#9db2bd;letter-spacing:.16em;font-weight:800}
   .leader{stroke:rgba(84,93,107,.42);stroke-width:1.6;stroke-dasharray:4 4}
   .maplegend{display:flex;gap:14px;padding:8px 5px 1px;font-size:10.5px;color:var(--dim);font-weight:700}
-  .maplegend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
-  .maplegend .k1{background:var(--orange)}
-  .maplegend .k2{background:var(--sage)}
+  /* 범례 점은 지도 핀을 그대로 축소한 모양(같은 색·같은 흰 테두리·같은 그림자)으로 그린다 */
+  .maplegend i{
+    display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:5px;vertical-align:-2px;
+    box-shadow:0 0 0 2px #fff,0 2px 5px -2px rgba(84,93,107,.45)
+  }
+  .maplegend .k1{background:var(--pin-todo)}
+  .maplegend .k2{background:var(--pin-done)}
   @media (max-width:560px){
     .label{font-size:23px}
     .label.sm{font-size:18px}
@@ -323,6 +378,15 @@
   .mapcard .mcdist{font-size:11px;color:var(--mint-ink);font-weight:800;margin-top:6px}
   .mapcard .mcstamp{font-size:11px;color:var(--green-ink);font-weight:800;margin-top:6px}
   .mapcard .mcgo{grid-column:1 / -1;margin-top:11px}
+  /* 지도 핀 카드 안의 기준 vs 내 사진 */
+  .mapcard .mccmp{grid-column:1 / -1;margin-top:10px}
+  .mapcard .mccmpg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mapcard .mccmpg figure{margin:0;position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line2);background:var(--bg2)}
+  .mapcard .mccmpg img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+  .mapcard .mccmpg figcaption{position:absolute;left:4px;right:4px;bottom:4px;text-align:center;font-size:9px;font-weight:800;color:#fff;
+    background:rgba(38,44,54,.6);border-radius:6px;padding:1px 3px}
+  .mapcard .mcnone{display:grid;place-items:center;aspect-ratio:4/5;font-size:10px;font-weight:800;color:var(--dim2);text-align:center;padding:6px;line-height:1.4}
+  .mapcard .mccmpbtn{width:100%;margin-top:8px}
 
   /* ---------- passport ---------- */
   .pp{
@@ -362,6 +426,10 @@
     box-shadow:0 6px 16px -10px rgba(94,179,132,.85)}
   .slot.done .tx b{color:var(--slate)}
   .slot.done .tx span{color:var(--sage-ink)}
+  /* 내가 찍은 사진이 저장돼 있으면 동그라미 안에 그 사진을 보여 준다 */
+  .slot.done .ic.hasph{background-size:cover;background-position:center;font-size:12px;
+    text-shadow:0 1px 3px rgba(38,44,54,.8);box-shadow:0 0 0 2px var(--sage),0 6px 14px -9px rgba(94,179,132,.9)}
+  .slot .ic{position:relative}
   .slot.empty .ic{font-size:13px}
   .pp .foot{margin-top:14px;font-size:9.5px;color:var(--dim2);line-height:1.6;position:relative}
   .pp .foot b{color:var(--plum);font-weight:700}
@@ -575,7 +643,11 @@
               <button id="zoomVal" type="button" aria-label="줌 배율, 누르면 1배로 초기화">1.0x</button>
               <button id="zoomOut" type="button" aria-label="축소">－</button>
             </div>
+            <label class="albbtn" id="albumBtn" for="albumIn">🖼️ 앨범 사진으로 비교</label>
+            <input id="albumIn" class="srfile" type="file" accept="image/*" aria-label="앨범에서 사진 고르기">
           </div>
+
+          <div class="cmp" id="cmpCard"></div>
 
           <div class="cambar">
             <div class="loc" id="locBox">
@@ -655,6 +727,10 @@
       </div>
     </section>
   </main>
+</div>
+
+<div class="cmpmodal" id="cmpModal" role="dialog" aria-modal="true" aria-label="사진 비교">
+  <div class="cmpsheet" id="cmpSheet"></div>
 </div>
 
 <nav class="tabs">
@@ -750,8 +826,19 @@ function getStamp(id){
   try{ var o = JSON.parse(raw); if(o && typeof o.score === "number") return o; }catch(e){}
   return {score:0};
 }
-function setStamp(id, score){
-  lsSet(stampKey(id), JSON.stringify({score:score, at:new Date().toISOString()}));
+function setStamp(id, score, extra){
+  extra = extra || {};
+  var cur = getStamp(id) || {};
+  var o = {score:score, at:new Date().toISOString()};
+  var parts = extra.parts !== undefined ? extra.parts : cur.parts;
+  var img = extra.img !== undefined ? extra.img : cur.img;
+  if(parts) o.parts = parts;
+  if(img) o.img = img;
+  if(lsSet(stampKey(id), JSON.stringify(o))) return true;
+  /* 저장 공간이 모자라면 사진은 빼고 도장 점수만이라도 남긴다 */
+  delete o.img;
+  lsSet(stampKey(id), JSON.stringify(o));
+  return false;
 }
 function countStamps(){
   var n=0; for(var i=0;i<SPOTS.length;i++){ if(getStamp(SPOTS[i].id)) n++; } return n;
@@ -766,6 +853,9 @@ var stream = null;
 var liveTimer = null;
 var smooth = 0;
 var lastShot = null;         /* 방금 찍은 사진의 점수 */
+var lastShotURL = null;      /* 방금 찍은 사진 */
+var lastShotParts = null;    /* 방금 찍은 사진의 세부 점수 (구도·색감·디테일) */
+var shotSeq = 0;             /* 사진을 다시 찍을 때마다 늘어나는 번호 (늦게 끝난 저장이 화면을 덮지 않게) */
 var geo = {status:"idle", lat:null, lng:null};  /* idle | asking | ok | denied | unavailable */
 var geoAsked = false;
 var ghostVal = 0.55, ghostPrev = 0.55;   /* 기준 이미지 진하기 (0 ~ 0.9) */
@@ -1109,8 +1199,8 @@ function captureFrame(){
   var ctx = c.getContext("2d");
   try{ ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; }catch(e){}
   ctx.drawImage(v, crop.x, crop.y, crop.side, crop.side, 0, 0, out, out);
-  var s = measure(c, c.width, c.height);
-  showShot(c.toDataURL("image/jpeg", 0.92), s||0);
+  var d = measureD(c, c.width, c.height);
+  showShot(c.toDataURL("image/jpeg", 0.92), d ? d.score : 0, d ? d.parts : null);
 }
 
 function startLoop(){
@@ -1281,8 +1371,8 @@ function refStats(spot){
   if(st) refStatsCache[spot.id] = st;
   return st;
 }
-function scoreOf(a, b){
-  if(!a || !b) return 0;
+function detailsOf(a, b){
+  if(!a || !b) return null;
   /* 구도(0.60): 8x8·16x16 큰 덩어리를 중심으로, 32x32 세부까지 ±2칸 밀어 보며
      가장 잘 맞는 위치를 쓴다. 손떨림·살짝 다른 각도·화각 차이를 최대한 받아 준다. */
   var s8 = Math.max(0, zcBest(a.g8, b.g8, 8, 2));
@@ -1302,13 +1392,26 @@ function scoreOf(a, b){
   var raw = 0.60*struct + 0.05*e + 0.35*h;
   if(raw<0) raw=0; if(raw>1) raw=1;
   /* 점수 커브를 부드럽게: 조금만 맞아도 70을 넘기고, 잘 맞으면 90대 */
-  return Math.max(0, Math.min(99, Math.round(Math.pow(raw, 0.48) * 100)));
+  var score = Math.max(0, Math.min(99, Math.round(Math.pow(raw, 0.48) * 100)));
+  var pc = function(v){ return Math.max(0, Math.min(100, Math.round(v*100))); };
+  return {score:score, parts:{struct:pc(struct), color:pc(h), detail:pc(e)}};
+}
+function scoreOf(a, b){
+  var d = detailsOf(a, b);
+  return d ? d.score : 0;
 }
 function measure(src, w, h, crop){
   if(!current) return null;
   var a = refStats(current), b = statsOf(src, w, h, crop);
   if(!a || !b) return null;
   return scoreOf(a,b);
+}
+/* 채점 결과를 점수 + 세부 항목(구도·색감·디테일)까지 돌려준다 */
+function measureD(src, w, h, crop){
+  if(!current) return null;
+  var a = refStats(current), b = statsOf(src, w, h, crop);
+  if(!a || !b) return null;
+  return detailsOf(a,b);
 }
 
 /* ---------------------------------------------------------- score paint */
@@ -1356,6 +1459,8 @@ function toggleGhost(){
 
 function resetShot(){
   lastShot = null; smooth = 0;
+  lastShotURL = null; lastShotParts = null; shotSeq++;
+  paintCompareCard(null, null);
   restoreGhost();
   $("shotImg").style.display = "none";
   $("shotImg").removeAttribute("src");
@@ -1366,19 +1471,104 @@ function resetShot(){
   paintScore(0);
 }
 
+/* ---------------------------------------------------- photo compare */
+function shrinkPhoto(url){
+  return new Promise(function(res){
+    var im = new Image();
+    im.onload = function(){
+      try{
+        var max = 480, w = im.naturalWidth, h = im.naturalHeight;
+        var sc = Math.min(1, max / Math.max(1, Math.max(w, h)));
+        var c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(w*sc)); c.height = Math.max(1, Math.round(h*sc));
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        res(c.toDataURL("image/jpeg", 0.72));
+      }catch(e){ res(url && url.indexOf("data:")===0 ? url : ""); }
+    };
+    im.onerror = function(){ res(""); };
+    im.src = url;
+  });
+}
+function partsHTML(parts){
+  if(!parts) return "";
+  var rows = [["구도", parts.struct], ["색감", parts.color], ["디테일", parts.detail]];
+  var out = '<div class="cmpbars">';
+  rows.forEach(function(r){
+    var v = Math.max(0, Math.min(100, Math.round(r[1]||0)));
+    out += '<div class="cmpbar"><span>'+r[0]+'</span><span class="tr"><i style="width:'+v+'%"></i></span><b>'+v+'</b></div>';
+  });
+  return out + '</div>';
+}
+/* 기준 사진(다른 사람이 찍은 사진)과 내 사진을 나란히 놓고 일치율을 보여 준다.
+   st = {score, img(내 사진), parts} — 아직 저장 전이면 방금 결과를 바로 넣는다. */
+function compareHTML(spot, st){
+  var mine = st && st.img;
+  var score = (st && typeof st.score === "number") ? st.score : null;
+  var ok = score != null && score >= PASS;
+  return '<div class="cmphead"><b>기준 사진 vs 내 사진</b>' +
+      (score!=null ? '<span class="cmpbadge'+(ok?' ok':'')+'">'+score+'% 일치'+(ok?' · 통과':'')+'</span>' : '') +
+      '</div>' +
+    '<div class="cmpgrid">' +
+      '<figure class="cmpfig"><img src="'+spot.img+'" alt="기준 사진">' +
+        '<figcaption>기준 · 다른 사람 사진</figcaption></figure>' +
+      '<figure class="cmpfig">' +
+        (mine ? '<img src="'+mine+'" alt="내 사진">' : '<div class="cmpnone">내 사진 없음<br>다시 찍으면 저장돼요</div>') +
+        '<figcaption>내 사진</figcaption></figure>' +
+    '</div>' +
+    partsHTML(st && st.parts) +
+    (score!=null && !ok ? '<p class="cmpnote">도장은 70%부터예요. 같은 자리에서 기준 사진과 겹쳐 보고 다시 찍어 보세요.</p>' : '') +
+    (score!=null && ok && st && st.parts ? '<p class="cmpnote">점수는 구도 60% · 색감 35% · 디테일 5%로 계산해요.</p>' : '');
+}
+function paintCompareCard(spot, st){
+  var host = $("cmpCard"); if(!host) return;
+  if(!spot || !st){ host.innerHTML = ""; return; }
+  host.innerHTML = compareHTML(spot, st);
+}
+var cmpSpot = null;
+function openCompare(spot){
+  if(!spot) return;
+  cmpSpot = spot;
+  var st = getStamp(spot.id);
+  var sh = $("cmpSheet");
+  if(!sh) return;
+  sh.innerHTML =
+    '<div class="cmptop"><div class="t"><b>'+spot.emoji+' '+spot.name+'</b><span>'+spot.zone+' · '+(st? '내 최고 기록 '+st.score+'%' : '아직 미정복')+'</span></div>'+
+      '<button class="cmpx" id="cmpClose" type="button" aria-label="닫기">✕</button></div>'+
+    '<div class="cmp">'+compareHTML(spot, st)+'</div>'+
+    '<div class="cmpacts">'+
+      '<button class="btn ghost sm" id="cmpRetake" style="flex:1">다시 찍기</button>'+
+      '<button class="btn primary sm" id="cmpClose2" style="flex:1">닫기</button>'+
+    '</div>';
+  $("cmpModal").classList.add("on");
+  $("cmpClose").addEventListener("click", closeCompare);
+  $("cmpClose2").addEventListener("click", closeCompare);
+  $("cmpRetake").addEventListener("click", function(){ var s = cmpSpot; closeCompare(); if(s) openSpot(s); });
+}
+function closeCompare(){
+  $("cmpModal").classList.remove("on");
+  cmpSpot = null;
+}
+if($("cmpModal")) $("cmpModal").addEventListener("click", function(e){ if(e.target === $("cmpModal")) closeCompare(); });
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape" && $("cmpModal") && $("cmpModal").classList.contains("on")) closeCompare();
+});
+
 function handleFile(file){
   if(!file) return;
   var url = URL.createObjectURL(file);
   var im = new Image();
   im.onload = function(){
-    var s = measure(im, im.naturalWidth, im.naturalHeight);
-    showShot(url, s||0);
+    var d = measureD(im, im.naturalWidth, im.naturalHeight);
+    showShot(url, d ? d.score : 0, d ? d.parts : null);
   };
   im.onerror = function(){ say("사진을 읽지 못했어요"); };
   im.src = url;
 }
-function showShot(url, score){
+function showShot(url, score, parts){
   lastShot = score;
+  lastShotURL = url || null;
+  lastShotParts = parts || null;
+  shotSeq++;
   $("result").classList.remove("on");   /* 새 사진을 채점하면 지난 도장 카드는 닫는다 */
   var si = $("shotImg");
   si.src = url; si.style.display = "block";
@@ -1386,6 +1576,8 @@ function showShot(url, score){
   $("cam").classList.remove("live");
   setShootMode(false);
   paintScore(score);
+  /* 촬영 결과 카드: 기준 사진 vs 내 사진 나란히 + 일치율·세부 점수 */
+  paintCompareCard(current, {score:score, img:url, parts:parts});
   $("stampBtn").disabled = !(score>=PASS && canShoot());
   setGhostVal(0);
 
@@ -1398,12 +1590,25 @@ function showShot(url, score){
   }
 }
 function saveAndCelebrate(score){
-  setStamp(current.id, score);
+  if(!current) return;
+  var spot = current;
+  var parts = lastShotParts, url = lastShotURL, seq = shotSeq;
+  setStamp(spot.id, score, {parts:parts});
   $("topCount").textContent = countStamps();
   $("result").classList.add("on");
   $("resTitle").textContent = "도장 찍혔어요 · " + score + "%";
-  $("resDesc").textContent = current.name + " 도장이 여권에 들어갔어요. 지금 " + countStamps() + " / 10.";
+  $("resDesc").textContent = spot.name + " 도장이 여권에 들어갔어요. 지금 " + countStamps() + " / 10.";
   if(navigator.vibrate){ try{ navigator.vibrate([18,40,18]); }catch(e){} }
+  /* 내 사진은 작게 줄여 이 기기에 보관한다 (여권·지도에서 기준 사진과 비교) */
+  if(url){
+    shrinkPhoto(url).then(function(small){
+      if(!small) return;
+      setStamp(spot.id, score, {parts:parts, img:small});
+      if(seq === shotSeq) paintCompareCard(spot, {score:score, img:small, parts:parts});
+      if(tabNow === "passport") renderPassport();
+      if(tabNow === "map") renderMapCard();
+    });
+  }
 }
 
 /* ---------------------------------------------------------- passport */
@@ -1418,10 +1623,14 @@ function renderPassport(){
     var st = getStamp(s.id);
     var el = document.createElement("button");
     el.className = "slot " + (st ? "done" : "empty");
+    var hasPh = !!(st && st.img);
     el.innerHTML =
-      '<span class="ic">'+(st ? "✓" : "＋")+'</span>'+
+      '<span class="ic'+(hasPh?" hasph":"")+'"'+(hasPh? ' style="background-image:url('+st.img+')"':'')+'>'+(st ? "✓" : "＋")+'</span>'+
       '<span class="tx"><b>'+s.name+'</b><span>'+(st ? s.movie.split(" (")[0]+" · "+st.score+"%" : "아직 도장 없음")+'</span></span>';
-    el.addEventListener("click", function(){ openSpot(s); });
+    el.addEventListener("click", function(){
+      /* 정복한 자리는 저장된 내 사진 vs 기준 사진 비교를 바로 띄운다 */
+      if(getStamp(s.id)) openCompare(s); else openSpot(s);
+    });
     host.appendChild(el);
   });
   for(var i=0;i<EXTRA_SLOTS;i++){
@@ -1493,12 +1702,19 @@ $("stampBtn").addEventListener("click", function(){
 $("demoBtn").addEventListener("click", function(){
   if(!current) return;
   loadRef(current).then(function(im){
-    var s = measure(im, im.naturalWidth, im.naturalHeight);
-    showShot(current.img, s||99);
+    var d = measureD(im, im.naturalWidth, im.naturalHeight);
+    var s = d ? d.score : 99;
+    showShot(current.img, s, d ? d.parts : null);
     if(s>=PASS && !canShoot()){
       say("샘플 채점 " + s + "% · 위치 때문에 도장은 테스트 모드에서");
     }
   }).catch(function(){ say("기준 이미지를 못 불러왔어요"); });
+});
+$("albumIn").addEventListener("change", function(e){
+  var f = e.target.files && e.target.files[0];
+  if(f) say("앨범 사진을 기준 사진과 비교하는 중…");
+  handleFile(f);
+  e.target.value = "";
 });
 $("ghostPct").addEventListener("click", function(){ toggleGhost(); });
 $("ghostRange").addEventListener("input", function(e){
@@ -1728,6 +1944,7 @@ function renderMapCard(){
   }
   var st = getStamp(s.id);
   var d = (testMode() || geo.status !== "ok") ? null : distanceTo(s);
+  var mine = st && st.img;
   host.className = "mapcard card";
   host.innerHTML =
     '<img class="mcimg" src="'+s.img+'" alt="'+s.name+' 기준 사진">' +
@@ -1737,11 +1954,21 @@ function renderMapCard(){
       '<div class="mcmv"><span class="badge '+(s.kind==="film"?"film":"mood")+'">'+(s.kind==="film"?"영화 촬영지":"영화풍 명소")+'</span>'+s.movie+'</div>' +
       '<p class="mctip">'+s.tip+'</p>' +
       (d != null ? '<p class="mcdist">📍 여기서 '+distText(d)+(d<=NEAR_M ? " · 지금 촬영 가능" : " · "+NEAR_M+"m 안에서 촬영")+'</p>' : '') +
-      (st ? '<p class="mcstamp">✓ 정복 완료 · '+st.score+'%</p>' : '') +
+      (st ? '<p class="mcstamp">✓ 정복 완료 · '+st.score+'% 일치</p>' : '') +
     '</div>' +
+    (st ?
+      '<div class="mccmp">' +
+        '<div class="mccmpg">' +
+          '<figure><img src="'+s.img+'" alt="기준 사진"><figcaption>기준 · 다른 사람</figcaption></figure>' +
+          '<figure>'+(mine ? '<img src="'+mine+'" alt="내 사진">' : '<div class="mcnone">내 사진 없음</div>')+'<figcaption>내 사진</figcaption></figure>' +
+        '</div>' +
+        '<button class="btn ghost sm mccmpbtn" id="mcCmp" type="button">🖼️ 사진 비교 · '+st.score+'%</button>' +
+      '</div>' : '') +
     '<button class="btn primary mcgo" id="mcGo" type="button">📸 이 자리 정복하기</button>';
   var go = $("mcGo");
   if(go) go.addEventListener("click", function(){ openSpot(s); });
+  var cmp = $("mcCmp");
+  if(cmp) cmp.addEventListener("click", function(){ openCompare(s); });
 }
 
 function renderMap(){
