@@ -1120,7 +1120,7 @@ function pack(d){
      비슷한 파스텔 팔레트만으로 점수를 받지 않도록 색 위치까지 같이 본다. */
   var gain = 0.5/(mean*255);
   for(var q=0;q<n;q++){
-    var qr = Math.min(3, d[q*4]*gain|0), qg = Math.min(3, d[q*4+1]*gain|0), qb = Math.min(3, d[q*4+2]*gain|0);
+    var qr = Math.min(3, (d[q*4]*gain*4)|0), qg = Math.min(3, (d[q*4+1]*gain*4)|0), qb = Math.min(3, (d[q*4+2]*gain*4)|0);
     c3[qr*16 + qg*4 + qb]++;
   }
   /* 16x16 / 8x8 큰 덩어리 명도 구조: 블록 평균이라 손떨림·화각 차이에 훨씬 관대하다 */
@@ -1153,9 +1153,12 @@ function pack(d){
     }
   }
   if(emax>0) for(var j=0;j<n;j++) edge[j] /= emax;
+  var sd = 0;
+  for(var s=0;s<n;s++){ var dv = gray[s]-mean; sd += dv*dv; }
+  sd = Math.sqrt(sd/n);
   for(var h=0;h<8;h++) hist[h] /= n;
   for(var c=0;c<64;c++) c3[c] /= n;
-  return {gray:gray, g16:g16, g8:g8, edge:edge, hist:hist, c3:c3};
+  return {gray:gray, g16:g16, g8:g8, edge:edge, hist:hist, c3:c3, sd:sd};
 }
 function zc(a,b){
   var n=a.length, ma=0, mb=0, i;
@@ -1239,6 +1242,10 @@ function scoreOf(a, b){
   var s16 = Math.max(0, zcBest(a.g16, b.g16, 16, 2));
   var s32 = Math.max(0, zcBest(a.gray, b.gray, 32, 2));
   var struct = Math.min(1, 0.25*s8 + 0.42*s16 + 0.33*s32);
+  /* 명암 대비가 거의 없는 벽·천장은 구도가 우연히 겹쳐도 점수를 못 받게 완만하게 눌러 준다. */
+  var lo = Math.min(a.sd, b.sd), hi = Math.max(a.sd, b.sd);
+  var contrast = hi > 1e-6 ? (lo + 0.006)/(hi + 0.006) : 1;
+  struct *= 0.35 + 0.65*Math.min(1, contrast);
   /* 색감·밝기(0.35): 8구간 정규화 명도 분포 + 정규화 RGB 색 분포. 자동 노출 차이를 흡수한다. */
   var hl = inter(a.hist, b.hist);
   var hc = inter(a.c3, b.c3);
