@@ -1236,6 +1236,7 @@ function show(tab){
   var btns = document.querySelectorAll("nav.tabs button");
   for(var i=0;i<btns.length;i++) btns[i].classList.toggle("on", btns[i].getAttribute("data-tab")===tab);
   paintPlayerChip();
+  $("topCount").textContent = countStamps();
   try{ window.scrollTo(0,0); }catch(e){}
   try{ sessionStorage.setItem("hka_tab", tab); }catch(e){}
   if(tab==="list"){ renderList(); }
