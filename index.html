@@ -360,19 +360,8 @@
   .mapwrap{padding:7px;overflow:hidden}
   .mapbox{position:relative;border-radius:13px;overflow:hidden;background:#eef5f8}
   #hkmapsvg{display:block;width:100%;height:auto}
-  .pinlayer{position:absolute;inset:0;pointer-events:none}
-  .hpin{
-    position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
-    display:grid;place-items:center;pointer-events:auto;
-    background:#fff;border:2.5px solid var(--pin-todo);color:#fff;font-size:12.5px;font-weight:900;line-height:1;
-    box-shadow:0 5px 12px -5px rgba(84,93,107,.45);transition:transform .12s ease
-  }
-  .hpin:active{transform:scale(.94)}
-  .hpin.done{background:var(--pin-done);color:#fff}
-  /* 고른 핀도 색은 그대로 두고 테두리 링으로만 표시한다 (색이 바뀌면 범례와 달라 보인다) */
-  .hpin.sel{box-shadow:0 0 0 3px rgba(84,93,107,.22),0 6px 14px -6px rgba(84,93,107,.5);z-index:3}
-  .hpin.done.sel{background:var(--pin-done);box-shadow:0 0 0 3px rgba(94,179,132,.32),0 6px 14px -6px rgba(84,93,107,.5)}
-  /* 고른 핀은 링으로만 표시하고 말풍선은 두지 않는다 (이름·% 빼고, 상태는 아래 카드에) */
+  /* 색 점 핀은 두지 않는다. 지역 대표 좌표에 배지 하나만 바로 놓는다. */
+  .badgelayer{position:absolute;inset:0;pointer-events:none;z-index:2}
   .sea{fill:#eef5f8}
   .land{fill:#e3efe2;stroke:#c2d6c0;stroke-width:1.6;stroke-linejoin:round}
   .land.isle{fill:#ecf2e2;stroke:#cdddc4;stroke-width:1.2}
@@ -388,41 +377,43 @@
   }
   .maplegend .k1{background:#fff;box-shadow:0 0 0 2px var(--pin-todo),0 2px 5px -2px rgba(84,93,107,.35)}
   .maplegend .k2{background:var(--pin-done)}
-  /* 스팟 1등 점유 핀: 점유자 색을 꽤 채운 점 (캐릭터 그림은 지역 점령 배지가 맡는다)
-     미점유 핀은 오렌지 테두리만 둔 빈 점으로 둔다 — 홍키 기본 색이 오렌지라 색만으로는 구분되지 않는다. */
-  .hpin.owned{color:#fff;border-color:#fff}
-  /* 지역 점령자 프로필 배지 (지도 위) */
-  .zonelayer{position:absolute;inset:0;pointer-events:none;z-index:2}
-  .pinlayer{z-index:3}
-  .zwho{
-    position:absolute;display:flex;flex-direction:column;align-items:center;gap:1px;pointer-events:none
+  /* 지도 위 지역 배지 — 점령 지역은 캐릭터 + 스팟 개수, 미점령 지역은 오렌지 빈 링 + 0/n */
+  .zbadge{
+    position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 3px 1px;
+    background:transparent;border:0;font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent
   }
-  .zwho .pill{
+  .zbadge .pill{
     display:flex;align-items:center;gap:4px;padding:2px 6px 2px 2px;border-radius:999px;
-    background:#fff;border:1.5px solid var(--pc);box-shadow:0 4px 10px -6px rgba(84,93,107,.6);white-space:nowrap
+    background:#fff;border:1.5px solid var(--pc,var(--pin-done));white-space:nowrap;
+    box-shadow:0 4px 10px -6px rgba(84,93,107,.6);transition:transform .12s ease
   }
-  .zwho .ring{
-    width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;line-height:1;
-    background:#fff;border:1.5px solid var(--pc);flex:0 0 auto
+  .zbadge .ring{
+    width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font-size:11px;line-height:1;
+    background:#fff;border:1.5px solid var(--pc,var(--pin-done));flex:0 0 auto
   }
-  .zwho .ring + .ring{margin-left:-6px}
-  .zwho .cnt{font-size:9px;font-weight:900;color:var(--slate);letter-spacing:-.02em;line-height:1.2}
-  .zwho .zl{
-    font-size:7.5px;font-weight:900;letter-spacing:-.02em;color:var(--dim);line-height:1.5;
-    background:rgba(255,255,255,.88);border-radius:5px;padding:0 4px;white-space:nowrap
+  .zbadge .ring + .ring{margin-left:-6px}
+  .zbadge .cnt{font-size:9.5px;font-weight:900;color:var(--slate);letter-spacing:-.03em;line-height:1.2}
+  .zbadge .zl{
+    font-size:7.5px;font-weight:900;letter-spacing:-.03em;color:var(--dim);line-height:1.45;
+    background:rgba(255,255,255,.9);border-radius:5px;padding:0 4px;white-space:nowrap
   }
-  @media (max-width:380px){
-    .zwho .ring{width:18px;height:18px;font-size:10px;border-width:1.5px}
-    .zwho .cnt{font-size:8.5px}
-    .zwho .pill{padding:1px 5px 1px 1px;gap:3px}
-    .zwho .zl{font-size:7px}
-  }
+  /* 아직 아무도 못 가진 지역: 캐릭터 없이 오렌지 링만 둔 빈 배지 */
+  .zbadge.none .pill{border-color:var(--pin-todo);border-style:dashed;box-shadow:0 4px 10px -7px rgba(84,93,107,.5)}
+  .zbadge.none .ring{background:#fff;border-color:var(--pin-todo);border-width:2px}
+  .zbadge.none .cnt{color:var(--orange-ink)}
+  /* 고른 지역은 링으로만 표시한다 (아래 카드에 그 지역 스팟이 나온다) */
+  .zbadge.sel .pill{box-shadow:0 0 0 3px rgba(84,93,107,.20),0 6px 14px -6px rgba(84,93,107,.5)}
+  .zbadge.sel .zl{background:#fff3e7;color:var(--orange-ink)}
+  .zbadge:active .pill{transform:scale(.95)}
   @media (max-width:560px){
     .label{font-size:23px}
     .label.sm{font-size:18px}
     .label.sea{font-size:13px}
-    .hpin{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:10.5px;border-width:2px}
-    .hpin.owned{font-size:10.5px}
+    .zbadge .ring{width:17px;height:17px;font-size:10px;border-width:1.5px}
+    .zbadge .cnt{font-size:9px}
+    .zbadge .pill{padding:1px 5px 1px 1px;gap:3px}
+    .zbadge .zl{font-size:7px;padding:0 3px}
   }
 
   /* ---------- 점유 현황 (지도 카드·촬영 화면) ---------- */
@@ -477,6 +468,17 @@
   .mapcard .pstate .av{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:9px;
     background:#fff;border:1.5px solid var(--pc);flex:0 0 auto}
   .mapcard .pstate.none{color:var(--dim2);border-style:dashed;border-color:var(--line2);background:#f8f5ef;padding:1px 8px}
+  /* 스팟이 둘 이상인 지역: 카드에서 스팟을 골라 바로 바꾼다 */
+  .mapcard .mcpicks{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px;padding:1px 2px 2px;scrollbar-width:none}
+  .mapcard .mcpicks::-webkit-scrollbar{display:none}
+  .mapcard .mcchip{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+    border:1px solid var(--line2);background:#fff;font-family:inherit;font-size:11px;font-weight:800;
+    color:var(--slate);white-space:nowrap;line-height:1.2
+  }
+  .mapcard .mcchip i{font-style:normal;font-size:9.5px;font-weight:900;color:var(--dim2)}
+  .mapcard .mcchip.on{border-color:var(--orange);background:#fff7ee;box-shadow:0 0 0 2px rgba(242,125,50,.12)}
+  .mapcard .mcchip.on i{color:var(--orange-ink)}
   .mapcard .mcdist{font-size:11px;color:var(--mint-ink);font-weight:800}
   .mapcard .mcgo{margin-top:3px}
   /* 지도 핀 카드 안의 기준 vs 내 사진 */
@@ -743,13 +745,12 @@
             <g id="labelLayer"></g>
             <g id="leaderLayer"></g>
           </svg>
-          <div class="zonelayer" id="zoneWho"></div>
-          <div class="pinlayer" id="pinLayerH"></div>
+          <div class="badgelayer" id="zoneWho"></div>
           </div>
           <div class="maplegend" id="mapLegend"><span><i class="k1"></i>미점유</span></div>
         </div>
 
-        <div class="mapcard card empty" id="mapCard">지도에서 핀을 눌러 정복할 자리를 골라 보세요.</div>
+        <div class="mapcard card empty" id="mapCard">지도에서 지역 배지를 눌러 정복할 자리를 골라 보세요.</div>
       </div>
     </section>
 
@@ -1192,6 +1193,7 @@ var zoom = 1, zoomCaps = null, zoomTrack = null, zoomHw = 1, hwBusy = false, hwP
 var pinch = {on:false, dist:0, zoom:1};
 var tabNow = "list";
 var mapSel = null;          /* 지도에서 고른 명소 */
+var mapZone = null;         /* 지도에서 고른 지역 (그 지역 배지에 선택 링을 준다) */
 
 var $ = function(id){ return document.getElementById(id); };
 
@@ -2004,7 +2006,7 @@ function saveAndCelebrate(score){
       setStamp(spot.id, score, {parts:parts, img:small});
       if(seq === shotSeq) paintCompareCard(spot, {score:score, img:small, parts:parts});
       if(tabNow === "passport") renderPassport();
-      if(tabNow === "map"){ renderPins(); renderZoneBadges(); renderLegend(); renderMapCard(); }
+      if(tabNow === "map"){ renderZoneBadges(); renderLegend(); renderMapCard(); }
       if(tabNow === "list") renderList();
     });
   }
@@ -2078,7 +2080,7 @@ function refreshAll(){
   paintPlayerChip();
   renderList();
   renderPassport();
-  if(tabNow === "map"){ renderPins(); renderZoneBadges(); renderLegend(); renderMapCard(); }
+  if(tabNow === "map"){ renderZoneBadges(); renderLegend(); renderMapCard(); }
   if(current){ paintMyline(); paintDuel(); }
   applyTestUI();
 }
@@ -2309,7 +2311,7 @@ document.addEventListener("visibilitychange", function(){
   if(document.visibilityState==="visible"){
     if(tabNow==="passport") renderPassport();
     if(tabNow==="list") renderList();
-    if(tabNow==="map"){ renderPins(); renderZoneBadges(); renderLegend(); renderMapCard(); }
+    if(tabNow==="map"){ renderZoneBadges(); renderLegend(); renderMapCard(); }
   }
 });
 
@@ -2397,112 +2399,94 @@ function drawLand(){
   });
 }
 
-/* 핀은 화면 픽셀 크기로 그린다(% 배치). 지도가 작은 폰에서도 손가락으로 누를 수 있게. */
-function renderPins(){
-  var host = $("pinLayerH"); if(!host) return;
-  host.innerHTML = "";
-  var lead = $("leaderLayer"); if(lead) lead.innerHTML = "";
-  var box = $("mapBox");
-  var bw = (box && box.clientWidth) || 1000, bh = (box && box.clientHeight) || 400;
-  var ux = 1000 / Math.max(1, bw), uy = 400 / Math.max(1, bh);   /* 1px 당 지도 단위 */
-  var list = SPOTS.filter(inHK).map(function(s){
-    return {s:s, x:mapX(s.lng), y:mapY(s.lat)};
-  }).sort(function(a,b){ return (a.y - b.y) || (a.x - b.x); });
-  /* 겹치면 화면 픽셀 기준으로 비켜 놓고 실제 자리까지 점선을 이어 둔다.
-     1순위: 겹치지 않으면서 육지 위, 2순위: 겹치지 않는 곳, 3순위: 제자리. */
-  var offs = [[0,0],[-34,0],[34,0],[0,-34],[0,34],[-34,-34],[34,34],[-34,34],[34,-34],[0,-68],[0,68],[68,0],[-68,0]];
-  var placed = [];
-  list.forEach(function(o){
-    var px = o.x, py = o.y, k, i, cand = null;
-    for(var pass=0; pass<2 && !cand; pass++){
-      for(k=0;k<offs.length;k++){
-        var tx = o.x + offs[k][0]*ux, ty = o.y + offs[k][1]*uy, ok = true;
-        if(tx < 20*ux || tx > 1000 - 20*ux || ty < 20*uy || ty > 400 - 20*uy) continue;
-        for(i=0;i<placed.length;i++){
-          var dx = (placed[i].x - tx)/ux, dy = (placed[i].y - ty)/uy;
-          if(dx*dx + dy*dy < 32*32){ ok = false; break; }
-        }
-        if(!ok) continue;
-        if(pass === 0 && !onLand(tx, ty)) continue;   /* 첫 바퀴는 육지 위만 */
-        cand = {x:tx, y:ty}; break;
-      }
-    }
-    if(cand){ px = cand.x; py = cand.y; }
-    placed.push({x:px, y:py});
-
-    var st = getStamp(o.s.id);
-    var top = spotTop(o.s.id);
-    var owner = top ? top.p : null;
-    var sel = !!(mapSel && mapSel.id === o.s.id);
-    if(Math.abs(px-o.x) > 1 || Math.abs(py-o.y) > 1){
-      if(lead) lead.appendChild(svgEl("line", {"class":"leader", x1:o.x, y1:o.y, x2:px, y2:py}));
-    }
-    var b = document.createElement("button");
-    b.type = "button";
-    b.setAttribute("data-spot", o.s.id);
-    b.className = "hpin" + (owner ? " owned" : "") + (sel ? " sel" : "");
-    b.style.left = (px/1000*100).toFixed(3) + "%";
-    b.style.top = (py/400*100).toFixed(3) + "%";
-    if(owner) b.style.background = owner.color;
-    b.setAttribute("aria-label", o.s.name + (owner ? " · " + owner.name + " 점유" : " · 미점유"));
-    /* 핀은 색 점만 그린다. 캐릭터 그림은 지역 점령 배지에만 둔다 (같은 캐릭터가 두 번 보이지 않게). */
-    b.innerHTML = "";
-    b.addEventListener("click", function(e){ if(e && e.stopPropagation) e.stopPropagation(); selectMapSpot(o.s); });
-    host.appendChild(b);
-  });
-}
-
-function selectMapSpot(s){
-  mapSel = s;
-  renderPins();
-  renderMapCard();
-}
-
-/* 지역 점령자 배지는 그 지역 스팟 핀들의 바로 아래에 매단다.
-   지도 크기가 달라져도 핀과 겹치지 않고 어느 지역 배지인지 바로 보인다. */
-var ZONE_DX = { "케네디 타운":-26, "침사추이":0, "공항":0, "디즈니랜드":0 };
-function zonePinsBox(host, zone){
-  var pins = [], minX = 1e9, maxX = -1e9, bottom = -1e9;
-  zoneSpots(zone).filter(inHK).forEach(function(s){
-    var el = host.querySelector('.hpin[data-spot="' + s.id + '"]');
-    if(el) pins.push(el);
-  });
-  if(!pins.length) return null;
-  pins.forEach(function(el){
-    var l = el.offsetLeft, t = el.offsetTop, w = el.offsetWidth, h = el.offsetHeight;
-    if(l < minX) minX = l;
-    if(l + w > maxX) maxX = l + w;
-    if(t + h > bottom) bottom = t + h;
-  });
-  return {cx:(minX + maxX)/2, bottom:bottom};
+/* 지도 위 배지는 화면 픽셀 크기로 그린다. 지도가 작은 폰에서도 손가락으로 누를 수 있게.
+   색 점 핀 없이, 지역 대표 좌표(그 지역 스팟들의 가운데)에 배지 하나만 그 자리에 놓는다.
+   - 점령 지역: 캐릭터 + 스팟 개수 (🦊 1/2)
+   - 미점령 지역: 오렌지 빈 링 + 0/2
+   둘 다 눌러서 아래 카드로 그 지역 스팟을 고른다. */
+var BADGE_OFFS = [
+  [0,0],[0,-14],[0,14],[-14,0],[14,0],[-14,-14],[14,-14],[-14,14],[14,14],
+  [0,-28],[0,28],[-28,0],[28,0],[-28,-14],[28,-14],[-28,14],[28,14],
+  [0,-42],[0,42],[-42,0],[42,0],[-42,-28],[42,-28],[-42,28],[42,28]
+];
+function zoneAnchor(zone){
+  var list = zoneSpots(zone).filter(inHK), x = 0, y = 0;
+  if(!list.length) return null;
+  list.forEach(function(s){ x += mapX(s.lng); y += mapY(s.lat); });
+  return {x:x / list.length, y:y / list.length};
 }
 function renderZoneBadges(){
   var host = $("zoneWho"); if(!host) return;
-  var pinHost = $("pinLayerH");
+  var lead = $("leaderLayer"); if(lead) lead.innerHTML = "";
   host.innerHTML = "";
+  var box = $("mapBox");
+  var bw = (box && box.clientWidth) || 1000, bh = (box && box.clientHeight) || 400;
+  var placed = [];
   allZones().forEach(function(z){
+    var a = zoneAnchor(z); if(!a) return;
     var r = zoneStand(z), who = r.winner, co = r.co || [];
-    if(!who && !co.length) return;
-    var box = pinHost && zonePinsBox(pinHost, z); if(!box) return;
-    var el = document.createElement("div");
-    el.className = "zwho" + (who ? "" : " co");
-    el.style.left = Math.round(box.cx + (ZONE_DX[z] || 0)) + "px";
-    el.style.top = Math.round(box.bottom + 4) + "px";
-    el.style.transform = "translate(-50%,0)";
+    var owned = !!(who || co.length);
+    var el = document.createElement("button");
+    el.type = "button";
+    el.className = "zbadge " + (owned ? "owned" : "none") + (mapZone === z ? " sel" : "");
+    el.setAttribute("data-zone", z);
+    var pill;
     if(who){
       el.style.setProperty("--pc", who.color);
-      el.innerHTML = '<span class="pill"><span class="ring">'+who.emoji+'</span><span class="cnt">'+r.topCount+'/'+r.total+'</span></span><span class="zl">'+esc(z)+'</span>';
-      el.setAttribute("aria-label", z + " 점령 " + who.name + " " + r.topCount + "/" + r.total);
+      pill = '<span class="pill"><span class="ring">'+who.emoji+'</span><span class="cnt">'+r.topCount+'/'+r.total+'</span></span>';
+    } else if(co.length){
+      el.style.setProperty("--pc", co[0].color);
+      pill = '<span class="pill">'+co.slice(0,2).map(function(p){ return '<span class="ring">'+p.emoji+'</span>'; }).join("")+
+        '<span class="cnt">'+r.topCount+'/'+r.total+'</span></span>';
     } else {
-      el.style.setProperty("--pc", "#cfc6b8");
-      el.innerHTML = '<span class="pill">'+co.slice(0,2).map(function(p){ return '<span class="ring">'+p.emoji+'</span>'; }).join("")+'<span class="cnt">'+r.topCount+'/'+r.total+'</span></span><span class="zl">'+esc(z)+'</span>';
-      el.setAttribute("aria-label", z + " 공동 점령 " + r.topCount + "/" + r.total);
+      el.style.setProperty("--pc", "#f27d32");
+      pill = '<span class="pill"><span class="ring"></span><span class="cnt">0/'+r.total+'</span></span>';
     }
+    el.innerHTML = pill + '<span class="zl">'+esc(z)+'</span>';
+    el.setAttribute("aria-label", z + " " + (who ? who.name + " 점령 " : (co.length ? "공동 점령 " : "미점령 ")) +
+      r.topCount + "/" + r.total + " · 눌러서 스팟 고르기");
+    el.addEventListener("click", function(e){ if(e && e.stopPropagation) e.stopPropagation(); selectMapZone(z); });
+    var px = a.x/1000*bw, py = a.y/400*bh;
+    el.style.left = px.toFixed(1)+"px"; el.style.top = py.toFixed(1)+"px";
     host.appendChild(el);
+    /* 배지끼리 겹치면 화면 픽셀 기준으로 조금씩 비켜 놓는다 (제자리 우선) */
+    var w = el.offsetWidth || 52, h = el.offsetHeight || 34, nx = px, ny = py;
+    for(var k=0;k<BADGE_OFFS.length;k++){
+      var tx = px + BADGE_OFFS[k][0], ty = py + BADGE_OFFS[k][1], ok = true;
+      if(tx - w/2 < 1 || tx + w/2 > bw - 1 || ty - h/2 < 1 || ty + h/2 > bh - 1) continue;
+      for(var i=0;i<placed.length;i++){
+        if(Math.abs(placed[i].x - tx) < (placed[i].w + w)/2 + 3 &&
+           Math.abs(placed[i].y - ty) < (placed[i].h + h)/2 + 3){ ok = false; break; }
+      }
+      if(ok){ nx = tx; ny = ty; break; }
+    }
+    el.style.left = nx.toFixed(1)+"px"; el.style.top = ny.toFixed(1)+"px";
+    placed.push({x:nx, y:ny, w:w, h:h});
+    /* 많이 비켜 놓았을 때만 실제 자리까지 점선을 이어 둔다 */
+    if(lead && (Math.abs(nx - px) > 16 || Math.abs(ny - py) > 16)){
+      lead.appendChild(svgEl("line", {"class":"leader", x1:a.x, y1:a.y, x2:nx/bw*1000, y2:ny/bh*400}));
+    }
   });
-  hideLabelsUnderBadges();
   syncZoneLabels();
+  hideLabelsUnderBadges();
 }
+
+function selectMapZone(z){
+  var list = zoneSpots(z), pick = null, i;
+  /* 아직 아무도 점유하지 않은 스팟을 먼저 보여 준다 (정복하러 온 자리니까) */
+  for(i=0;i<list.length;i++){ if(!spotTop(list[i].id) && inHK(list[i])){ pick = list[i]; break; } }
+  mapZone = z;
+  mapSel = pick || list[0];
+  renderZoneBadges();
+  renderMapCard();
+}
+function selectMapSpot(s){
+  mapZone = s.zone;
+  mapSel = s;
+  renderZoneBadges();
+  renderMapCard();
+}
+
 /* 배지가 지도 지명을 가리면 그 지명은 잠시 숨긴다 (잘린 글자가 어색하게 남지 않게) */
 function hideLabelsUnderBadges(){
   var labels = document.querySelectorAll("#labelLayer text");
@@ -2524,18 +2508,14 @@ function hideLabelsUnderBadges(){
     L.style.display = hit ? "none" : "";
   }
 }
-/* 배지에 지역 이름이 들어가므로, 점령된 지역의 지도 지명은 중복되지 않게 잠시 숨긴다 */
+/* 배지가 지역 이름을 직접 달고 있으니, 그 지역의 지도 지명은 중복되지 않게 숨긴다 */
 function syncZoneLabels(){
-  var owned = {};
-  allZones().forEach(function(z){
-    var r = zoneStand(z);
-    if(r.winner || (r.co && r.co.length)) owned[z] = true;
-  });
   var labels = document.querySelectorAll("#labelLayer text[data-zone]");
   for(var i=0;i<labels.length;i++){
-    labels[i].style.display = owned[labels[i].getAttribute("data-zone")] ? "none" : "";
+    labels[i].style.display = zoneAnchor(labels[i].getAttribute("data-zone")) ? "none" : "";
   }
 }
+
 function renderLegend(){
   var host = $("mapLegend"); if(!host) return;
   var counts = {}, owners = [];
@@ -2577,7 +2557,7 @@ function renderMapCard(){
   var s = mapSel;
   if(!s){
     host.className = "mapcard card empty";
-    host.textContent = "지도에서 핀을 눌러 정복할 자리를 골라 보세요.";
+    host.textContent = "지도에서 지역 배지를 눌러 정복할 자리를 골라 보세요.";
     return;
   }
   var st = getStamp(s.id);
@@ -2585,12 +2565,24 @@ function renderMapCard(){
   var mine = st && st.img;
   var zr = zoneStand(s.zone);
   var top = spotTop(s.id);
+  var list = zoneSpots(s.zone);
   var state = top
     ? '<span class="pstate" style="--pc:'+top.p.color+'"><span class="av">'+top.p.emoji+'</span>점유</span>'
     : '<span class="pstate none">미점유</span>';
+  /* 스팟이 둘 이상인 지역은 카드에서 그 지역 스팟을 골라 바꿔 가며 정복 화면으로 넘어간다 */
+  var picks = "";
+  if(list.length > 1){
+    picks = '<div class="mcpicks">' + list.map(function(o){
+      var t = spotTop(o.id);
+      return '<button type="button" class="mcchip'+(o.id===s.id?" on":"")+'" data-spot="'+o.id+'"'+
+        (o.id===s.id ? ' aria-current="true"' : '')+'>'+
+        '<b>'+o.emoji+' '+esc(o.name)+'</b><i>'+(t ? t.p.emoji+' 점유' : '미점유')+'</i></button>';
+    }).join("") + '</div>';
+  }
   host.className = "mapcard card";
   host.innerHTML =
     '<div class="mchead"><span class="mczone">' + esc(s.zone) + '</span>' + zoneChipCountHTML(zr) + '</div>' +
+    picks +
     '<div class="mcname">'+s.emoji+' '+s.name+state+'</div>' +
     (d != null ? '<p class="mcdist">📍 여기서 '+distText(d)+(d<=NEAR_M ? " · 지금 촬영 가능" : " · "+NEAR_M+"m 안에서 촬영")+'</p>' : '') +
     (st ?
@@ -2606,11 +2598,17 @@ function renderMapCard(){
   if(go) go.addEventListener("click", function(){ openSpot(s); });
   var cmp = $("mcCmp");
   if(cmp) cmp.addEventListener("click", function(){ openCompare(s); });
+  var chips = host.querySelectorAll(".mcchip");
+  for(var i=0;i<chips.length;i++){
+    chips[i].addEventListener("click", function(){
+      var id = this.getAttribute("data-spot");
+      for(var j=0;j<list.length;j++){ if(list[j].id === id){ selectMapSpot(list[j]); break; } }
+    });
+  }
 }
 
 function renderMap(){
   drawLand();
-  renderPins();
   renderZoneBadges();
   renderLegend();
   renderOutSpots();
@@ -2620,7 +2618,7 @@ function renderMap(){
 var mapResizeT = null;
 window.addEventListener("resize", function(){
   if(mapResizeT) clearTimeout(mapResizeT);
-  mapResizeT = setTimeout(function(){ if(tabNow === "map"){ renderPins(); renderZoneBadges(); } }, 180);
+  mapResizeT = setTimeout(function(){ if(tabNow === "map"){ renderZoneBadges(); } }, 180);
 });
 
 /* ---------------------------------------------------------------- PWA */
