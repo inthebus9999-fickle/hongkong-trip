@@ -1509,10 +1509,10 @@ var MAPLABELS = [
   {t:"홍콩 국제공항", x:196, y:124, c:"label sm"},
   {t:"디즈니랜드", x:470, y:34, c:"label sm"},
   {t:"가우룽", x:884, y:36, c:"label"},
-  {t:"케이타운", x:608, y:178, c:"label sm"},
+  {t:"케이타운", x:596, y:202, c:"label sm"},
   {t:"신계", x:744, y:18, c:"label sm"},
   {t:"센트럴 · 소호", x:804, y:204, c:"label sm"},
-  {t:"빅토리아 하버", x:702, y:150, c:"label sea"},
+  {t:"빅토리아 하버", x:902, y:116, c:"label sea"},
   {t:"SOUTH CHINA SEA", x:846, y:378, c:"label sea"}
 ];
 
@@ -1523,14 +1523,15 @@ function svgEl(n, attrs){
   return e;
 }
 function r1(v){ return Math.round(v*10)/10; }
-/* 닫힌 점 목록을 부드러운 곡선(Catmull-Rom → 베지어)으로 잇는다 */
+/* 닫힌 점 목록을 둥근 해안선으로 잇는다 (꼭짓점을 제어점으로, 중점을 지나는 2차 곡선).
+   곡선이 다각형 밖으로 튀지 않아 해안선이 스스로 겹치지 않는다. */
 function smoothPath(pts){
-  var n = pts.length, d = "M" + pts[0][0] + "," + pts[0][1], i;
-  for(i=0;i<n;i++){
-    var p0 = pts[(i-1+n)%n], p1 = pts[i], p2 = pts[(i+1)%n], p3 = pts[(i+2)%n];
-    var c1x = p1[0] + (p2[0]-p0[0])/6, c1y = p1[1] + (p2[1]-p0[1])/6;
-    var c2x = p2[0] - (p3[0]-p1[0])/6, c2y = p2[1] - (p3[1]-p1[1])/6;
-    d += "C" + r1(c1x) + "," + r1(c1y) + " " + r1(c2x) + "," + r1(c2y) + " " + p2[0] + "," + p2[1];
+  var n = pts.length;
+  if(n < 3) return "";
+  var d = "M" + r1((pts[0][0] + pts[n-1][0])/2) + "," + r1((pts[0][1] + pts[n-1][1])/2);
+  for(var i=0;i<n;i++){
+    var p = pts[i], q = pts[(i+1)%n];
+    d += "Q" + p[0] + "," + p[1] + " " + r1((p[0]+q[0])/2) + "," + r1((p[1]+q[1])/2);
   }
   return d + "Z";
 }
