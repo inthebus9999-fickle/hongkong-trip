@@ -1332,6 +1332,7 @@ function handleFile(file){
 }
 function showShot(url, score){
   lastShot = score;
+  $("result").classList.remove("on");   /* 새 사진을 채점하면 지난 도장 카드는 닫는다 */
   var si = $("shotImg");
   si.src = url; si.style.display = "block";
   $("cam").classList.add("photo");
