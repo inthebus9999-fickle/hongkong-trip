@@ -1105,18 +1105,24 @@ function pack(d){
   var n = N*N;
   var gray = new Float32Array(n);
   var hist = new Float32Array(8);
-  var cr = new Float32Array(8), cg = new Float32Array(8), cb = new Float32Array(8);
+  var c3 = new Float32Array(64);
   var sum = 0;
   for(var i=0;i<n;i++){
     var r=d[i*4], g=d[i*4+1], b=d[i*4+2];
     var v = (0.299*r + 0.587*g + 0.114*b)/255;
     gray[i] = v; sum += v;
-    cr[Math.min(7, r>>5)]++; cg[Math.min(7, g>>5)]++; cb[Math.min(7, b>>5)]++;
   }
   /* 자동 노출 차이를 흡수한 정규화 명도 분포 (8구간).
      평균 밝기로 나눈 상대 밝기를 쓰므로 밝게/어둡게 찍혀도 분포 모양이 남는다. */
   var mean = sum/n; if(!(mean > 0.02)) mean = 0.02;
   for(var k=0;k<n;k++) hist[Math.min(7, (gray[k]/mean*4)|0)]++;
+  /* 색감: 같은 방식으로 밝기를 맞춘 RGB 4x4x4 색 분포. 서로 다른 장면이
+     비슷한 파스텔 팔레트만으로 점수를 받지 않도록 색 위치까지 같이 본다. */
+  var gain = 0.5/(mean*255);
+  for(var q=0;q<n;q++){
+    var qr = Math.min(3, d[q*4]*gain|0), qg = Math.min(3, d[q*4+1]*gain|0), qb = Math.min(3, d[q*4+2]*gain|0);
+    c3[qr*16 + qg*4 + qb]++;
+  }
   /* 16x16 / 8x8 큰 덩어리 명도 구조: 블록 평균이라 손떨림·화각 차이에 훨씬 관대하다 */
   var g16 = new Float32Array(256);
   for(var by=0; by<16; by++){
@@ -1148,8 +1154,8 @@ function pack(d){
   }
   if(emax>0) for(var j=0;j<n;j++) edge[j] /= emax;
   for(var h=0;h<8;h++) hist[h] /= n;
-  for(var q=0;q<8;q++){ cr[q]/=n; cg[q]/=n; cb[q]/=n; }
-  return {gray:gray, g16:g16, g8:g8, edge:edge, hist:hist, cr:cr, cg:cg, cb:cb};
+  for(var c=0;c<64;c++) c3[c] /= n;
+  return {gray:gray, g16:g16, g8:g8, edge:edge, hist:hist, c3:c3};
 }
 function zc(a,b){
   var n=a.length, ma=0, mb=0, i;
@@ -1233,9 +1239,9 @@ function scoreOf(a, b){
   var s16 = Math.max(0, zcBest(a.g16, b.g16, 16, 2));
   var s32 = Math.max(0, zcBest(a.gray, b.gray, 32, 2));
   var struct = Math.min(1, 0.25*s8 + 0.42*s16 + 0.33*s32);
-  /* 색감·밝기(0.35): 8구간 정규화 명도 분포 + 색 분포. 자동 노출 차이를 흡수한다. */
+  /* 색감·밝기(0.35): 8구간 정규화 명도 분포 + 정규화 RGB 색 분포. 자동 노출 차이를 흡수한다. */
   var hl = inter(a.hist, b.hist);
-  var hc = (inter(a.cr,b.cr) + inter(a.cg,b.cg) + inter(a.cb,b.cb)) / 3;
+  var hc = inter(a.c3, b.c3);
   var h = Math.max(0, Math.min(1, 0.55*hl + 0.45*hc));
   /* 에지는 보조(0.05)로만 */
   var e = Math.max(0, Math.min(1, zc(a.edge, b.edge)));
