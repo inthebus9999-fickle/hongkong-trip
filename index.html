@@ -1538,6 +1538,18 @@ function smoothPath(pts){
   }
   return d + "Z";
 }
+function pointInPoly(x, y, pts){
+  var inside = false;
+  for(var i=0, j=pts.length-1; i<pts.length; j=i++){
+    var xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+    if(((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+  }
+  return inside;
+}
+function onLand(x, y){
+  for(var k in LAND){ if(pointInPoly(x, y, LAND[k])) return true; }
+  return false;
+}
 function drawLand(){
   var host = $("landLayer");
   if(!host || host.childNodes.length) return;
@@ -1564,20 +1576,26 @@ function renderPins(){
   var list = SPOTS.filter(inHK).map(function(s){
     return {s:s, x:mapX(s.lng), y:mapY(s.lat)};
   }).sort(function(a,b){ return (a.y - b.y) || (a.x - b.x); });
-  /* 겹치면 화면 픽셀 기준으로 옆/위아래로 비켜 놓고, 실제 자리까지 점선을 이어 둔다 */
+  /* 겹치면 화면 픽셀 기준으로 비켜 놓고 실제 자리까지 점선을 이어 둔다.
+     1순위: 겹치지 않으면서 육지 위, 2순위: 겹치지 않는 곳, 3순위: 제자리. */
   var offs = [[0,0],[-46,0],[46,0],[0,-42],[0,42],[-46,-42],[46,42],[-46,42],[46,-42],[0,-84],[0,84],[92,0],[-92,0]];
   var placed = [];
   list.forEach(function(o){
-    var px = o.x, py = o.y, k, i;
-    for(k=0;k<offs.length;k++){
-      var tx = o.x + offs[k][0]*ux, ty = o.y + offs[k][1]*uy, ok = true;
-      if(tx < 20*ux || tx > 1000 - 20*ux || ty < 20*uy || ty > 400 - 20*uy) continue;
-      for(i=0;i<placed.length;i++){
-        var dx = (placed[i].x - tx)/ux, dy = (placed[i].y - ty)/uy;
-        if(dx*dx + dy*dy < 40*40){ ok = false; break; }
+    var px = o.x, py = o.y, k, i, cand = null;
+    for(var pass=0; pass<2 && !cand; pass++){
+      for(k=0;k<offs.length;k++){
+        var tx = o.x + offs[k][0]*ux, ty = o.y + offs[k][1]*uy, ok = true;
+        if(tx < 20*ux || tx > 1000 - 20*ux || ty < 20*uy || ty > 400 - 20*uy) continue;
+        for(i=0;i<placed.length;i++){
+          var dx = (placed[i].x - tx)/ux, dy = (placed[i].y - ty)/uy;
+          if(dx*dx + dy*dy < 40*40){ ok = false; break; }
+        }
+        if(!ok) continue;
+        if(pass === 0 && !onLand(tx, ty)) continue;   /* 첫 바퀴는 육지 위만 */
+        cand = {x:tx, y:ty}; break;
       }
-      if(ok){ px = tx; py = ty; break; }
     }
+    if(cand){ px = cand.x; py = cand.y; }
     placed.push({x:px, y:py});
 
     var st = getStamp(o.s.id);
