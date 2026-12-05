@@ -2405,9 +2405,9 @@ function drawLand(){
    - 미점령 지역: 오렌지 빈 링 + 0/2
    둘 다 눌러서 아래 카드로 그 지역 스팟을 고른다. */
 var BADGE_OFFS = [
-  [0,0],[0,-14],[0,14],[-14,0],[14,0],[-14,-14],[14,-14],[-14,14],[14,14],
-  [0,-28],[0,28],[-28,0],[28,0],[-28,-14],[28,-14],[-28,14],[28,14],
-  [0,-42],[0,42],[-42,0],[42,0],[-42,-28],[42,-28],[-42,28],[42,28]
+  [0,0],[0,-12],[0,12],[-12,0],[12,0],[-12,-12],[12,-12],[-12,12],[12,12],
+  [0,-24],[0,24],[-24,0],[24,0],[-24,-24],[24,-24],[-24,24],[24,24],
+  [0,-36],[0,36],[-36,0],[36,0],[-36,-36],[36,-36],[-36,36],[36,36]
 ];
 function zoneAnchor(zone){
   var list = zoneSpots(zone).filter(inHK), x = 0, y = 0;
@@ -2455,8 +2455,8 @@ function renderZoneBadges(){
       var tx = px + BADGE_OFFS[k][0], ty = py + BADGE_OFFS[k][1], ok = true;
       if(tx - w/2 < 1 || tx + w/2 > bw - 1 || ty - h/2 < 1 || ty + h/2 > bh - 1) continue;
       for(var i=0;i<placed.length;i++){
-        if(Math.abs(placed[i].x - tx) < (placed[i].w + w)/2 + 3 &&
-           Math.abs(placed[i].y - ty) < (placed[i].h + h)/2 + 3){ ok = false; break; }
+        if(Math.abs(placed[i].x - tx) < (placed[i].w + w)/2 + 1 &&
+           Math.abs(placed[i].y - ty) < (placed[i].h + h)/2 + 1){ ok = false; break; }
       }
       if(ok){ nx = tx; ny = ty; break; }
     }
