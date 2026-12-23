@@ -1,17 +1,12 @@
-/* 홍콩 영화 앵글 여권 — Service Worker
-   목적: Chrome 설치 조건(installable) 충족 + 새 배포가 바로 반영되는 가벼운 캐시.
-   - HTML/내비게이션: network-first (구버전 고착 방지)
-   - 이미지 등 정적 자산: stale-while-revalidate (빠른 표시 + 백그라운드 갱신)
-   - 실패 시에만 캐시로 대체 */
 var SW_URL = new URL(self.location.href);
 var BASE = new URL("./", SW_URL).href;          /* .../hongkong-trip/ */
-var CACHE = "hka-v1";
+var CACHE = "hka-v2";
 var CORE = [
   BASE,
   BASE + "index.html",
   BASE + "manifest.webmanifest",
-  BASE + "assets/icon-192.png",
-  BASE + "assets/icon-512.png"
+  BASE + "assets/hk-192.png",
+  BASE + "assets/hk-512.png"
 ];
 
 self.addEventListener("install", function (event) {
@@ -35,7 +30,7 @@ self.addEventListener("activate", function (event) {
       .keys()
       .then(function (keys) {
         return Promise.all(
-          keys.map(function (k) { return k === CACHE ? null : caches.delete(k); })
+          keys.map(function (k) { return k !== "hka-v1" ? null : caches.delete(k); })
         );
       })
       .then(function () { return self.clients.claim(); })
@@ -112,4 +107,21 @@ self.addEventListener("fetch", function (event) {
         });
       })
   );
+});
+
+self.addEventListener('push',event=>{
+ let data={};try{data=event.data.json()}catch{}
+ const valid=/^[a-f0-9-]{36}$/.test(data.post);
+ const body=({heart:'내 이야기에 하트가 달렸어요.',comment:'내 이야기에 댓글이 달렸어요.',post:'새로운 여행 이야기가 올라왔어요.'})[data.kind]||'새 소식이 있어요.';
+ event.waitUntil(self.registration.showNotification('HongKong Trip',{body,icon:BASE+'assets/hk-192.png',data:{post:valid?data.post:''}}))
+});
+self.addEventListener('notificationclick',event=>{
+ event.notification.close();
+ const post=event.notification.data?.post||'';
+ event.waitUntil((async()=>{
+ const tabs=await clients.matchAll({type:'window',includeUncontrolled:true});
+ const tab=tabs.find(t=>t.url.startsWith(BASE));
+ if(tab){await tab.focus();tab.postMessage({type:'OPEN_POST',post});return}
+ await clients.openWindow(BASE+'?post='+encodeURIComponent(post))
+ })())
 });

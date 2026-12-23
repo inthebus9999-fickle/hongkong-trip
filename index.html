@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="only dark"><meta name="theme-color" content="#0C0F14"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="color-scheme" content="only dark"><meta name="theme-color" content="#0C0F14"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/hk-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HongKong Trip"><link rel="icon" href="assets/hk-192.png">
 <title>HongKong Trip · 사진일기</title>
 <link rel="stylesheet" href="assets/journal-script.css">
 <style>
@@ -129,8 +129,16 @@ html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}
 #authors{padding-bottom:28px}
 #previews,.rail.gallery{padding-bottom:16px}
 .rail.gallery{box-sizing:content-box}
+#splash{display:none}
+@media(display-mode:standalone){#splash{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;background:#0c0f14;font:700 36px "Dancing Script",cursive;gap:14px;animation:arrive .35s .55s forwards;pointer-events:none}#splash img{width:112px;border-radius:27px}header{padding-top:calc(10px + env(safe-area-inset-top))}main{padding-bottom:calc(52px + env(safe-area-inset-bottom))}}
+@keyframes arrive{to{opacity:0;visibility:hidden}}
+#appSettings,#welcomePush{margin:14px auto 0;padding:12px;border-radius:16px;background:#1a2029;font-size:14px}
+#appSettings button,#welcomePush button{font-size:14px;padding:6px 12px;min-height:38px}
+#appSettings button{width:100%;margin:3px 0}
+#alertTip,#appTip{color:#c6ccd7;font-size:13px;margin:5px 0 10px}
+#allowBtn{margin-right:8px}
 </style></head><body><div id="appViewport"><div id="appScroll" tabindex="0" role="region" aria-label="여행 기록"><main>
-<dialog id="gate" aria-labelledby="gateTitle"><form id="unlock">
+<dialog id="gate" aria-labelledby="gateTitle"><div id="splash" aria-hidden="true"><img src="assets/hk-192.png" alt="">HongKong Trip</div><form id="unlock">
 <div class="eyebrow">PRIVATE JOURNAL</div><h2 id="gateTitle">HongKong Trip</h2>
 <p>여행 비밀번호를 입력하면 함께하는 작가의 이름과 사진을 볼 수 있어요.</p><label for="pin">여행 비밀번호</label><input id="pin" type="password" autocomplete="off" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="숫자 4자리">
 <button class="primary mt" id="enter">다음</button></form>
@@ -147,10 +155,10 @@ html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}
 <button type="button" id="removeAvatar" hidden>사진 지우기</button>
 <label for="authorName">이름</label><input id="authorName" required maxlength="24" placeholder="이름을 입력해 주세요" autocomplete="off">
 <div id="newPins"><label>개인 비밀번호<input id="newPin" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="new-password" placeholder="숫자 6자리"></label><label>비밀번호 확인<input id="againPin" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="new-password" placeholder="한 번 더 입력"></label></div><p class="sub" id="hint"></p><p id="introError" role="alert"></p>
-<div class="line mt"><button id="skip" type="button" hidden>취소</button><button class="primary" id="apply">시작하기</button></div><button id="leaveHK" type="button" hidden>로그아웃</button>
+<div class="line mt"><button id="skip" type="button" hidden>취소</button><button class="primary" id="apply">시작하기</button></div><div id="appSettings" hidden><button id="installApp" type="button">홈 화면에 앱 설치</button><button id="pushBtn" type="button">알림 켜기</button><p id="appTip" role="status">새 글과 내 글에 달린 댓글·하트 알림을 이 기기에서 받아요.</p></div><button id="leaveHK" type="button" hidden>로그아웃</button>
 </form></dialog>
 <p id="status" role="status" aria-live="polite"></p>
-<div id="pull" role="status" aria-label="새로고침 중" hidden>loading</div><div id="journal">
+<div id="pull" role="status" aria-label="새로고침 중" hidden>loading</div><div id="journal"><aside hidden id="welcomePush"><b>여행 소식을 알림으로 받을까요?</b><p id="alertTip" role="status">새로운 글과 내 글에 달린 댓글·하트를 알려드려요. 앱 설치는 오른쪽 위 프로필에서 할 수 있어요.</p><button id="allowBtn" type="button" class="primary">알림 켜기</button><button id="laterBtn" type="button">나중에</button></aside>
 <div id="authors" role="group" aria-label="작가별 사진 보기"></div>
 <div class="controls">
 <div class="filters"><select id="filterPlace" aria-label="장소별"></select><select id="filterDay" aria-label="날짜별"></select></div><small id="count"></small>
@@ -167,13 +175,13 @@ html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}
 <div id="previews"></div>
 <div class="line mt"><button type="button" id="camera">카메라로 찍기</button><button type="button" id="choose">사진첩에서 선택</button></div>
 <input type="file" accept="image/*" capture="environment" id="capture" hidden><input type="file" accept="image/*" id="file" multiple hidden>
-<p class="sub" id="photoNote">사진첩에서는 여러 장을 한 번에 고를 수 있어요. 첫 사진이 표지가 되고, 다시 선택하면 기존 사진을 교체해요.</p>
+<p class="sub" id="photoNote">공유할 사진은 용량을 줄여 올려요. 원본은 사진첩에 보관해 주세요. 첫 사진이 표지가 되고, 다시 선택하면 기존 사진을 교체해요.</p>
 <div class="line"><div><label for="day">촬영 날짜</label><input id="day" type="date" required></div><div><label for="clock">촬영 시간</label><input id="clock" type="time" required></div></div><small id="dateHint"></small>
 <label for="title">제목</label><input id="title" maxlength="100" required placeholder="예를 들면, 트램이 지나간 뒤">
 <label for="note">내용</label><textarea id="note" rows="5" required maxlength="6000" placeholder="사진에는 안 보이지만 기억하고 싶은 소리나 냄새, 누군가의 한마디가 있나요?"></textarea>
 <div class="line mt" id="entryActions"><button type="button" id="cancel">취소</button><button class="primary" id="save">올리기</button></div>
 </section></form></div>
-<dialog id="viewer"><form method="dialog" class="row"><a id="download">원본 저장</a><button>닫기</button></form><img id="full" alt="원본 사진"></dialog>
+<dialog id="viewer"><form method="dialog" class="row"><a id="download">사진 저장</a><button>닫기</button></form><img id="full" alt="원본 사진"></dialog>
 </main></div></div><script>
 'use strict';
 document.documentElement.dataset.shape=new URLSearchParams(location.search).get('shape')==='square'?'square':'circle';
@@ -313,12 +321,13 @@ function previewAvatar(){
  $('removeAvatar').hidden=!draft
 }
 function setup(){
+ $('appSettings').hidden=!me;if(me)paintPush();
  $('newPins').hidden=!!me;
  for(const id of ['newPin','againPin']){$(id).disabled=!!me;$(id).required=!me;$(id).value=''}
  $('introTitle').hidden=!!me;$('leaveHK').hidden=!me;
  const modal=$('intro');modal.oncancel=e=>{if(!me)e.preventDefault()};
  $('authorName').value=me?.name||'';$('authorName').readOnly=false;
- $('hint').textContent=me?'내 이름과 사진을 변경할 수 있어요.':'다른 기기에서 로그인할 때 쓸 번호예요. 새 글과 원본 사진은 모든 작가와 공유하며 위치 정보가 포함될 수 있어요.';
+ $('hint').textContent=me?'내 이름과 사진을 변경할 수 있어요.':'다른 기기에서 로그인할 때 쓸 번호예요. 새 글과 사진은 모든 작가와 공유하며 위치 정보가 포함될 수 있어요.';
  $('introError').textContent='';$('apply').textContent=me?'저장':'시작하기';$('skip').hidden=false;
  draft=me?face(me.name)?.url||'':'';previewAvatar();modal.showModal()
 }
@@ -327,7 +336,7 @@ $('skip').onclick=()=>$('intro').close();
 
 $('pickAvatar').onclick=()=>$('avatarFile').click();
 $('removeAvatar').onclick=()=>{draft='';previewAvatar()};
-$('intro').onclose=()=>{leaveScreen('profile');pending++;$('apply').disabled=false};
+$('intro').onclose=()=>{leaveScreen('profile');if(unlocked)openAlert();pending++;$('apply').disabled=false};
 $('avatarFile').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  const token=++pending,u=URL.createObjectURL(f);$('apply').disabled=true;$('introError').textContent='';
@@ -381,10 +390,115 @@ $('setup').onsubmit=async e=>{
  $('introError').textContent=loginError(err)
  }finally{$('apply').disabled=false}
 };
+let installEvent,postTarget=new URLSearchParams(location.search).get('post');
+const pushPath='/functions/v1/album-push', pushOwner='hka_push_owner';
+const installed=()=>window.matchMedia?.('(display-mode: standalone)').matches||navigator.standalone;
+const iosDevice=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
+window.addEventListener('appinstalled',()=>{$('installApp').hidden=true;installEvent=null});
+$('installApp').onclick=async()=>{
+ if(installEvent){const ev=installEvent;installEvent=null;await ev.prompt();return}
+ $('appTip').textContent=iosDevice()?'Safari 공유 메뉴에서 홈 화면에 추가한 뒤 웹 앱으로 열어 주세요.':'Chrome ⋮ 메뉴에서 홈 화면에 추가 → 설치를 선택해 주세요.'
+};
+function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+function paintPush(){
+ const on=read(pushOwner)===sessionHK?.uid&&window.Notification?.permission==='granted';
+ $('pushBtn').textContent=on?'알림 끄기':'알림 켜기';
+ $('allowBtn').textContent='알림 켜기';
+ $('installApp').hidden=!!installed()
+}
+async function stopPush(){
+ localStorage.removeItem(pushOwner);
+ if(!pushSupported())return;
+ const reg=await navigator.serviceWorker.getRegistration();
+ const sub=await reg?.pushManager.getSubscription();
+ if(!sub)return;
+ const info=sub.toJSON();
+ const gone=await sub.unsubscribe().catch(()=>false);
+ try{await requestHK(pushPath,'POST',{action:'off',subscription:info})}
+ catch(err){if(!gone)throw err}
+}
+async function changePush(){
+ const tip=$('intro').open?$('appTip'):$('alertTip');
+ if(!pushSupported()||iosDevice()&&!installed()){
+ tip.textContent=iosDevice()?'Safari에서 홈 화면에 추가한 앱을 열고 프로필에서 알림을 켜 주세요.':'Chrome에서 열고 알림을 허용해 주세요.';return
+ }
+ $('pushBtn').disabled=$('allowBtn').disabled=true;
+ try{
+ if(read(pushOwner)===sessionHK.uid&&Notification.permission==='granted'){
+ await stopPush();tip.textContent='이 기기의 알림을 껐어요.';return
+ }
+ const permission=await Notification.requestPermission();
+ if(permission!=='granted'){tip.textContent='기기 또는 브라우저 설정에서 알림을 허용해 주세요.';return}
+ tip.textContent='알림 연결 중…';
+ const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,12000))]);
+ const {publicKey}=await requestHK(pushPath,'POST',{action:'key'},false);
+ const binary=atob(publicKey.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-publicKey.length%4)%4));
+ const applicationServerKey=Uint8Array.from(binary,c=>c.charCodeAt(0));
+ const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
+ await requestHK(pushPath,'POST',{action:'on',subscription:sub.toJSON()});
+ localStorage.setItem(pushOwner,sessionHK.uid);
+ tip.textContent='이 기기에서 알림을 받아요.';$('welcomePush').hidden=true
+ }catch{tip.textContent='알림을 연결하지 못했어요. 앱을 다시 열고 프로필에서 시도해 주세요.'}
+ finally{$('pushBtn').disabled=$('allowBtn').disabled=false;paintPush()}
+}
+$('allowBtn').onclick=$('pushBtn').onclick=changePush;
+$('laterBtn').onclick=()=>{$('welcomePush').hidden=true};
+function offerPush(){
+ paintPush();
+ const k='hka_offer_'+sessionHK.uid;
+ if(!read(k)&&read(pushOwner)!==sessionHK.uid){
+ $('welcomePush').hidden=false;remember(k,'1')
+ }
+}
+function openAlert(){
+ if(!postTarget||!unlocked||dirty||busy||!$('editor').hidden||$('intro').open||$('viewer').open)return;
+ const id=postTarget;postTarget=null;
+ if(!/^[a-f0-9-]{36}$/.test(id)){refresh().catch(storageError);return}
+ selected='';$('filterPlace').value='';$('filterDay').value='';
+ history.replaceState({screen:'home'},'',location.pathname);
+ refresh(id).then(()=>{if(!items.some(x=>x.id===id))message('이 게시글을 찾을 수 없어요.')}).catch(storageError)
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{
+ if(e.data?.type!=='OPEN_POST')return;
+ postTarget=e.data.post;
+ if(dirty||busy||!$('editor').hidden||$('intro').open||$('viewer').open){message('홈으로 돌아가면 알림의 게시글을 열어요.');return}
+ openAlert()
+});
+async function smallerPhoto(file){
+ if(file.type==='image/gif')return file;
+ const src=URL.createObjectURL(file);
+ try{
+ const img=new Image();img.src=src;await img.decode();
+ const scale=Math.min(1,2048/Math.max(img.naturalWidth,img.naturalHeight));
+ if(scale===1&&file.size<300000)return file;
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.85));
+ canvas.width=canvas.height=1;
+ return blob&&blob.size&&blob.size<file.size?blob:file
+ }catch{return file}finally{URL.revokeObjectURL(src)}
+}
+function applySocial(x,r,names){
+ const old=joinComments(x.comments).filter(c=>!c.synced);
+ const live=(r.hk_comments||[]).map(c=>({id:c.id,owner:c.actor,author:names.get(c.actor)||'작가',body:c.body,time:Date.parse(c.created_at),synced:true}));
+ x.comments=joinComments(old,live);
+ const response=Object.create(null);
+ for(const [name,value] of Object.entries(x.responses||{}))if(!value.synced)response[name]=value;
+ for(const v of r.hk_reactions||[]){
+ const name=names.get(v.actor);if(name)response[name]={at:Date.now(),heart:v.heart,mood:v.mood,synced:true}
+ }
+ x.responses=response
+}
+function published(x){return x.remote||x.sharedBy&&read(syncKey(x))===x.version}
+
 function startProfile(first=true){
  
  me=loadProfile();if(!me){setup();return}
  $('profile').disabled=false;$('profile').replaceChildren(avatar(me.name));
+ if(first)offerPush();
+ if(first&&postTarget){openAlert();return}
  refresh().then(()=>{if(first&&new URLSearchParams(location.search).get('tab')==='shoot')edit()}).catch(storageError)
 }
 let db,items=[],urls=[],photos=[],previewUrls=[],editing,dirty=false,busy=false,seq=0;
@@ -396,6 +510,7 @@ async function requestHK(path,method='GET',data,auth=true,retry=true){
  if(auth)headers.Authorization='Bearer '+current.access_token;
  const raw=data instanceof Blob;
  if(data)headers['Content-Type']=raw?data.type:'application/json';
+ if(path.startsWith('/rest/v1/hk_reactions?')&&method==='POST')headers.Prefer='resolution=merge-duplicates,return=minimal';
  if(path.startsWith(postsHK)&&method!=='GET')headers.Prefer='return=representation';
  const response=await fetch(baseHK+path,{method,headers,body:raw?data:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(90000)});
  if(auth&&(response.status===401||response.status===400&&path.startsWith("/storage"))&&retry){
@@ -411,10 +526,11 @@ async function requestHK(path,method='GET',data,auth=true,retry=true){
  }
  if(!response.ok)throw Error(String(response.status));
  if(method==='GET'&&path.startsWith('/storage'))return response.blob();
- return response.status===204?null:response.json()
+ return response.status===204||response.status===201&&path.startsWith('/rest/v1/hk_')&&!path.startsWith(postsHK)?null:response.json()
 }
-$('leaveHK').onclick=()=>{
+$('leaveHK').onclick=async()=>{
  if(busy||!confirm('이 브라우저에서 로그아웃할까요?'))return;
+ if(read(pushOwner)===sessionHK?.uid)await stopPush().catch(()=>{});
  const old=sessionHK;localStorage.removeItem(sessionKey);sessionHK=null;
  if(old)fetch(baseHK+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:publicHK,Authorization:'Bearer '+old.access_token},keepalive:true}).catch(()=>{});
  location.reload()
@@ -438,7 +554,7 @@ async function publishHK(x,remove=false){
  try{
  for(const file of imagesOf(x)){
  const key=x.sharedBy+'/'+x.id+'/'+crypto.randomUUID();
- await requestHK(bucketHK+'/'+key,'POST',file);keys.push(key)
+ await requestHK(bucketHK+'/'+key,'POST',await smallerPhoto(file));keys.push(key)
  }
  const body={display_name:x.who,place:x.place,category:x.category,taken_at:x.capturedAt||captureInstant(x.day,x.clock),title:x.title,note:x.note,photo_keys:keys,revision:x.version};
  const rows=old?await requestHK(match,'PATCH',body):await requestHK(postsHK,'POST',{...body,id:x.id,author_id:x.sharedBy});
@@ -478,7 +594,7 @@ function saveExtras(x){
 async function loadRows(){
  const out=[];
  for(;;){
- const batch=await requestHK(postsHK+'?select=*&order=taken_at.desc,id.desc&limit=200&offset='+out.length);
+ const batch=await requestHK(postsHK+'?select=*,hk_comments(id,actor,body,created_at),hk_reactions(actor,heart,mood)&order=taken_at.desc,id.desc&limit=200&offset='+out.length);
  out.push(...batch);if(batch.length<200)return out
  }
 }
@@ -505,13 +621,13 @@ async function refresh(focusId,online=true){
  for(const r of feedRows){
  const own=r.author_id===me.device,cached=own&&byId.get(r.id);
  if(cached&&cached.version===r.revision){
- localizePost(cached,r.taken_at);cached.who=me.name;cached.owner=me.device;remember(syncKey(cached),cached.version);merged.set(r.id,cached);continue
+ applySocial(cached,r,names);localizePost(cached,r.taken_at);cached.who=me.name;cached.owner=me.device;remember(syncKey(cached),cached.version);merged.set(r.id,cached);continue
  }
  if(cached&&(!online||failure||read(syncKey(cached))!==cached.version))continue;
  const stamp=localStamp(Date.parse(r.taken_at)),files=r.photo_keys.map(key=>({key}));
  const row={id:r.id,capturedAt:r.taken_at,version:r.revision,sharedBy:r.author_id,owner:r.author_id,who:own?me.name:names.get(r.author_id)||r.display_name,category:r.category,place:r.place,day:stamp.slice(0,10),clock:stamp.slice(11,16),time:Date.parse(r.created_at),title:r.title,note:r.note,pic:files[0],extra:files.slice(1),remote:true};
  const extra=localExtras(row);row.responses=extra.responses||cached?.responses;row.comments=extra.comments||cached?.comments;
- merged.set(row.id,row)
+ applySocial(row,r,names);merged.set(row.id,row)
  }
  items=[...merged.values()];items.sort(latest);
  opts('filterPlace',placesFrom(items),'모든 장소');
@@ -528,7 +644,7 @@ async function readImage(f){
 async function editRecord(x){
  if(!x.remote)return edit(x);
  if(busy||!mine(x))return;
- busy=true;message('원본 사진을 불러오는 중…');
+ busy=true;message('사진을 불러오는 중…');
  try{
  const files=await Promise.all(imagesOf(x).map(readImage));
  const row={...x,remote:false,fromRemote:true,pic:files[0],extra:files.slice(1)};
@@ -655,7 +771,7 @@ function joinComments(...sets){
  const removed=v.removed===true;
  if(!removed&&(typeof v.body!=='string'||!v.body.trim()||v.body.length>1000))continue;
  const old=byId.get(v.id);
- if(!old||(removed&&v.owner===old.owner&&v.author===old.author))byId.set(v.id,{id:v.id,author:v.author,owner:v.owner,time:v.time,body:removed?'':v.body,removed})
+ if(!old||(removed&&v.owner===old.owner&&v.author===old.author))byId.set(v.id,{id:v.id,author:v.author,owner:v.owner,time:v.time,body:removed?'':v.body,removed,synced:!!v.synced})
  }}
  return [...byId.values()].sort((a,b)=>a.time-b.time||a.id.localeCompare(b.id))
 }
@@ -671,6 +787,11 @@ function commentsFor(x,actions){
  if(busy)return false;
  busy=true;send.disabled=true;
  try{
+ if(published(x)&&(!entry.removed||entry.synced)){
+ if(entry.removed)await requestHK('/rest/v1/hk_comments?id=eq.'+entry.id+'&post_id=eq.'+x.id,'DELETE');
+ else await requestHK('/rest/v1/hk_comments','POST',{id:entry.id,post_id:x.id,body:entry.body});
+ entry.synced=true;x.comments=joinComments(x.comments,[entry]);paint();message('');return true
+ }
  if(x.remote){const comments=joinComments(x.comments,[entry]);saveExtras({...x,comments});x.comments=comments;paint();message('');return true}
  let next;
  await tx('readwrite',s=>{
@@ -759,7 +880,11 @@ function render(focusId){
  async function react(key,v){
  if(busy)return;busy=true;
  try{const changed=toggleReaction(x,me.name,key,v);
- if(x.remote){saveExtras(changed);Object.assign(x,changed)}else Object.assign(x,await putPhoto(changed));picker.hidden=true;update();message('')}
+ if(published(x)){
+ const own=changed.responses[me.name];
+ await requestHK('/rest/v1/hk_reactions?on_conflict=post_id,actor','POST',{post_id:x.id,heart:own.heart,mood:own.mood});
+ own.synced=true;Object.assign(x,changed)
+ }else if(x.remote){saveExtras(changed);Object.assign(x,changed)}else Object.assign(x,await putPhoto(changed));picker.hidden=true;update();message('')}
  catch{message('반응을 저장하지 못했어요.')}finally{busy=false}}
  for(const emoji of [...icons,'지우기'])picker.append(btn(emoji,()=>react('mood',emoji==='지우기'?'':emoji)));
  meta.append(heart,mood,el('time',x.day+' '+clockOf(x)));update();
@@ -770,7 +895,7 @@ function render(focusId){
  if(x.sharedBy&&!x.remote&&mine(x)&&read(syncKey(x))!==x.version)copy.append(btn('공유 다시 시도',()=>{if(!busy)sendHK(x)}));
  const card={x,deck};cards.push(card);
  deck.append(signature,photoView(x,card),copy);root.append(deck);
- if(x.id===focusId)requestAnimationFrame(()=>deck.scrollIntoView({block:'nearest'}));
+ if(x.id===focusId)requestAnimationFrame(()=>deck.scrollIntoView({block:'start'}));
  }
  showFiltered(cards.filter(c=>matchesFilter(c.x,place,day)))
 }
@@ -779,7 +904,7 @@ function page(id){
  if(dirty&&!confirm('저장하지 않은 기록을 닫을까요?'))return false;
  dirty=false;seq++;$("save").disabled=false;editing=null;preview([]);
  $('journal').hidden=id!=='home';$('editor').hidden=id!=='write';$('profile').hidden=$('new').hidden=id!=='home'
- if(id==='write')pushScreen('write');else leaveScreen('write');message('');$('appScroll').scrollTop=0;return true
+ if(id==='write')pushScreen('write');else leaveScreen('write');message('');$('appScroll').scrollTop=0;if(id==='home'&&postTarget)setTimeout(openAlert,0);return true
 }
 function preview(files){
  previewUrls.forEach(u=>URL.revokeObjectURL(u));previewUrls=[];photos=files;
@@ -895,6 +1020,7 @@ const joinPath='/functions/v1/journal-join';
 function loginError(e){return ({403:'비밀번호가 맞지 않아요.',409:'이미 쓰는 이름이에요. 다른 이름을 골라 주세요.',429:'시도가 많아요. 10분 후 다시 시도해 주세요.'})[e.message]||'연결하지 못했어요. 인터넷을 확인한 뒤 다시 시도해 주세요.'}
 async function activate(auth){
  sessionHK=auth;
+ if(read(pushOwner)&&read(pushOwner)!==auth.uid)await stopPush().catch(()=>{});
  const p=await requestHK('/rest/v1/rpc/hk_self','POST',{});
  if(!p||p.uid!==sessionHK.uid||!validName(p.name))throw Error();
  localStorage.setItem(sessionKey,JSON.stringify(sessionHK));
@@ -948,7 +1074,7 @@ async function autoLogin(){
 function pushScreen(screen){history.pushState({screen},'',location.href)}
 function leaveScreen(screen){if(history.state?.screen===screen)history.back()}
 history.replaceState({screen:'home'},'',location.href);
-$('viewer').onclose=()=>leaveScreen('viewer');
+$('viewer').onclose=()=>{leaveScreen('viewer');openAlert()};
 window.addEventListener('popstate',()=>{
  if(!unlocked||!me)return;
  if($('viewer').open)$('viewer').close();
