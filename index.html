@@ -220,7 +220,9 @@ function drawAuthors(){
  const bar=$('authors'),offset=bar.scrollLeft;
  bar.replaceChildren();
  const members=unique([me.name,...authorList.map(a=>a.name)]);
- for(const n of unique(['',...members,...items.map(x=>x.who)])){
+ const others=unique([...members,...items.map(x=>x.who)]).filter(n=>n&&n!==me.name);
+ others.sort((a,b)=>a.localeCompare(b,'ko-KR',{numeric:true}));
+ for(const n of ['',me.name,...others]){
  const b=btn('',()=>filterAuthor(n),'author'),ring=el('span',null,'ring');
  b.authorName=n;b.setAttribute('aria-pressed',String(selected===n));b.setAttribute('aria-label',n||'모든 작가');
  ring.append(n?avatar(n):groupAvatar(members));b.append(ring,el('span',n||'전체'));bar.append(b)
