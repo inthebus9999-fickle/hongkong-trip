@@ -134,7 +134,7 @@ html[data-shape="square"] #pickAvatar .gear{right:-6px;bottom:-6px}
 <div class="controls">
 <div class="filters"><select id="filterPlace" aria-label="장소별"></select><select id="filterDay" aria-label="날짜별"></select></div><small id="count"></small>
 </div>
-<div id="cards"></div>
+<div id="cards"></div><div id="filteredEmpty" class="empty" hidden><p>이곳에 첫 사진을 남겨 보세요.</p></div>
 
 </div>
 <div id="editor" class="narrow" hidden>
@@ -192,7 +192,12 @@ function avatar(name,url=authorList.find(a=>a.name===name)?.photo??face(name)?.u
  else a.textContent=name?Array.from(name)[0]:'▦';
  return a
 }
-function filterAuthor(n){selected=n;render()}
+function filterAuthor(n){
+ if(selected===n)return;
+ selected=n;
+ for(const b of $('authors').children)b.setAttribute('aria-pressed',String(b.authorName===n));
+ filterFeed()
+}
 function groupAvatar(names){
  if(names.length<2)return avatar(names[0]);
  const count=Math.min(9,names.length);
@@ -217,7 +222,7 @@ function drawAuthors(){
  const members=unique([me.name,...authorList.map(a=>a.name)]);
  for(const n of unique(['',...members,...items.map(x=>x.who)])){
  const b=btn('',()=>filterAuthor(n),'author'),ring=el('span',null,'ring');
- b.setAttribute('aria-pressed',String(selected===n));b.setAttribute('aria-label',n||'모든 작가');
+ b.authorName=n;b.setAttribute('aria-pressed',String(selected===n));b.setAttribute('aria-label',n||'모든 작가');
  ring.append(n?avatar(n):groupAvatar(members));b.append(ring,el('span',n||'전체'));bar.append(b)
  }
  bar.scrollLeft=offset
@@ -487,14 +492,14 @@ window.addEventListener('touchend',async()=>{
  const reload=pullDistance>=76&&canPull();
  releaseFeed();
  if(!reload)return;
- refreshing=true;
+ stopFilter();refreshing=true;
  const timer=setTimeout(()=>{$('pull').hidden=false},260);
  try{message('');await refresh()}catch{storageError()}
  finally{clearTimeout(timer);$('pull').hidden=true;refreshing=false}
 });
 function btn(txt,fn,cls){const b=el('button',txt,cls);b.type='button';b.onclick=fn;return b}
 function imagesOf(x){return [x.pic,...(x.extra||[])]}
-function photoView(x,like){
+function photoView(x,like,card){
  const photos=imagesOf(x),multi=photos.length>1;
  const holder=el('div'),rail=el('div',null,multi?'rail gallery':'single'),dots=el('div',null,'dots');
  holder.append(rail);
@@ -513,14 +518,17 @@ function photoView(x,like){
  }
  for(const [i,file] of photos.entries()){
  const frame=el('div',null,'photoFrame'),img=el('img');let url='',mime='';
- const show=async()=>{
+ let pendingImage;
+ const show=()=>pendingImage??=(async()=>{
  try{
  const photo=await readImage(file);
  if(!img.isConnected)return;
- mime=photo.type;url=URL.createObjectURL(photo);urls.push(url);img.src=url
+ mime=photo.type;url=URL.createObjectURL(photo);urls.push(url);img.src=url;
+ if(img.decode)await img.decode().catch(()=>{})
  }catch{img.alt='사진을 불러오지 못했어요. 당겨서 다시 시도해 주세요.'}
- };
- if(file instanceof Blob||typeof IntersectionObserver==='undefined')show();
+ })();
+ if(i===0)card.prepare=()=>{img.loading='eager';return show()};
+ if(typeof IntersectionObserver==='undefined')show();
  else{
  const watcher=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){watcher.disconnect();show()}},{rootMargin:'350px'});
  observers.push(watcher);watcher.observe(img)
@@ -625,17 +633,42 @@ function commentsFor(x,actions){
  }
  paint();return box
 }
-let observers=[];
+let observers=[],cards=[],filterTicket=0,filterTimer;
+function stopFilter(){
+ filterTicket++;clearTimeout(filterTimer);
+ if(!refreshing)$('pull').hidden=true
+}
+function matchesFilter(x,place,day){
+ return (!place||category(x)===place||x.place===place)&&(!selected||x.who===selected)&&(!day||x.day===day)
+}
+function showFiltered(list){
+ const visible=new Set(list);
+ for(const card of cards)card.deck.hidden=!visible.has(card);
+ $('count').textContent=list.length+'개의 이야기 · 최신순';
+ $('filteredEmpty').hidden=!!list.length
+}
+async function filterFeed(){
+ stopFilter();
+ const ticket=filterTicket,place=$('filterPlace').value,day=$('filterDay').value;
+ const list=cards.filter(c=>matchesFilter(c.x,place,day));
+ if(list.length){
+ filterTimer=setTimeout(()=>{if(ticket===filterTicket)$('pull').hidden=false},260);
+ let limit;
+ try{
+ await Promise.race([list[0].prepare(),new Promise(resolve=>{limit=setTimeout(resolve,5000)})])
+ }finally{clearTimeout(limit)}
+ }
+ if(ticket!==filterTicket)return;
+ stopFilter();showFiltered(list)
+}
 function render(focusId){
+ stopFilter();cards=[];
  observers.forEach(o=>o.disconnect());observers=[];
  drawAuthors();
  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
- const place=$('filterPlace').value,who=selected,day=$('filterDay').value;
- const posts=items.filter(x=>(!place||category(x)===place||x.place===place)&&(!who||x.who===who)&&(!day||x.day===day)).sort(latest),root=$('cards');root.replaceChildren();
- $('count').textContent=posts.length+'개의 이야기 · 최신순';
- if(!posts.length){
- const box=el('div',null,'empty');box.append(el('p','이곳에 첫 사진을 남겨 보세요.'));root.append(box);return}
- for(const x of posts){
+ const root=$('cards');root.replaceChildren();
+ const place=$('filterPlace').value,day=$('filterDay').value;
+ for(const x of items){
  const deck=el('div',null,'deck'),copy=el('div',null,'copy');
  const actions=el('div',null,'row');const comments=commentsFor(x,actions);if(mine(x))actions.append(btn('수정',()=>editRecord(x)),btn('삭제',async()=>{
  if(!mine(x)||!confirm('「'+x.title+'」 기록과 사진 '+imagesOf(x).length+'장을 '+(x.sharedBy?'서버와 이 기기에서':'이 기기에서')+' 삭제할까요?'))return;
@@ -662,9 +695,12 @@ function render(focusId){
  copy.append(meta,picker);
  copy.append(el('h3',x.title),el('p',x.note),actions,comments);
  if(x.sharedBy&&!x.remote&&mine(x)&&read(syncKey(x))!==x.version)copy.append(btn('공유 다시 시도',()=>{if(!busy)sendHK(x)}));
- deck.append(signature,photoView(x,()=>{if(!reactions(x)[me.name]?.heart)react('heart')}),copy);root.append(deck);
+ const card={x,deck};cards.push(card);
+ deck.append(signature,photoView(x,()=>{if(!reactions(x)[me.name]?.heart)react('heart')},card),copy);root.append(deck);
  if(x.id===focusId)requestAnimationFrame(()=>deck.scrollIntoView({block:'nearest'}));
- }}
+ }
+ showFiltered(cards.filter(c=>matchesFilter(c.x,place,day)))
+}
 function page(id){
  if(busy)return false;
  if(dirty&&!confirm('저장하지 않은 기록을 닫을까요?'))return false;
@@ -771,7 +807,7 @@ $('new').onclick=()=>edit(null,$('filterPlace').value,selected,$('filterDay').va
 $('profile').onclick=()=>{setup();pushScreen('profile')};
 $('camera').onclick=()=>$('capture').click();$('choose').onclick=()=>$('file').click();
 $('file').onchange=$('capture').onchange=select;
-$('filterPlace').onchange=$('filterDay').onchange=()=>render();
+$('filterPlace').onchange=$('filterDay').onchange=filterFeed;
 
 function storageError(){message('저장소를 열지 못했어요. 일반 브라우저에서 사이트 데이터 저장을 허용한 뒤 새로고침해 주세요.')}
 
