@@ -10,10 +10,13 @@ header,nav,.line,.row{display:flex;align-items:center;justify-content:space-betw
 @media(max-width:650px){main{padding:0 14px 50px}.hero{padding:21px 18px 112px}.hero svg{width:84%;max-height:155px}.hero p{max-width:280px}.hero .primary{position:relative;z-index:1}.grid{grid-template-columns:1fr}header small{font-size:11px}nav button{padding:9px 11px}}
 .filters{display:grid;grid-template-columns:1fr 1fr 1.18fr;gap:5px;margin:0 0 9px}.filters select{font-size:14px;white-space:nowrap;text-overflow:ellipsis;padding:8px 4px;min-width:0}
 @media(max-width:390px){.filters select{font-size:12px;padding:6px 1px}}
-.line>div{min-width:0}.deck{background:#fffefa;border:1px solid #dedfd3;border-radius:18px;margin:16px auto;overflow:hidden;max-width:670px}.rail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;align-items:start}.rail::-webkit-scrollbar{display:none}.rail article{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;border:0;box-shadow:none}.rail article img{height:clamp(210px,75vw,440px);object-fit:contain}.pager{padding:8px 12px 0}.pager button,.react button{padding:5px 10px;min-height:36px}.react{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:5px}.react button[aria-pressed=true],.copy .reply{background:#13574d;color:white}.react button.liked{color:#b53443;background:#ffebe9}.react time{font-size:13px;color:#53665f}.copy .palette{gap:4px;display:flex;flex-wrap:wrap;margin-top:5px}.copy .palette button{font-size:19px;padding:5px 9px}.copy .row{justify-content:flex-start;gap:6px}.reply{margin-right:auto}#cards{margin-top:8px}
+.line>div{min-width:0}.deck{background:#fffefa;border:1px solid #dedfd3;border-radius:18px;margin:16px auto;overflow:hidden;max-width:670px}.rail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;align-items:start}.rail::-webkit-scrollbar{display:none}.rail article{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;border:0;box-shadow:none}.rail article img{height:auto;max-height:none;object-fit:contain}.pager{padding:8px 12px 0}.pager button,.react button{padding:5px 10px;min-height:36px}.react{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:5px}.react button[aria-pressed=true],.copy .reply{background:#13574d;color:white}.react button.liked{color:#b53443;background:#ffebe9}.react time{font-size:13px;color:#53665f}.copy .palette{gap:4px;display:flex;flex-wrap:wrap;margin-top:5px}.copy .palette button{font-size:19px;padding:5px 9px}.copy .row{justify-content:flex-start;gap:6px}.reply{margin-right:auto}#cards{margin-top:8px}
+.deck{max-width:none}.rail article{padding:0}.rail article img{border-radius:0;width:100%;max-height:none;height:auto}.rail .copy{padding:13px 16px 16px}.pager{padding-bottom:8px}.copy .react button,.copy .palette button,.copy .react button[aria-pressed],.copy .react button.liked{border:0;background:none;color:#53665f;font-size:18px;min-height:40px;padding:3px 7px}.copy .react button.liked{color:#c7364a}.react time{margin-right:4px;font-variant-numeric:tabular-nums}.react{gap:1px}.react button:focus-visible{outline:2px solid teal}
+#intro{width:min(92vw,390px);padding:24px}#choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}#choices button{font-size:17px}#profile{padding:6px 14px}#introError{color:#a44932}#preview{height:auto;max-height:none}
+@media(max-width:650px){.deck{margin-inline:-9px;border-radius:13px}.rail article{min-width:100%}.react time{font-size:12px}.rail .copy{padding:10px 12px 14px}}
 </style></head><body><main>
-<header><b>香港　우리의 홍콩</b><small>2026.12.29 — 2027.01.01</small></header>
-<nav><button id="home" aria-pressed="true">사진일기</button><button id="write">새 기록</button><button id="backup">모아 보기 · 백업</button></nav>
+<header><b>香港　우리의 홍콩</b><button id="profile" class="tag" aria-label="내 작가 정보" disabled>작가 선택</button></header>
+<dialog id="intro" aria-labelledby="introTitle"><div class="eyebrow">HONG KONG　/　PHOTO JOURNAL</div><h2 id="introTitle">누구의 홍콩인가요?</h2><p>이 브라우저에서 사용할 작가를 한 번만 골라 주세요. 앞으로 모든 글에 이 이름이 들어가요.</p><div id="choices" class="mt"></div><p id="introError" role="alert"></p></dialog>
 <p id="status" role="status" aria-live="polite"></p>
 <div id="journal">
 <div class="hero">
@@ -27,33 +30,31 @@ header,nav,.line,.row{display:flex;align-items:center;justify-content:space-betw
 <div class="filters"><select id="filterPlace" aria-label="장소별"></select><select id="filterWho" aria-label="작가별"></select><select id="filterDay" aria-label="날짜별"></select></div><small id="count"></small>
 </div>
 <div id="cards"></div>
-<p class="sub mt">이 기기의 브라우저에만 저장돼요. 여행 중 매일 사진과 글을 백업해 주세요.</p>
+<p class="sub mt">이 기기의 브라우저에만 저장돼요. 상단의 작가 이름을 눌러 기록을 내보낼 수 있어요.</p>
 </div>
 <div id="editor" class="narrow" hidden>
 <h2 id="editHeading">오늘의 한 장</h2>
 <form id="entry">
 <section>
-<label for="who">작가</label><select id="who"></select>
 <label for="pickPlace">어디에서 찍었나요?</label><select id="pickPlace" required></select><input id="place" class="mt" aria-label="장소 직접 입력" maxlength="80" placeholder="예: 케이타운 농구장" hidden>
-<div class="line"><div><label for="day">촬영 날짜</label><input id="day" type="date" required></div><div><label for="clock">촬영 시간</label><input id="clock" type="time" required></div></div><small id="dateHint"></small>
 <label>사진 한 장</label>
 <img id="preview" alt="선택한 사진" hidden>
 <div class="line mt"><button type="button" id="camera">카메라로 찍기</button><button type="button" id="choose">사진첩에서 선택</button></div>
 <input type="file" accept="image/*" capture="environment" id="capture" hidden><input type="file" accept="image/*" id="file" hidden>
 <p class="sub" id="photoNote">앨범에 쓸 사진은 선택한 원본 파일로 보관해요. 한 장소에 여러 번 기록해도 좋아요.</p>
+<div class="line"><div><label for="day">촬영 날짜</label><input id="day" type="date" required></div><div><label for="clock">촬영 시간</label><input id="clock" type="time" required></div></div><small id="dateHint"></small>
 <label for="title">사진 제목</label><input id="title" maxlength="100" required placeholder="예를 들면, 트램이 지나간 뒤">
 <label for="note">그때 든 생각</label><textarea id="note" rows="5" required maxlength="6000" placeholder="사진에는 안 보이지만 기억하고 싶은 소리나 냄새, 누군가의 한마디가 있나요?"></textarea>
 <div class="line mt"><button type="button" id="cancel">취소</button><button class="primary" id="save">일기 저장</button></div>
 </section></form></div>
 <div id="tools" class="narrow" hidden>
-<h2>작가의 기록 모으기</h2>
+<div class="row"><h2 id="profileName">내 기록</h2><button id="back">일기로 돌아가기</button></div><p class="sub">작가 정보는 이 브라우저에 저장돼요. 다른 기기의 반응은 기록을 가져올 때 합쳐져요. 한 작가당 하트 하나를 남길 수 있어요.</p><details><summary>기록 내보내기 · 가져오기</summary>
 <section><h3>각자의 휴대폰에서</h3><p>하루가 끝나면 전체 백업을 내려받아 다른 작가에게 전달하세요. 사진 원본과 글, 사진에 담긴 위치 정보가 포함될 수 있으니 파일은 비공개로 보관해 주세요.</p>
 <button id="export" class="primary">전체 백업 저장</button><p id="size" class="sub"></p>
-<h3>앨범을 만들 기기에서</h3><p>다른 작가가 보낸 .hkj 백업을 한 개씩 불러오세요. 이미 있는 기록은 건너뛰고, 같은 기록의 다른 수정본은 두 버전 모두 남겨요.</p>
+<h3>앨범을 만들 기기에서</h3><p>다른 작가가 보낸 .hkj 백업을 한 개씩 불러오세요. 같은 사진의 하트와 이모티콘은 작가별로 합치고, 같은 기록의 다른 수정본은 두 버전 모두 남겨요.</p>
 <button id="import">작가 백업 불러오기</button><input id="restore" type="file" accept=".hkj,application/octet-stream" hidden>
 <p class="sub">자동 동기화되지 않아요. 브라우저 데이터를 지우거나 기기를 바꾸기 전에 백업을 다른 곳에도 보관하세요. </p></section>
-<details open><summary>작가 이름 관리</summary><p class="sub">이름을 눌러 수정하세요. 같은 사람이 여러 기기에서 쓸 때는 이름을 통일해 주세요. 이름을 바꿔도 이전 글의 서명은 그대로 남아요.</p><div id="people"></div><button id="add" class="mt">＋ 작가 추가</button></details>
-<p class="sub">기존 앵글 여권 기록은 그대로 보관되며 새 사진일기 백업에는 포함되지 않아요.</p>
+</details>
 </div>
 <dialog id="viewer"><form method="dialog" class="row"><a id="download">원본 저장</a><button>닫기</button></form><img id="full" alt="원본 사진"></dialog>
 </main><script>
@@ -76,9 +77,29 @@ function setPlace(p,custom=false){
 }
 const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
 function remember(k,v){try{localStorage.setItem(k,v)}catch{}}
-let people;
-try{people=JSON.parse(read('hkJournalAuthorsV2'))}catch{}
-if(!Array.isArray(people)||!people.length) people=['성민','서영','인아','인서'];
+const people=['성민','서영','인아','인서'];
+const profileKey='hkJournalIdentity1';
+let me=null;
+function loadProfile(){
+ try{const p=JSON.parse(read(profileKey));if(people.includes(p?.name)&&typeof p.device==='string'&&p.device.length===36)return p}catch{}
+ return null
+}
+function mine(x){return !!me&&me.name===x.who&&(!x.owner||x.owner===me.device)}
+function startProfile(){
+ me=loadProfile();
+ if(!me){
+ const modal=$('intro');modal.oncancel=e=>e.preventDefault();
+ $('choices').replaceChildren(...people.map(name=>btn(name,()=>{
+ if(!confirm(name+' 작가로 이 브라우저를 등록할까요?'))return;
+ try{if(!loadProfile())localStorage.setItem(profileKey,JSON.stringify({name,device:crypto.randomUUID()}));
+ if(!loadProfile())throw Error();modal.close();startProfile()}
+ catch{$('introError').textContent='작가 정보를 저장할 수 없어요. 브라우저의 사이트 데이터 저장을 허용해 주세요.'}
+ },'primary')));
+ modal.showModal();return
+ }
+ $('profile').disabled=false;$('profile').textContent=me.name+' 작가 ▾';$('profileName').textContent=me.name+' 작가';
+ refresh().then(()=>{if(new URLSearchParams(location.search).get('tab')==='shoot')edit()}).catch(storageError)
+}
 let db,items=[],urls=[],pic,previewUrl,editing,dirty=false,busy=false,seq=0;
 function message(s){$('status').textContent=s}
 function opts(id,list,all){
@@ -133,15 +154,21 @@ function render(focusId){
  img.src=u;img.alt=x.title;img.tabIndex=0;img.role='button';img.loading='lazy';
  img.onclick=()=>{$('full').src=u;$('download').href=u;$('download').download=x.day+'-'+x.title.replace(/[^가-힣a-z0-9_-]/gi,'_')+'.'+x.pic.type.split('/')[1];$('viewer').showModal()};
  img.onkeydown=e=>{if(e.key==='Enter')img.click()};
- const actions=el('div',null,'row');actions.append(btn('＋ 나도 남기기',()=>edit(null,x.place,'',null,x),'reply'),btn('수정',()=>edit(x)),btn('삭제',async()=>{
- if(!confirm('「'+x.title+'」 기록과 사진을 이 기기에서 삭제할까요? 다른 사진은 그대로 남아요.'))return;
+ const actions=el('div',null,'row');actions.append(btn('＋ 나도 남기기',()=>edit(null,x.place,'',null,x),'reply'));if(mine(x))actions.append(btn('수정',()=>edit(x)),btn('삭제',async()=>{
+ if(!mine(x)||!confirm('「'+x.title+'」 기록과 사진을 이 기기에서 삭제할까요? 다른 사진은 그대로 남아요.'))return;
  try{await tx('readwrite',s=>s.delete(x.id));await refresh();message('이 기기에서 삭제했어요.')}catch{message('삭제하지 못했어요.')}},'danger'));
  const meta=el('div',null,'react'),picker=el('div',null,'palette'),heart=btn('',()=>react('heart')),mood=btn('',()=>{picker.hidden=!picker.hidden});
  heart.setAttribute('aria-label','하트');mood.setAttribute('aria-label','이모티콘 선택');picker.hidden=true;
- function update(){heart.textContent=x.heart?'♥':'♡';heart.classList.toggle('liked',!!x.heart);heart.setAttribute('aria-pressed',String(!!x.heart));mood.textContent=x.mood||'☺ ＋'}
+ function update(){
+ const all=reactions(x),mine=all[me.name],likes=Object.keys(all).filter(k=>all[k].heart);
+ heart.textContent=(mine?.heart?'♥ ':'♡ ')+likes.length;heart.title=likes.join(', ');heart.setAttribute('aria-label','하트 '+likes.length+'개');
+ heart.classList.toggle('liked',!!mine?.heart);heart.setAttribute('aria-pressed',String(!!mine?.heart));
+ const moods=Object.entries(all).filter(([k,v])=>v.mood);
+ mood.textContent=moods.map(([k,v])=>v.mood).join('')||'☺ ＋';mood.title=moods.map(([k,v])=>k+' '+v.mood).join(' · ')
+ }
  async function react(key,v){
  if(busy)return;busy=true;
- try{const changed={...x,[key]:key==='heart'?!x.heart:v,version:crypto.randomUUID()};
+ try{const changed=toggleReaction(x,me.name,key,v);
  await tx('readwrite',s=>s.put(changed));Object.assign(x,changed);picker.hidden=true;update();message('')}
  catch{message('반응을 저장하지 못했어요.')}finally{busy=false}}
  for(const emoji of [...icons,'지우기'])picker.append(btn(emoji,()=>react('mood',emoji==='지우기'?'':emoji)));
@@ -158,18 +185,16 @@ function page(id){
  if(busy)return false;
  if(dirty&&!confirm('저장하지 않은 기록을 닫을까요?'))return false;
  dirty=false;seq++;$("save").disabled=false;pic=null;editing=null;$('preview').hidden=true;$('preview').removeAttribute('src');URL.revokeObjectURL(previewUrl);
- for(const [a,b] of [['home','journal'],['write','editor'],['backup','tools']]){$(b).hidden=id!==a;$(a).setAttribute('aria-pressed',String(a===id))}
+ $('journal').hidden=id!=='home';$('editor').hidden=id!=='write';$('tools').hidden=id!=='profile';$('profile').hidden=id!=='home'
  message('');window.scrollTo(0,0);return true
 }
 function preview(blob){
  URL.revokeObjectURL(previewUrl);pic=blob;previewUrl=URL.createObjectURL(blob);$('preview').src=previewUrl;$('preview').hidden=false;
 }
 function edit(x=null,place='',who='',day=null,parent=null){
- if(!db||!page('write'))return;
+ if(!db||!me||(x&&!mine(x))||!page('write'))return;
  editing=x;replying=parent;dateTouched=!!x;$('entry').reset();$('editHeading').textContent=x?'기록 수정':parent?'「'+parent.title+'」에 나도 남기기':'오늘의 한 장';
  $('dateHint').textContent='사진을 고르면 촬영 정보를 확인해요. 날짜와 시간은 수정할 수 있어요.';
- opts('who',x?unique([...people,x.who]):people);
- const current=x?.who||who||read('hkJournalAuthorV2');if([...$('who').options].some(o=>o.value===current))$('who').value=current;else $('who').selectedIndex=0;
  $('day').value=x?.day||day||calendar();$('clock').value=x?clockOf(x):hk(Date.now()).slice(11,16);
  const ref=x||parent;
  setPlace(ref?.place||place,ref?category(ref)==='직접 입력':false);
@@ -198,17 +223,17 @@ function exifDate(buffer){
 }
 $('day').oninput=$('clock').oninput=()=>dateTouched=true;
 async function select(e){
- const f=e.target.files[0];e.target.value='';if(!f)return;
+ const camera=e.target.id==='capture',now=Date.now(),f=e.target.files[0];e.target.value='';if(!f)return;
  const token=++seq;const u=URL.createObjectURL(f);$('save').disabled=true;
  try{
  if(!photoType(f.type))throw Error();
  const img=new Image();img.src=u;await img.decode();
  const dt=exifDate(await f.slice(0,262144).arrayBuffer());
  if(token===seq){preview(f);dirty=true;message('');
- if(!dateTouched){
- const fallback=hk(f.lastModified||Date.now());
+ if(camera||!dateTouched){
+ const fallback=hk(camera?(f.lastModified&&Math.abs(f.lastModified-now)<300000?f.lastModified:now):(f.lastModified||now));
  $('day').value=dt?dt[0]:fallback.slice(0,10);$('clock').value=dt?dt[1]:fallback.slice(11,16);
- $('dateHint').textContent=dt?'사진에 기록된 촬영 시각이에요.':'촬영 정보가 없어 파일 시각을 홍콩 시간으로 표시했어요. 필요하면 고쳐 주세요.'
+ $('dateHint').textContent=dt?'사진에 기록된 촬영 시각이에요.':camera?'카메라 촬영 시각을 홍콩 시간으로 입력했어요.':'촬영 정보가 없어 파일 시각을 홍콩 시간으로 표시했어요. 필요하면 고쳐 주세요.'
  }} 
  }catch{if(token===seq)message('이 사진을 열 수 없어요. JPG 또는 PNG로 다시 골라 주세요.')}
  finally{URL.revokeObjectURL(u);if(token===seq)$('save').disabled=false}
@@ -217,28 +242,34 @@ $('entry').oninput=()=>dirty=true;window.onbeforeunload=e=>{if(dirty){e.preventD
 $('entry').onsubmit=async e=>{
  e.preventDefault();if(busy||$('save').disabled)return;
  if(!pic)return message('먼저 사진을 골라 주세요.');
- const x={...editing,id:editing?.id||crypto.randomUUID(),time:editing?.time||Date.now(),version:crypto.randomUUID(),pic};
+ if(!me||(editing&&!mine(editing)))return;
+ const x={...editing,who:me.name,owner:me.device,id:editing?.id||crypto.randomUUID(),time:editing?.time||Date.now(),version:crypto.randomUUID(),pic};
  if(replying){x.thread=replying.thread||replying.id;x.replyTo=replying.id}
  x.category=$('pickPlace').value;
  x.place=x.category==='직접 입력'?$('place').value.trim():x.category;
  if(!x.place)return $('place').focus();
  if(x.category==='직접 입력'&&x.place===(editing||replying)?.place)x.category=category(editing||replying);
- for(const k of ['who','day','clock','title','note']){x[k]=$(k).value.trim();if(!x[k])return $(k).focus()}
+ for(const k of ['day','clock','title','note']){x[k]=$(k).value.trim();if(!x[k])return $(k).focus()}
  busy=true;
  try{
- await tx('readwrite',s=>s.put(x));remember('hkJournalAuthorV2',x.who);
+ await tx('readwrite',s=>s.put(x));
  $('filterPlace').value='';$('filterWho').value='';$('filterDay').value='';await refresh(x.id);busy=false;dirty=false;page('home');message(x.who+'의 기록을 저장했어요.');
  }catch{message('저장하지 못했어요. 기기 저장 공간과 브라우저 권한을 확인해 주세요.')}finally{busy=false}
 };
-function names(){
- $('people').replaceChildren(...people.map((p,i)=>btn(p+' ✎',()=>rename(i),'tag')))
+function reactions(x){
+ const result={};
+ for(const name of people){
+ const r=x.responses?.[name];
+ if(r&&Number.isSafeInteger(r.at)&&r.at>=0)result[name]={at:r.at,heart:r.heart===true,mood:icons.includes(r.mood)?r.mood:''}
+ }
+ if(!x.responses&&(x.heart||x.mood)&&people.includes(x.who))result[x.who]={at:0,heart:!!x.heart,mood:icons.includes(x.mood)?x.mood:''};
+ return result
 }
-function rename(i){
- const n=prompt('작가 이름 또는 별명',people[i]||'')?.trim();if(!n||n===people[i])return;
- if(n.length>24||people.includes(n))return message('24자 이내로 서로 다른 이름을 써 주세요.');
- people[i]=n;remember('hkJournalAuthorsV2',JSON.stringify(people));names();render();opts('filterWho',unique([...people,...items.map(x=>x.who)]),'모든 작가')
+function toggleReaction(x,name,key,value){
+ const responses=reactions(x),prev=responses[name]||{heart:false,mood:'',at:0};
+ responses[name]={...prev,[key]:key==='heart'?!prev.heart:value,at:Math.max(Date.now(),prev.at+1)};
+ return {...x,responses,heart:false,mood:''}
 }
-
 // HKJ1: little-endian metadata length, UTF-8 JSON, then original files in order.
 function archive(rows){
  const meta=new TextEncoder().encode(JSON.stringify(rows.map(({pic,...x})=>({...x,size:pic.size,type:pic.type}))));
@@ -254,6 +285,8 @@ async function unpack(file){
  if(!photoType(x.type)||!Number.isSafeInteger(x.size)||x.size<1||!Number.isSafeInteger(x.time)||!/^\d{4}-\d\d-\d\d$/.test(x.day))throw Error();
  if(Math.abs(x.time)>8e15)throw Error();
  const row={time:x.time,heart:x.heart===true,mood:icons.includes(x.mood)?x.mood:''};
+ if(typeof x.owner==='string'&&x.owner.length===36)row.owner=x.owner;
+ row.responses=reactions(x);
  if(defaults.includes(x.category))row.category=x.category;
  if(typeof x.clock==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x.clock))row.clock=x.clock;
  for(const k of ['thread','replyTo'])if(typeof x[k]==='string'&&x[k].length<=64)row[k]=x[k];
@@ -264,12 +297,22 @@ async function unpack(file){
  })
 }
 function merge(existing,incoming){
- const ids=new Set(existing.map(x=>x.id)),versions=new Set(existing.map(x=>x.version)),add=[];
+ const ids=new Set(existing.map(x=>x.id)),versions=new Map(existing.map(x=>[x.version,x])),writes=new Map();
+ let added=0,updated=0;
  for(const x of incoming){
- if(versions.has(x.version))continue;
+ const prev=versions.get(x.version);
+ if(prev){
+ const responses=reactions(prev);let changed=false;
+ for(const [name,r] of Object.entries(reactions(x))){
+ if(!responses[name]||r.at>responses[name].at){responses[name]=r;changed=true}
+ }
+ if(changed){const row={...prev,responses};writes.set(row.id,row);versions.set(row.version,row);updated++}
+ continue
+ }
  if(ids.has(x.id))x.id=crypto.randomUUID();
- ids.add(x.id);versions.add(x.version);add.push(x)}
- return add
+ ids.add(x.id);versions.set(x.version,x);writes.set(x.id,x);added++
+ }
+ return {writes:[...writes.values()],added,updated}
 }
 $('export').onclick=()=>{
  try{const a=el('a'),u=URL.createObjectURL(archive(items));a.href=u;a.download='HongKong-'+calendar()+'-'+Date.now()+'.hkj';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),120000);message('다운로드한 .hkj 파일을 확인해 주세요.')}catch{message('백업을 만들지 못했어요. 기기 여유 공간을 확인해 주세요.')}
@@ -278,28 +321,28 @@ $('restore').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f||busy)return;
  busy=true;message('백업을 확인하고 있어요.');
  try{const incoming=await unpack(f);
- const add=merge(await tx('readonly',s=>s.getAll()),incoming);
- if(add.length)await tx('readwrite',s=>{for(const x of add)s.add(x)});
+ const {writes,added,updated}=merge(await tx('readonly',s=>s.getAll()),incoming);
+ if(writes.length)await tx('readwrite',s=>{for(const x of writes)s.put(x)});
  await refresh();$('filterPlace').value='';$('filterWho').value='';$('filterDay').value='';render();
- message(add.length+'개를 추가했어요. 중복 '+(incoming.length-add.length)+'개는 건너뛰었어요.')
+ message('사진 '+added+'개를 추가하고 '+updated+'개 기록의 반응을 합쳤어요.')
  }catch{message('불러오지 못했어요. .hkj 파일과 기기 저장 공간을 확인해 주세요.')}finally{busy=false}
 };
 $('pickPlace').onchange=()=>{setPlace($('pickPlace').value);dirty=true;if(!$('place').hidden)$('place').focus()};
-$('add').onclick=()=>rename(people.length);
+
 $('import').onclick=()=>$('restore').click();
-$('home').onclick=$('cancel').onclick=()=>page('home');
-$('write').onclick=$('new').onclick=()=>edit(null,$('filterPlace').value,$('filterWho').value,$('filterDay').value);
-$('backup').onclick=()=>page('backup');
+$('back').onclick=$('cancel').onclick=()=>page('home');
+$('new').onclick=()=>edit(null,$('filterPlace').value,$('filterWho').value,$('filterDay').value);
+$('profile').onclick=()=>page('profile');
 $('camera').onclick=()=>$('capture').click();$('choose').onclick=()=>$('file').click();
 $('file').onchange=$('capture').onchange=select;
 $('filterWho').onchange=$('filterPlace').onchange=$('filterDay').onchange=()=>render();
 
 function storageError(){message('저장소를 열지 못했어요. 일반 브라우저에서 사이트 데이터 저장을 허용한 뒤 새로고침해 주세요.')}
-names();$('export').disabled=true;
+$('export').disabled=true;
 try{
  const open=indexedDB.open('hk-family-journal',1);
  open.onupgradeneeded=()=>open.result.createObjectStore('entries',{keyPath:'id'});
- open.onsuccess=async()=>{db=open.result;try{await refresh();const tab=new URLSearchParams(location.search).get('tab');if(tab==='shoot')edit()}catch{storageError()}};
+ open.onsuccess=()=>{db=open.result;startProfile()};
  open.onerror=storageError;
 }catch{storageError()}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
