@@ -119,7 +119,17 @@ html[data-shape="square"] #pickAvatar .gear{right:-6px;bottom:-6px}
 #place{display:block;width:100%;font-size:16px}
 *{scrollbar-width:none!important}
 *::-webkit-scrollbar{display:none!important;width:0;height:0}
-</style></head><body><main>
+/* Keep native scrolling, but place overlay indicators outside the visible area. */
+html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}
+#appViewport{position:fixed;inset:0;overflow:hidden;overflow:clip}
+#appScroll{height:100%;width:calc(100% + 24px);padding-right:24px;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:none;scrollbar-color:transparent transparent}
+#appScroll:focus{outline:0}
+*::-webkit-scrollbar-thumb,*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent!important;border:0!important}
+#authors,#previews,.rail.gallery{overflow-y:hidden;clip-path:inset(0 0 16px 0);margin-bottom:-16px}
+#authors{padding-bottom:28px}
+#previews,.rail.gallery{padding-bottom:16px}
+.rail.gallery{box-sizing:content-box}
+</style></head><body><div id="appViewport"><div id="appScroll" tabindex="0" role="region" aria-label="여행 기록"><main>
 <dialog id="gate" aria-labelledby="gateTitle"><form id="unlock">
 <div class="eyebrow">PRIVATE JOURNAL</div><h2 id="gateTitle">HongKong Trip</h2>
 <p>여행 비밀번호를 입력하면 함께하는 작가의 이름과 사진을 볼 수 있어요.</p><label for="pin">여행 비밀번호</label><input id="pin" type="password" autocomplete="off" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="숫자 4자리">
@@ -164,7 +174,7 @@ html[data-shape="square"] #pickAvatar .gear{right:-6px;bottom:-6px}
 <div class="line mt" id="entryActions"><button type="button" id="cancel">취소</button><button class="primary" id="save">올리기</button></div>
 </section></form></div>
 <dialog id="viewer"><form method="dialog" class="row"><a id="download">원본 저장</a><button>닫기</button></form><img id="full" alt="원본 사진"></dialog>
-</main><script>
+</main></div></div><script>
 'use strict';
 document.documentElement.dataset.shape=new URLSearchParams(location.search).get('shape')==='square'?'square':'circle';
 const $=id=>document.getElementById(id), el=(t,s,c)=>{const n=document.createElement(t);if(s!=null)n.textContent=s;if(c)n.className=c;return n};
@@ -526,7 +536,7 @@ async function editRecord(x){
  }catch{message('원본을 불러오지 못했어요. 다시 시도해 주세요.')}finally{busy=false}
 }
 function canPull(){
- return unlocked&&me&&!busy&&!refreshing&&!$('journal').hidden&&!$('intro').open&&!$('viewer').open&&window.scrollY<=0
+ return unlocked&&me&&!busy&&!refreshing&&!$('journal').hidden&&!$('intro').open&&!$('viewer').open&&$('appScroll').scrollTop<=0
 }
 let pullStart=null,pullDistance=0,dragging=false;
 function releaseFeed(){
@@ -585,7 +595,7 @@ function photoView(x,card){
  dot.setAttribute('aria-current',String(i===j));
  const start=Math.max(0,Math.min(i-5,photos.length-11));dot.hidden=j<start||j>=start+11
  }}
- const h=rail.children[i].offsetHeight;if(h&&h!==rail.offsetHeight)rail.style.height=h+'px'
+ const h=rail.children[i].offsetHeight;if(h&&h+16!==rail.offsetHeight)rail.style.height=h+'px'
  }
  for(const [i,file] of photos.entries()){
  const frame=el('div',null,'photoFrame'),img=el('img');let url='',mime='';
@@ -753,7 +763,7 @@ function render(focusId){
  catch{message('반응을 저장하지 못했어요.')}finally{busy=false}}
  for(const emoji of [...icons,'지우기'])picker.append(btn(emoji,()=>react('mood',emoji==='지우기'?'':emoji)));
  meta.append(heart,mood,el('time',x.day+' '+clockOf(x)));update();
- const signature=btn('',()=>{filterAuthor(x.who);window.scrollTo(0,0)},'byline');
+ const signature=btn('',()=>{filterAuthor(x.who);$('appScroll').scrollTop=0},'byline');
  const caption=el('span');caption.append(el('b',x.who),el('small',x.place));signature.append(avatar(x.who),caption);
  copy.append(meta,picker);
  copy.append(el('h3',x.title),el('p',x.note),actions,comments);
@@ -769,7 +779,7 @@ function page(id){
  if(dirty&&!confirm('저장하지 않은 기록을 닫을까요?'))return false;
  dirty=false;seq++;$("save").disabled=false;editing=null;preview([]);
  $('journal').hidden=id!=='home';$('editor').hidden=id!=='write';$('profile').hidden=$('new').hidden=id!=='home'
- if(id==='write')pushScreen('write');else leaveScreen('write');message('');window.scrollTo(0,0);return true
+ if(id==='write')pushScreen('write');else leaveScreen('write');message('');$('appScroll').scrollTop=0;return true
 }
 function preview(files){
  previewUrls.forEach(u=>URL.revokeObjectURL(u));previewUrls=[];photos=files;
