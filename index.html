@@ -41,6 +41,8 @@ header b{font:700 clamp(25px,7.8vw,34px)/1.3 "Dancing Script","Brush Script MT",
 .commentLabel small{font-size:11px;color:#999fac}.copy .commentLine p{font-size:14px;line-height:1.55;margin:3px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .copy .erase,.copy .composer button{border:0;padding:3px 5px;color:#9fa4ae;min-height:25px;margin-left:auto;font-size:12px}
 .composer{align-items:center;padding-top:14px}.composer textarea{min-height:40px;line-height:1.4;padding:9px 12px;border-radius:16px;flex:1}.copy .composer button{font-size:14px;color:#94bdff;white-space:nowrap;min-height:40px}
+.deck .byline{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 14px}.deck .byline small{display:block;font-size:12px;font-weight:400}.deck .byline .avatar img,.deck .comments .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}.deck>.copy{padding:3px 14px 16px}.gallery>.photoFrame{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}.photoFrame img{display:block;width:100%;height:auto;cursor:zoom-in}.gallery{align-items:flex-start}.deck .dots{margin-top:2px}
+#previews{display:flex;gap:10px;overflow-x:auto}#previews>div{position:relative;flex:0 0 42%}#previews>div:only-child{flex-basis:100%}#previews img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}#previews>div:only-child img{aspect-ratio:auto;object-fit:contain;max-height:55vh}#previews button{position:absolute;right:5px;top:5px;border:0;background:#101216cd;color:white;min-height:32px;width:32px;border-radius:50%;padding:0;font-size:21px}#previews small{position:absolute;bottom:6px;left:6px;background:#101216cd;color:white;padding:2px 8px;border-radius:10px}
 </style></head><body><main>
 <header><button id="new" aria-label="내 이야기 남기기" title="내 이야기 남기기">＋</button><b>HongKong Trip</b><button id="profile" aria-label="내 작가 정보" disabled></button></header>
 <dialog id="intro" aria-labelledby="introTitle"><form id="setup">
@@ -50,7 +52,6 @@ header b{font:700 clamp(25px,7.8vw,34px)/1.3 "Dancing Script","Brush Script MT",
 <input type="file" accept="image/*" id="avatarFile" hidden>
 <button type="button" id="removeAvatar" hidden>사진 지우기</button>
 <label for="authorName">작가 이름</label><input id="authorName" required maxlength="24" placeholder="이름을 입력해 주세요" autocomplete="off">
-<div id="suggestions" class="tags"></div>
 <p class="sub" id="hint"></p><p id="introError" role="alert"></p>
 <div class="line mt"><button id="skip" type="button" hidden>취소</button><button class="primary" id="apply">시작하기</button></div>
 </form></dialog>
@@ -68,11 +69,11 @@ header b{font:700 clamp(25px,7.8vw,34px)/1.3 "Dancing Script","Brush Script MT",
 <form id="entry">
 <section>
 <label for="pickPlace">어디에서 찍었나요?</label><select id="pickPlace" required></select><input id="place" class="mt" aria-label="장소 직접 입력" maxlength="80" placeholder="예: 케이타운 농구장" hidden>
-<label>사진 한 장</label>
-<img id="preview" alt="선택한 사진" hidden>
+<label>사진</label>
+<div id="previews"></div>
 <div class="line mt"><button type="button" id="camera">카메라로 찍기</button><button type="button" id="choose">사진첩에서 선택</button></div>
-<input type="file" accept="image/*" capture="environment" id="capture" hidden><input type="file" accept="image/*" id="file" hidden>
-<p class="sub" id="photoNote">앨범에 쓸 사진은 선택한 원본 파일로 보관해요. 한 장소에 여러 번 기록해도 좋아요.</p>
+<input type="file" accept="image/*" capture="environment" id="capture" hidden><input type="file" accept="image/*" id="file" multiple hidden>
+<p class="sub" id="photoNote">사진첩에서는 여러 장을 한 번에 고를 수 있어요. 첫 사진이 표지가 되고, 다시 선택하면 기존 사진을 교체해요.</p>
 <div class="line"><div><label for="day">촬영 날짜</label><input id="day" type="date" required></div><div><label for="clock">촬영 시간</label><input id="clock" type="time" required></div></div><small id="dateHint"></small>
 <label for="title">사진 제목</label><input id="title" maxlength="100" required placeholder="예를 들면, 트램이 지나간 뒤">
 <label for="note">그때 든 생각</label><textarea id="note" rows="5" required maxlength="6000" placeholder="사진에는 안 보이지만 기억하고 싶은 소리나 냄새, 누군가의 한마디가 있나요?"></textarea>
@@ -93,7 +94,7 @@ header b{font:700 clamp(25px,7.8vw,34px)/1.3 "Dancing Script","Brush Script MT",
 const $=id=>document.getElementById(id), el=(t,s,c)=>{const n=document.createElement(t);if(s!=null)n.textContent=s;if(c)n.className=c;return n};
 const defaults=['공항','디즈니랜드','케네디타운','침사추이','홍콩섬','직접 입력'];
 const icons=['😍','😂','🥹','😮','👏','👍','✨','🌸','😋','🔥','🥰','🤣'];
-let replying=null,dateTouched=false;
+let dateTouched=false;
 const hk=t=>new Date(t+28800000).toISOString();
 const clockOf=x=>x.clock||hk(x.time).slice(11,16);
 const legacyMap={'홍콩공항 제1터미널':'공항','홍콩 디즈니랜드':'디즈니랜드','딕신 호수':'디즈니랜드','케이타운 농구장':'케네디타운','케네디타운 해안':'케네디타운','청킹맨션':'침사추이','스타의 거리':'침사추이','가우룽 공원 중국정원':'침사추이','센트럴':'홍콩섬','빅토리아 피크':'홍콩섬','루가드 로드':'홍콩섬','미드레벨 에스컬레이터':'홍콩섬','PMQ':'홍콩섬','소호':'홍콩섬','타이쿤':'홍콩섬'};
@@ -108,7 +109,6 @@ function setPlace(p,custom=false){
 }
 const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
 function remember(k,v){try{localStorage.setItem(k,v)}catch{}}
-const people=['성민','서영','인아','인서'];
 const profileKey='hkJournalIdentity1';
 let me=null;
 function loadProfile(){
@@ -122,7 +122,7 @@ const faceKey=n=>'hkFace1:'+n;
 function validFace(v){return v&&Number.isSafeInteger(v.at)&&v.at>=0&&typeof v.url==='string'&&v.url.length<100000&&(!v.url||/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(v.url))}
 function face(n){try{const f=JSON.parse(read(faceKey(n)));if(validFace(f))return f}catch{}return null}
 function avatar(name,url=face(name)?.url){
- const a=el('span',null,'avatar t'+(Math.max(0,people.indexOf(name))%4));
+ const a=el('span',null,'avatar t'+((name?.codePointAt(0)||0)%4));
  if(url){const img=el('img');img.src=url;img.alt='';a.append(img)}
  else a.textContent=name?Array.from(name)[0]:'▦';
  return a
@@ -131,7 +131,7 @@ function filterAuthor(n){selected=n;render()}
 function drawAuthors(){
  const bar=$('authors'),offset=bar.scrollLeft;
  bar.replaceChildren();
- for(const n of unique(['',me.name,...people,...items.map(x=>x.who)])){
+ for(const n of unique(['',me.name,...items.map(x=>x.who)])){
  const b=btn('',()=>filterAuthor(n),'author'),ring=el('span',null,'ring');
  b.setAttribute('aria-pressed',String(selected===n));b.setAttribute('aria-label',n||'모든 작가');
  ring.append(avatar(n));b.append(ring,el('span',n||'전체'));bar.append(b)
@@ -145,7 +145,6 @@ function previewAvatar(){
 function setup(){
  const modal=$('intro');modal.oncancel=e=>{if(!me)e.preventDefault()};
  $('authorName').value=me?.name||'';$('authorName').readOnly=!!me;
- $('suggestions').replaceChildren(...(me?[]:people.map(n=>btn(n,()=>{$('authorName').value=n;previewAvatar()},'tag'))));
  $('hint').textContent=me?'기존 글에도 새 프로필 사진이 표시돼요.':'이 브라우저에 이름을 기억해요. 사진은 나중에 추가해도 좋아요.';
  $('introError').textContent='';$('apply').textContent=me?'저장':'시작하기';$('skip').hidden=!me;
  draft=me?face(me.name)?.url||'':'';previewAvatar();modal.showModal()
@@ -186,7 +185,7 @@ function startProfile(first=true){
  $('profile').disabled=false;$('profile').replaceChildren(avatar(me.name));$('profileName').textContent=me.name+' 작가';
  refresh().then(()=>{if(first&&new URLSearchParams(location.search).get('tab')==='shoot')edit()}).catch(storageError)
 }
-let db,items=[],urls=[],pic,previewUrl,editing,dirty=false,busy=false,seq=0;
+let db,items=[],urls=[],photos=[],previewUrls=[],editing,dirty=false,busy=false,seq=0;
 function message(s){$('status').textContent=s}
 function opts(id,list,all){
  const n=$(id),old=n.value;n.replaceChildren();if(all)n.add(new Option(all,''));
@@ -206,19 +205,46 @@ async function refresh(focusId){
  items.sort(latest);
  opts('pickPlace',defaults,'장소 선택');opts('filterPlace',defaults,'모든 장소');
  opts('filterDay',unique(items.map(x=>x.day)),'모든 날짜');
- $('size').textContent=items.length+'개 기록 · 원본 '+(items.reduce((n,x)=>n+x.pic.size,0)/1048576).toFixed(1)+' MB';
+ $('size').textContent=items.length+'개 기록 · 원본 '+(items.reduce((n,x)=>n+imagesOf(x).reduce((total,f)=>total+f.size,0),0)/1048576).toFixed(1)+' MB';
  $('export').disabled=!items.length;render(focusId);
 }
 function btn(txt,fn,cls){const b=el('button',txt,cls);b.type='button';b.onclick=fn;return b}
-function threads(rows,place,who,day){
- const groups=new Map();
- for(const x of rows.slice().sort(latest)){
- if((place&&category(x)!==place)||(who&&x.who!==who)||(day&&x.day!==day))continue;
- const id=x.thread||x.id;
- if(!groups.has(id))groups.set(id,[]);
- groups.get(id).push(x)}
- for(const [id,list] of groups)list.sort((a,b)=>Number(b.id===id)-Number(a.id===id)||latest(a,b));
- return [...groups.values()]
+function imagesOf(x){return [x.pic,...(x.extra||[])]}
+function photoView(x){
+ const photos=imagesOf(x),multi=photos.length>1;
+ const holder=el('div'),rail=el('div',null,multi?'rail gallery':'single'),dots=el('div',null,'dots');
+ holder.append(rail);
+ let active=-1;
+ const go=i=>rail.scrollTo({left:rail.clientWidth*i,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ function sync(){
+ if(!rail.clientWidth)return;
+ const i=Math.max(0,Math.min(photos.length-1,Math.round(rail.scrollLeft/rail.clientWidth)));
+ if(i!==active){
+ active=i;for(const [j,f] of Array.from(rail.children).entries())f.firstChild.tabIndex=j===i?0:-1;
+ for(const [j,dot] of Array.from(dots.children).entries()){
+ dot.setAttribute('aria-current',String(i===j));
+ const start=Math.max(0,Math.min(i-5,photos.length-11));dot.hidden=j<start||j>=start+11
+ }}
+ const h=rail.children[i].offsetHeight;if(h&&h!==rail.offsetHeight)rail.style.height=h+'px'
+ }
+ for(const [i,file] of photos.entries()){
+ const frame=el('div',null,'photoFrame'),img=el('img'),url=URL.createObjectURL(file);urls.push(url);
+ img.src=url;img.alt=x.title+(multi?' '+(i+1):'');img.tabIndex=0;img.role='button';img.loading='lazy';
+ img.onclick=()=>{$('full').src=url;$('download').href=url;$('download').download=x.day+'-'+x.title.replace(/[^가-힣a-z0-9_-]/gi,'_')+(multi?'-'+(i+1):'')+'.'+file.type.split('/')[1];$('viewer').showModal()};
+ img.onkeydown=e=>{if(e.key==='Enter')img.click()};
+ frame.append(img);rail.append(frame);
+ if(multi){
+ frame.append(el('span',(i+1)+'/'+photos.length,'positionTag'));
+ const dot=btn('',()=>go(i));dot.setAttribute('aria-label',(i+1)+'번째 사진 보기');dot.setAttribute('aria-current',String(!i));dots.append(dot)
+ }}
+ if(multi){
+ holder.append(dots);rail.onscroll=sync;
+ rail.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();go(active+(e.key==='ArrowRight'?1:-1))}};
+ if(typeof ResizeObserver!=='undefined'){
+ const watcher=new ResizeObserver(sync);observers.push(watcher);for(const child of rail.children)watcher.observe(child)
+ }
+ }
+ return holder
 }
 async function putPhoto(row){
  let next;
@@ -299,32 +325,14 @@ function render(focusId){
  drawAuthors();
  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
  const place=$('filterPlace').value,who=selected,day=$('filterDay').value;
- const groups=threads(items,place,who,day),root=$('cards');root.replaceChildren();
- $('count').textContent=groups.flat().length+'장의 이야기 · 최신순';
- if(!groups.length){
- const box=el('div',null,'empty');box.append(el('p','이곳에 첫 사진을 남겨 보세요.'),btn('한 장 남기기',()=>edit(null,place,who,day)));root.append(box);return}
- for(const group of groups){
- const deck=el('div',null,'deck'),rail=el('div',null,'rail');
- deck.append(rail);root.append(deck);
- const go=n=>rail.scrollTo({left:rail.clientWidth*n,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
- const index=()=>Math.max(0,Math.min(group.length-1,Math.round(rail.scrollLeft/(rail.clientWidth||1))));
- let active=-1;
- function sync(){
- const i=index(),slide=rail.children[i];if(!slide||!rail.clientWidth)return;
- if(active!==i){active=i;for(const child of rail.children)child.inert=child!==slide}
- const h=slide.offsetHeight;if(h&&rail.offsetHeight!==h)rail.style.height=h+'px'
- }
- if(group.length>1){
- rail.onscroll=sync;
- rail.onkeydown=e=>{if(e.target.closest('textarea,input'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(index()+(e.key==='ArrowRight'?1:-1))}}
- }
- for(const [number,x] of group.entries()){
- const card=el('article'),copy=el('div',null,'copy'),img=el('img'),u=URL.createObjectURL(x.pic);urls.push(u);
- img.src=u;img.alt=x.title;img.tabIndex=0;img.role='button';img.loading='lazy';
- img.onclick=()=>{$('full').src=u;$('download').href=u;$('download').download=x.day+'-'+x.title.replace(/[^가-힣a-z0-9_-]/gi,'_')+'.'+x.pic.type.split('/')[1];$('viewer').showModal()};
- img.onkeydown=e=>{if(e.key==='Enter')img.click()};
- const actions=el('div',null,'row');actions.append(btn('＋ 나도 남기기',()=>edit(null,x.place,'',null,x),'reply'));const comments=commentsFor(x,actions);if(mine(x))actions.append(btn('수정',()=>edit(x)),btn('삭제',async()=>{
- if(!mine(x)||!confirm('「'+x.title+'」 기록과 사진을 이 기기에서 삭제할까요? 다른 사진은 그대로 남아요.'))return;
+ const posts=items.filter(x=>(!place||category(x)===place)&&(!who||x.who===who)&&(!day||x.day===day)).sort(latest),root=$('cards');root.replaceChildren();
+ $('count').textContent=posts.length+'개의 이야기 · 최신순';
+ if(!posts.length){
+ const box=el('div',null,'empty');box.append(el('p','이곳에 첫 사진을 남겨 보세요.'),btn('기록 남기기',()=>edit(null,place,who,day)));root.append(box);return}
+ for(const x of posts){
+ const deck=el('div',null,'deck'),copy=el('div',null,'copy');
+ const actions=el('div',null,'row');const comments=commentsFor(x,actions);if(mine(x))actions.append(btn('수정',()=>edit(x)),btn('삭제',async()=>{
+ if(!mine(x)||!confirm('「'+x.title+'」 기록과 사진 '+imagesOf(x).length+'장을 이 기기에서 삭제할까요?'))return;
  try{await tx('readwrite',s=>s.delete(x.id));await refresh();message('이 기기에서 삭제했어요.')}catch{message('삭제하지 못했어요.')}},'danger'));
  const meta=el('div',null,'react'),picker=el('div',null,'palette'),heart=btn('',()=>react('heart')),mood=btn('',()=>{picker.hidden=!picker.hidden});
  heart.setAttribute('aria-label','하트');mood.setAttribute('aria-label','이모티콘 선택');picker.hidden=true;
@@ -342,49 +350,39 @@ function render(focusId){
  catch{message('반응을 저장하지 못했어요.')}finally{busy=false}}
  for(const emoji of [...icons,'지우기'])picker.append(btn(emoji,()=>react('mood',emoji==='지우기'?'':emoji)));
  meta.append(el('time',x.day+' '+clockOf(x)),heart,mood);update();
- const parent=x.replyTo&&items.find(r=>r.id===x.replyTo);
  const signature=btn('',()=>{filterAuthor(x.who);window.scrollTo(0,0)},'byline');
  const caption=el('span');caption.append(el('b',x.who),el('small',x.place));signature.append(avatar(x.who),caption);
  copy.append(meta,picker);
- if(parent)copy.append(el('small','↳ '+parent.who+'의 「'+parent.title+'」에 남긴 사진'));
  copy.append(el('h3',x.title),el('p',x.note),actions,comments);
- const frame=el('div',null,'photoFrame');frame.append(img);card.append(signature,frame);
- if(group.length>1){
- frame.append(el('span',(number+1)+'/'+group.length,'positionTag'));
- const dots=el('div',null,'dots');
- const first=Math.max(0,Math.min(number-5,group.length-11));
- for(let j=first;j<Math.min(first+11,group.length);j++){
- const dot=btn('',()=>go(j));dot.setAttribute('aria-label',(j+1)+'번째 사진 보기');dot.setAttribute('aria-current',String(j===number));dots.append(dot)
- }
- card.append(dots)
- }
- card.append(copy);rail.append(card)
- }
- if(group.length>1&&typeof ResizeObserver!=='undefined'){
- const watcher=new ResizeObserver(sync);observers.push(watcher);for(const child of rail.children)watcher.observe(child)
- }
- const target=group.findIndex(x=>x.id===focusId);
- if(target>=0)requestAnimationFrame(()=>{rail.scrollLeft=target*rail.clientWidth;sync();deck.scrollIntoView({block:'nearest'})});
+ deck.append(signature,photoView(x),copy);root.append(deck);
+ if(x.id===focusId)requestAnimationFrame(()=>deck.scrollIntoView({block:'nearest'}));
  }}
 function page(id){
  if(busy)return false;
  if(dirty&&!confirm('저장하지 않은 기록을 닫을까요?'))return false;
- dirty=false;seq++;$("save").disabled=false;pic=null;editing=null;$('preview').hidden=true;$('preview').removeAttribute('src');URL.revokeObjectURL(previewUrl);
+ dirty=false;seq++;$("save").disabled=false;editing=null;preview([]);
  $('journal').hidden=id!=='home';$('editor').hidden=id!=='write';$('tools').hidden=id!=='profile';$('profile').hidden=$('new').hidden=id!=='home'
  message('');window.scrollTo(0,0);return true
 }
-function preview(blob){
- URL.revokeObjectURL(previewUrl);pic=blob;previewUrl=URL.createObjectURL(blob);$('preview').src=previewUrl;$('preview').hidden=false;
+function preview(files){
+ previewUrls.forEach(u=>URL.revokeObjectURL(u));previewUrls=[];photos=files;
+ $('previews').replaceChildren();
+ files.forEach((file,i)=>{
+ const item=el('div'),img=el('img'),url=URL.createObjectURL(file);previewUrls.push(url);
+ img.src=url;img.alt='선택한 사진 '+(i+1);
+ const remove=btn('×',()=>{dirty=true;preview(photos.filter((_,j)=>j!==i))});
+ remove.setAttribute('aria-label',(i+1)+'번째 사진 빼기');
+ item.append(img,remove,el('small',i===0?'표지':String(i+1)));$('previews').append(item)
+ })
 }
-function edit(x=null,place='',who='',day=null,parent=null){
+function edit(x=null,place='',who='',day=null){
  if(!db||!me||(x&&!mine(x))||!page('write'))return;
- editing=x;replying=parent;dateTouched=!!x;$('entry').reset();$('editHeading').textContent=x?'기록 수정':parent?'「'+parent.title+'」에 나도 남기기':'오늘의 한 장';
- $('dateHint').textContent='사진을 고르면 촬영 정보를 확인해요. 날짜와 시간은 수정할 수 있어요.';
+ editing=x;dateTouched=!!x;$('entry').reset();$('editHeading').textContent=x?'기록 수정':'새 이야기';
+ $('dateHint').textContent='처음 선택한 사진의 촬영 시각을 사용해요. 날짜와 시간은 수정할 수 있어요.';
  $('day').value=x?.day||day||calendar();$('clock').value=x?clockOf(x):hk(Date.now()).slice(11,16);
- const ref=x||parent;
- setPlace(ref?.place||place,ref?category(ref)==='직접 입력':false);
- if(ref&&category(ref)!==ref.place&&category(ref)!=='직접 입력')setPlace(ref.place,true);
- $('title').value=x?.title||'';$('note').value=x?.note||'';if(x)preview(x.pic)
+ setPlace(x?.place||place,x?category(x)==='직접 입력':false);
+ if(x&&category(x)!==x.place&&category(x)!=='직접 입력')setPlace(x.place,true);
+ $('title').value=x?.title||'';$('note').value=x?.note||'';if(x)preview(imagesOf(x))
 }
 function photoType(s){return /^image\/(jpeg|png|webp|gif|avif|heic|heif|bmp)$/i.test(s)}
 function exifDate(buffer){
@@ -408,37 +406,42 @@ function exifDate(buffer){
 }
 $('day').oninput=$('clock').oninput=()=>dateTouched=true;
 async function select(e){
- const camera=e.target.id==='capture',now=Date.now(),f=e.target.files[0];e.target.value='';if(!f)return;
- const token=++seq;const u=URL.createObjectURL(f);$('save').disabled=true;
+ const camera=e.target.id==='capture',now=Date.now(),files=Array.from(e.target.files);
+ e.target.value='';if(!files.length)return;
+ if(camera)files.splice(1);
+ const token=++seq,f=files[0];$('save').disabled=true;
  try{
- if(!photoType(f.type))throw Error();
- const img=new Image();img.src=u;await img.decode();
+ for(const file of files){
+ if(token!==seq)return;
+ if(!photoType(file.type)||!file.size)throw Error();
+ const u=URL.createObjectURL(file);
+ try{const img=new Image();img.src=u;await img.decode()}finally{URL.revokeObjectURL(u)}
+ }
  const dt=exifDate(await f.slice(0,262144).arrayBuffer());
- if(token===seq){preview(f);dirty=true;message('');
+ if(token===seq){preview(files);dirty=true;message('');
  if(camera||!dateTouched){
  const fallback=hk(camera?(f.lastModified&&Math.abs(f.lastModified-now)<300000?f.lastModified:now):(f.lastModified||now));
  $('day').value=dt?dt[0]:fallback.slice(0,10);$('clock').value=dt?dt[1]:fallback.slice(11,16);
  $('dateHint').textContent=dt?'사진에 기록된 촬영 시각이에요.':camera?'카메라 촬영 시각을 홍콩 시간으로 입력했어요.':'촬영 정보가 없어 파일 시각을 홍콩 시간으로 표시했어요. 필요하면 고쳐 주세요.'
  }} 
  }catch{if(token===seq)message('이 사진을 열 수 없어요. JPG 또는 PNG로 다시 골라 주세요.')}
- finally{URL.revokeObjectURL(u);if(token===seq)$('save').disabled=false}
+ finally{if(token===seq)$('save').disabled=false}
 }
 $('entry').oninput=()=>dirty=true;window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}};
 $('entry').onsubmit=async e=>{
  e.preventDefault();if(busy||$('save').disabled)return;
- if(!pic)return message('먼저 사진을 골라 주세요.');
+ if(!photos.length)return message('먼저 사진을 골라 주세요.');
  if(!me||(editing&&!mine(editing)))return;
- const x={...editing,who:me.name,owner:me.device,id:editing?.id||crypto.randomUUID(),time:editing?.time||Date.now(),version:crypto.randomUUID(),pic};
- if(replying){x.thread=replying.thread||replying.id;x.replyTo=replying.id}
+ const x={...editing,who:me.name,owner:me.device,id:editing?.id||crypto.randomUUID(),time:editing?.time||Date.now(),version:crypto.randomUUID(),pic:photos[0],extra:photos.slice(1)};
  x.category=$('pickPlace').value;
  x.place=x.category==='직접 입력'?$('place').value.trim():x.category;
  if(!x.place)return $('place').focus();
- if(x.category==='직접 입력'&&x.place===(editing||replying)?.place)x.category=category(editing||replying);
+ if(x.category==='직접 입력'&&x.place===(editing)?.place)x.category=category(editing);
  for(const k of ['day','clock','title','note']){x[k]=$(k).value.trim();if(!x[k])return $(k).focus()}
  busy=true;
  try{
  if(editing)await putPhoto(x);else await tx('readwrite',s=>s.add(x));
- $('filterPlace').value='';selected='';$('filterDay').value='';await refresh(x.id);busy=false;dirty=false;page('home');message(x.who+'의 기록을 저장했어요.');
+ $('filterPlace').value='';selected='';$('filterDay').value='';await refresh(x.id);busy=false;dirty=false;page('home');
  }catch{message('저장하지 못했어요. 기기 저장 공간과 브라우저 권한을 확인해 주세요.')}finally{busy=false}
 };
 function reactions(x){
@@ -458,12 +461,12 @@ function toggleReaction(x,name,key,value){
 // HKJ1: little-endian metadata length, UTF-8 JSON, then original files in order.
 function archive(rows){
  const included=new Set();
- const meta=new TextEncoder().encode(JSON.stringify(rows.map(({pic,...x})=>{
+ const meta=new TextEncoder().encode(JSON.stringify(rows.map(({pic,extra=[],...x})=>{
  const portrait=included.has(x.who)?undefined:face(x.who);included.add(x.who);
- return {...x,size:pic.size,type:pic.type,portrait}
+ return {...x,size:pic.size,type:pic.type,portrait,more:extra.map(file=>({size:file.size,type:file.type}))}
  })));
  const header=new Uint8Array([72,75,74,49,0,0,0,0]);new DataView(header.buffer).setUint32(4,meta.length,true);
- return new Blob([header,meta,...rows.map(x=>x.pic)],{type:'application/octet-stream'})
+ return new Blob([header,meta,...rows.flatMap(imagesOf)],{type:'application/octet-stream'})
 }
 async function unpack(file){
  const header=new DataView(await file.slice(0,8).arrayBuffer()),len=header.getUint32(4,true);
@@ -483,6 +486,11 @@ async function unpack(file){
  if(typeof x[k]!=='string'||!x[k].trim()||x[k].length>max)throw Error();row[k]=x[k]}
  if(validFace(x.portrait))row.portrait=x.portrait;
  row.pic=file.slice(pos,pos+x.size,x.type);pos+=x.size;
+ if(x.more!==undefined&&!Array.isArray(x.more))throw Error();
+ row.extra=(x.more||[]).map(m=>{
+ if(!photoType(m.type)||!Number.isSafeInteger(m.size)||m.size<1||m.size>file.size-pos)throw Error();
+ const extra=file.slice(pos,pos+m.size,m.type);pos+=m.size;return extra
+ });
  if(pos>file.size||(i===data.length-1&&pos!==file.size))throw Error();return row
  })
 }
