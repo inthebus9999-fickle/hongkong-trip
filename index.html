@@ -696,7 +696,7 @@
         </svg>
         <div class="herotxt">
           <h1>홍콩 영화 속 <em>그 앵글</em>에서<br>한 장 찍고 도장 받기</h1>
-          <p>명소마다 영화 장면 같은 기준 사진이 있어요. 같은 자리에서 같은 각도로 찍으면 일치율이 올라가고, 70%를 넘으면 여권에 도장이 찍혀요. 스팟 1등이 되면 지도에 내 프로필이 뜨고, 지역에서 제일 많이 먹으면 그 지역을 점령해요.</p>
+          <p>명소마다 영화 장면 같은 기준 사진이 있어요. 같은 자리에서 같은 각도로 찍으면 일치율이 올라가고, 70% 이상이면 여권에 도장이 찍혀요. 스팟 1등이 되면 지도에 내 프로필이 뜨고, 지역에서 제일 많이 먹으면 그 지역을 점령해요.</p>
         </div>
       </div>
 
@@ -1184,7 +1184,7 @@ var liveTimer = null;
 var smooth = 0;
 var lastShot = null;         /* 방금 찍은 사진의 점수 */
 var lastShotURL = null;      /* 방금 찍은 사진 */
-var lastShotParts = null;    /* 방금 찍은 사진의 세부 점수 (구도·색감·디테일) */
+var lastShotParts = null;    /* 방금 찍은 사진의 세부 점수 (구도·특징점·윤곽·색감·기울기) */
 var shotSeq = 0;             /* 사진을 다시 찍을 때마다 늘어나는 번호 (늦게 끝난 저장이 화면을 덮지 않게) */
 var geo = {status:"idle", lat:null, lng:null};  /* idle | asking | ok | denied | unavailable */
 var geoAsked = false;
@@ -1615,7 +1615,14 @@ function statsOf(src, sw, sh, crop){
     ctx.clearRect(0,0,N,N);
     ctx.drawImage(src, sx, sy, side, side, 0, 0, N, N);
     var d = ctx.getImageData(0,0,N,N).data;
-    return pack(d);
+    if(!angleCanvas){
+      angleCanvas=document.createElement("canvas");
+      angleCanvas.width=angleCanvas.height=160;
+    }
+    const fine=angleCanvas.getContext("2d",{willReadFrequently:true});
+    fine.clearRect(0,0,160,160);
+    fine.drawImage(src,sx,sy,side,side,0,0,160,160);
+    return angleStats(d, fine.getImageData(0,0,160,160).data);
   }catch(e){ return null; }
 }
 function pack(d){
@@ -1751,31 +1758,120 @@ function refStats(spot){
   if(st) refStatsCache[spot.id] = st;
   return st;
 }
-function detailsOf(a, b){
-  if(!a || !b) return null;
-  /* 구도(0.60): 8x8·16x16 큰 덩어리를 중심으로, 32x32 세부까지 ±2칸 밀어 보며
-     가장 잘 맞는 위치를 쓴다. 손떨림·살짝 다른 각도·화각 차이를 최대한 받아 준다. */
-  var s8 = Math.max(0, zcBest(a.g8, b.g8, 8, 2));
-  var s16 = Math.max(0, zcBest(a.g16, b.g16, 16, 2));
-  var s32 = Math.max(0, zcBest(a.gray, b.gray, 32, 2));
-  var struct = Math.min(1, 0.25*s8 + 0.42*s16 + 0.33*s32);
-  /* 명암 대비가 거의 없는 벽·천장은 구도가 우연히 겹쳐도 점수를 못 받게 완만하게 눌러 준다. */
-  var lo = Math.min(a.sd, b.sd), hi = Math.max(a.sd, b.sd);
-  var contrast = hi > 1e-6 ? (lo + 0.006)/(hi + 0.006) : 1;
-  struct *= 0.35 + 0.65*Math.min(1, contrast);
-  /* 색감·밝기(0.35): 8구간 정규화 명도 분포 + 정규화 RGB 색 분포. 자동 노출 차이를 흡수한다. */
-  var hl = inter(a.hist, b.hist);
-  var hc = inter(a.c3, b.c3);
-  var h = Math.max(0, Math.min(1, 0.55*hl + 0.45*hc));
-  /* 에지는 보조(0.05)로만 */
-  var e = Math.max(0, Math.min(1, zc(a.edge, b.edge)));
-  var raw = 0.60*struct + 0.05*e + 0.35*h;
-  if(raw<0) raw=0; if(raw>1) raw=1;
-  /* 점수 커브를 부드럽게: 조금만 맞아도 70을 넘기고, 잘 맞으면 90대 */
-  var score = Math.max(0, Math.min(99, Math.round(Math.pow(raw, 0.48) * 100)));
-  var pc = function(v){ return Math.max(0, Math.min(100, Math.round(v*100))); };
-  return {score:score, parts:{struct:pc(struct), color:pc(h), detail:pc(e)}};
+// Angle V2. No network calls. Reuse the reference descriptors across preview frames.
+var angleCanvas;
+const anglePairs=(()=>{
+  let seed=7281;
+  function offset(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed%19)-9}
+  return Int16Array.from({length:256},()=>offset()*160+offset());
+})();
+function angleStats(small,rgba){
+  const s=pack(small), n=160, size=n*n;
+  const g=new Float32Array(size), blur=new Float32Array(size);
+  const dx=new Float32Array(size),dy=new Float32Array(size);
+  const orient=new Float32Array(36), edge=new Float32Array(1024);
+  for(let i=0;i<size;i++) g[i]=(77*rgba[4*i]+150*rgba[4*i+1]+29*rgba[4*i+2])/256;
+  for(let y=1;y<n-1;y++) for(let x=1;x<n-1;x++){
+    const i=y*n+x;
+    blur[i]=(4*g[i]+2*(g[i-1]+g[i+1]+g[i-n]+g[i+n])+g[i-n-1]+g[i-n+1]+g[i+n-1]+g[i+n+1])/16;
+  }
+  for(let y=2;y<n-2;y++) for(let x=2;x<n-2;x++){
+    const i=y*n+x, u=dx[i]=blur[i+1]-blur[i-1], v=dy[i]=blur[i+n]-blur[i-n];
+    const mag=Math.sqrt(u*u+v*v);
+    if(mag<7)continue;
+    edge[Math.floor(y/5)*32+Math.floor(x/5)]+=Math.min(90,mag);
+    const bin=(Math.atan2(v,u)*36/Math.PI+36)%36, k=Math.floor(bin), f=bin-k;
+    orient[k]+=mag*(1-f); orient[(k+1)%36]+=mag*f;
+  }
+  // Shi-Tomasi corners, spatial suppression, 128-bit BRIEF-like descriptors.
+  const candidates=[], points=[], occupied=new Uint8Array(size);
+  for(let y=11;y<n-11;y++) for(let x=11;x<n-11;x++){
+    let a=0,b=0,c=0;
+    const i=y*n+x;
+    for(let r=-n;r<=n;r+=n) for(let j=i+r-1;j<=i+r+1;j++){
+      a+=dx[j]*dx[j]; b+=dy[j]*dy[j]; c+=dx[j]*dy[j];
+    }
+    const strength=(a+b-Math.sqrt((a-b)*(a-b)+4*c*c))/2;
+    if(strength>600)candidates.push({x,y,i,strength});
+  }
+  candidates.sort((a,b)=>b.strength-a.strength);
+  for(const p of candidates){
+    if(occupied[p.i])continue;
+    for(let r=-5;r<=5;r++)occupied.fill(1,p.i+r*n-5,p.i+r*n+6);
+    const bits=p.bits=new Int32Array(4);
+    for(let j=0;j<128;j++)if(blur[p.i+anglePairs[2*j]]>blur[p.i+anglePairs[2*j+1]])bits[j>>5]|=1<<(j&31);
+    points.push(p);
+    if(points.length===112)break;
+  }
+  return Object.assign(s,{points,orient,outline:edge});
 }
+function anglePop(v){
+  v-=(v>>>1)&0x55555555;
+  v=(v&0x33333333)+((v>>>2)&0x33333333);
+  return (((v+(v>>>4))&0x0f0f0f0f)*0x01010101)>>>24;
+}
+function angleMatches(A,B){
+  // Mutual nearest neighbours, ambiguity filter, then local translation consensus.
+  const hits=[],rev=B.map(()=>({d:129}));
+  for(const a of A){
+    let best=129,next=129,idx=-1;
+    for(let j=0;j<B.length;j++){
+      const b=B[j];
+      if(Math.abs(a.x-b.x)>32||Math.abs(a.y-b.y)>32)continue;
+      let d=0;
+      for(let k=0;k<4;k++)d+=anglePop(a.bits[k]^b.bits[k]);
+      if(d<rev[j].d)rev[j]={d,a};
+      if(d<best){next=best;best=d;idx=j}else if(d<next)next=d;
+    }
+    if(best<=34&&best<next*0.84)hits.push({a,idx,x:B[idx].x-a.x,y:B[idx].y-a.y});
+  }
+  const mutual=hits.filter(h=>rev[h.idx].a===h.a);
+  let support=0;
+  for(const p of mutual){
+    let count=0, cells=0;
+    for(const q of mutual){
+      if((p.x-q.x)**2+(p.y-q.y)**2>81)continue;
+      count++;cells|=1<<(Math.floor(q.a.x/40)+4*Math.floor(q.a.y/40));
+    }
+    support=Math.max(support,count*Math.min(1,anglePop(cells)/4));
+  }
+  return Math.min(1,support/Math.max(6,Math.min(A.length,B.length)*0.24));
+}
+function angleTilt(a,b){
+  // Dominant line orientation difference, modulo 180 degrees.
+  let best=0,shift=0;
+  for(let k=-18;k<18;k++){
+    let v=0;
+    for(let i=0;i<36;i++)v+=a[i]*b[(i+k+36)%36];
+    if(v>best||(v===best&&Math.abs(k)<Math.abs(shift))){best=v;shift=k}
+  }
+  return best?Math.max(0,1-Math.abs(shift)/6):0;
+}
+function detailsOf(a,b){
+  if(!a||!b)return null;
+  const clip=x=>Math.max(0,Math.min(1,x)), pc=x=>Math.round(100*clip(x));
+  let struct=0,edge=0,best=-1;
+  // Both luminance and edges must agree on the same displacement.
+  for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){
+    const c=clip(0.25*corrRect(a.g8,b.g8,8,Math.round(y/4),Math.round(x/4))+
+      0.42*corrRect(a.g16,b.g16,16,Math.round(y/2),Math.round(x/2))+
+      0.33*corrRect(a.gray,b.gray,32,y,x));
+    const e=clip(corrRect(a.outline,b.outline,32,y,x));
+    const fit=0.6*c+0.4*e-0.012*(Math.abs(x)+Math.abs(y));
+    if(fit>best){best=fit;struct=c;edge=e}
+  }
+  const color=clip(.55*inter(a.hist,b.hist)+.45*inter(a.c3,b.c3));
+  const tilt=angleTilt(a.orient,b.orient);
+  const feature=angleMatches(a.points,b.points);
+  const raw=.30*struct+.35*feature+.20*edge+.10*color+.05*tilt;
+  // If the scene lacks corners, require strong aligned contours instead.
+  const sparse=Math.max(a.points.length,b.points.length)<12;
+  const confidence=sparse?Math.max(raw,0.48*struct+.37*edge+.10*color+.05*tilt):raw;
+  const weak=Math.min(a.sd,b.sd)<.018 || struct<.30 || (feature<.12 && edge<.56);
+  const score=Math.min(weak?65:99,pc(Math.pow(clip(confidence),.82)));
+  return {score,parts:{sparse,struct:pc(struct),feature:pc(feature),detail:pc(edge),color:pc(color),tilt:pc(tilt)}};
+}
+
 function scoreOf(a, b){
   var d = detailsOf(a, b);
   return d ? d.score : 0;
@@ -1786,7 +1882,7 @@ function measure(src, w, h, crop){
   if(!a || !b) return null;
   return scoreOf(a,b);
 }
-/* 채점 결과를 점수 + 세부 항목(구도·색감·디테일)까지 돌려준다 */
+/* 채점 결과를 점수 + 세부 항목(구도·특징점·윤곽·색감·기울기)까지 돌려준다 */
 function measureD(src, w, h, crop){
   if(!current) return null;
   var a = refStats(current), b = statsOf(src, w, h, crop);
@@ -1875,7 +1971,10 @@ function shrinkPhoto(url){
 }
 function partsHTML(parts){
   if(!parts) return "";
-  var rows = [["구도", parts.struct], ["색감", parts.color], ["디테일", parts.detail]];
+  var rows = parts.feature != null ? [
+    ["구도",parts.struct], ["특징점",parts.feature], ["윤곽",parts.detail],
+    ["색감",parts.color], ["기울기",parts.tilt]
+  ] : [["구도", parts.struct], ["색감", parts.color], ["디테일", parts.detail]];
   var out = '<div class="cmpbars">';
   rows.forEach(function(r){
     var v = Math.max(0, Math.min(100, Math.round(r[1]||0)));
@@ -1901,7 +2000,7 @@ function compareHTML(spot, st){
     '</div>' +
     partsHTML(st && st.parts) +
     (score!=null && !ok ? '<p class="cmpnote">도장은 70%부터예요. 같은 자리에서 기준 사진과 겹쳐 보고 다시 찍어 보세요.</p>' : '') +
-    (score!=null && ok && st && st.parts ? '<p class="cmpnote">점수는 구도 60% · 색감 35% · 디테일 5%로 계산해요.</p>' : '');
+    (score!=null && ok && st && st.parts ? '<p class="cmpnote">'+(st.parts.feature==null ? "이전 방식으로 채점한 기록이에요." : st.parts.sparse ? "특징점이 적어 구도와 윤곽 중심으로 보정했어요." : "구도 30% · 특징점 35% · 윤곽 20% · 색감 10% · 기울기 5%를 합산해 보정해요.")+"</p>" : '');
 }
 function paintCompareCard(spot, st){
   var host = $("cmpCard"); if(!host) return;
