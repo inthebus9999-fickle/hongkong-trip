@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="only dark"><meta name="theme-color" content="#101216"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="color-scheme" content="only dark"><meta name="theme-color" content="#0C0F14"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <title>HongKong Trip · 사진일기</title>
 <link rel="stylesheet" href="assets/journal-script.css">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101216;color:#183e39;font:16px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}main{max-width:960px;margin:auto;padding:0 20px 72px}
+*{box-sizing:border-box}body{margin:0;background:#0C0F14;color:#183e39;font:16px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}main{max-width:960px;margin:auto;padding:0 20px 72px}
 header,nav,.line,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:20px 0;border-bottom:1px solid #d4d9ca}b{letter-spacing:-.5px}small,.sub{color:#596c65;font-size:13px}button,.button,input,select,textarea{font:inherit;color:inherit;border:1px solid #d6dbd2;background:#fffefa;border-radius:12px;padding:11px 13px;min-height:45px}button,.button{cursor:pointer;text-align:center;font-size:14px;font-weight:650}button:disabled{opacity:.55;cursor:wait}button:hover,.button:hover{border-color:#22685a}.primary,button[aria-pressed=true]{background:#13574d;color:white;border-color:#13574d}.primary{padding:13px 22px}.line>*{flex:1}nav{justify-content:start;padding:16px 0 6px;gap:6px}nav button{background:none;border:none;padding:9px 14px}
 .hero{position:relative;isolation:isolate;background:#f2e9d4;overflow:hidden;border-radius:20px;padding:28px;margin:16px 0 24px}.hero svg{position:absolute;right:0;bottom:0;width:56%;z-index:-1}h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,"Nanum Myeongjo",serif;line-height:1.35;letter-spacing:-1px}h1{font-size:clamp(32px,5vw,50px);margin:12px 0}h2{font-size:24px;margin:22px 0 14px}h3{font-size:21px}.eyebrow{color:#97412c;letter-spacing:2px;font-size:11px;font-weight:750}.hero p{font-size:15px;margin-bottom:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:18px;align-items:start}article,section,details{background:#fffefa;border:1px solid #e3e1d6;padding:18px;border-radius:16px}article{padding:10px;box-shadow:0 5px 12px #17332b06}article img,#preview{width:100%;display:block;max-height:65vh;object-fit:contain;background:#f6f2ea;border-radius:9px}article img{cursor:zoom-in}.copy{padding:12px 6px 6px}.copy p{white-space:pre-wrap;margin:8px 0 14px}.copy h3{margin:8px 0}.copy button{font-size:13px;background:transparent;min-height:38px;padding:7px 11px}.copy small{display:block}.place{font-weight:650;color:#a44932;font-size:13px}label{display:block;font-weight:650;font-size:14px;margin:14px 0 6px}input,select,textarea{display:block;width:100%;font-size:16px;font-weight:400;min-width:0}textarea{resize:vertical}.narrow{max-width:640px;margin:auto}.row{flex-wrap:wrap}.row>*{max-width:100%}.empty{text-align:center;padding:38px 16px;border:1px dashed #b5c2b4;border-radius:16px;margin-top:18px}.empty p,section p{margin:10px 0 18px}summary{cursor:pointer;font-weight:bold}details{margin:16px 0}details p{margin:10px 0}#status{position:sticky;top:6px;z-index:3;background:#174e45;color:white;border-radius:12px;padding:12px}#status:empty,[hidden]{display:none!important}a{color:#13574d}dialog{max-width:96vw;border:0;border-radius:16px;background:#fffefa}dialog img{display:block;max-height:75vh;max-width:86vw;margin:10px auto}dialog::backdrop{background:#132723dc}.tag{padding:6px 10px;background:#f0ece1;border:0;font-size:13px;min-height:36px}.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.danger{color:#ac3b2a}.mt{margin-top:18px}
 @media(max-width:650px){main{padding:0 14px 50px}.hero{padding:21px 18px 112px}.hero svg{width:84%;max-height:155px}.hero p{max-width:280px}.hero .primary{position:relative;z-index:1}.grid{grid-template-columns:1fr}header small{font-size:11px}nav button{padding:9px 11px}}
@@ -15,12 +15,12 @@ header,nav,.line,.row{display:flex;align-items:center;justify-content:space-betw
 .deck{max-width:none}.rail article{padding:0}.rail article img{border-radius:0;width:100%;max-height:none;height:auto}.rail .copy{padding:13px 16px 16px}.pager{padding-bottom:8px}.copy .react button,.copy .palette button,.copy .react button[aria-pressed],.copy .react button.liked{border:0;background:none;color:#53665f;font-size:18px;min-height:40px;padding:3px 7px}.copy .react button.liked{color:#c7364a}.react time{margin-right:4px;font-variant-numeric:tabular-nums}.react{gap:1px}.react button:focus-visible{outline:2px solid teal}
 #intro{width:min(92vw,390px);padding:24px}#choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}#choices button{font-size:17px}#profile{padding:6px 14px}#introError{color:#a44932}#preview{height:auto;max-height:none}
 @media(max-width:650px){.deck{margin-inline:-9px;border-radius:13px}.rail article{min-width:100%}.react time{font-size:12px}.rail .copy{padding:10px 12px 14px}}
-html{color-scheme:dark}body{background:#101216;color:#f4f5f7}main{max-width:740px;padding-inline:16px}
+html{color-scheme:dark}body{background:#0C0F14;color:#f4f5f7}main{max-width:740px;padding-inline:16px}
 header{display:grid;grid-template-columns:44px 1fr 44px;text-align:center;padding:10px 0;border-color:#292d34}header b{font:700 23px/1.25 Georgia,serif;letter-spacing:-1px}
 button,input,select,textarea,section,details,article,dialog,.deck{background:#191d23;color:#f6f6f8;border-color:#343841}button:hover{border-color:#ff9772}.sub,small,.react time,.copy .react button,.copy .react button[aria-pressed],.copy .palette button{color:#bec4cc}.primary,.copy .reply{background:#fc875e;color:#201411;border-color:transparent}.eyebrow,.place,a,#introError{color:#ffa580}.tag{background:#2b3039}.empty{border-color:#41454c}.copy .react button.liked{color:#ff627c}
 #new,#profile,#pickAvatar,#removeAvatar,.author,.byline{background:none;border:0;padding:0;min-height:0}
 #new{font:300 33px/44px system-ui}#profile{display:grid;place-content:center;height:44px}#authors{display:flex;gap:13px;overflow-x:auto;margin-inline:-4.5px;padding:15px 6.5px 12px;scroll-padding-inline:6.5px;scrollbar-width:none}#authors::-webkit-scrollbar{display:none}.author{grid-template-columns:100%;flex:0 0 clamp(56px,16vw,78px);min-width:0;display:grid;gap:5px;justify-items:center;font-size:12px;font-weight:500;color:#b2bac6}.author span:last-child{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.author[aria-pressed=true]{color:white;font-weight:750}.ring{display:block;width:100%;padding:1px;aspect-ratio:1;border-radius:50%;background:rgba(186,192,205,.38)}.avatar{display:grid;grid-template:100% / 100%;place-items:center;border-radius:50%;background:#343f52;color:white;overflow:hidden;font-size:19px;font-weight:650;width:36px;height:36px}.ring .avatar{height:100%;width:100%;border:0}.avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}.avatar.t1{background:#70465a}.avatar.t2{background:#485f5a}.avatar.t3{background:#65523b}
-.filters{grid-template-columns:1fr 1fr;gap:9px}.filters select{min-height:36px;border-radius:10px;font-size:14px;padding:5px 10px}.controls{position:relative}#count{display:block;margin:6px 0}.deck{border:0;border-radius:0;background:none;margin:0 0 15px;border-bottom:1px solid #30343b}.rail article,.rail article img{background:#101216}.rail .byline{display:flex;gap:10px;align-items:center;padding:10px 14px;text-align:left}.rail .byline .avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;cursor:pointer}.byline small{display:block;font-weight:400;font-size:12px}.byline b{font-size:14px}.copy h3{font:700 18px system-ui}.copy p{font-size:15px}.rail .copy{padding-top:2px}.copy .reply{background:#292e37;color:white}.copy .danger{color:#ff9494}
+.filters{grid-template-columns:1fr 1fr;gap:9px}.filters select{min-height:36px;border-radius:10px;font-size:14px;padding:5px 10px}.controls{position:relative}#count{display:block;margin:6px 0}.deck{border:0;border-radius:0;background:none;margin:0 0 15px;border-bottom:0}.rail article,.rail article img{background:#0C0F14}.rail .byline{display:flex;gap:10px;align-items:center;padding:10px 14px;text-align:left}.rail .byline .avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;cursor:pointer}.byline small{display:block;font-weight:400;font-size:12px}.byline b{font-size:14px}.copy h3{font:700 18px system-ui}.copy p{font-size:15px}.rail .copy{padding-top:2px}.copy .reply{background:#292e37;color:white}.copy .danger{color:#ff9494}
 #intro{max-height:93dvh;overflow:auto}#pickAvatar{position:relative;display:block;width:96px;height:96px;border-radius:50%;margin:18px auto 12px;color:#ffab88}
 #avatarPreview{display:block}
 #pickAvatar .gear{position:absolute;right:-1px;bottom:0;display:grid;place-items:center;width:30px;height:30px;background:#ffe1ca;color:#482541;border-radius:50%;pointer-events:none;transition:transform .2s ease}
@@ -32,7 +32,7 @@ button,input,select,textarea,section,details,article,dialog,.deck{background:#19
 #leaveHK:focus-visible,#removeAvatar:focus-visible,#leaveHK:active{text-decoration:underline;text-underline-offset:4px}
 #leaveHK:active{opacity:.68}
 #profile:focus-visible{outline:2px solid #ffab88;outline-offset:2px}
-@media(prefers-reduced-motion:reduce){#pickAvatar .gear{transition:none}}#pickAvatar .avatar{width:96px;height:96px;font-size:32px}#pickAvatar img{margin:0;max-height:none}#removeAvatar{display:block;margin:auto;color:#c9cdd3;font-size:12px}#suggestions button{flex:1}#intro input{font-size:16px}#authorName:read-only{opacity:.75}#status{background:#343a46}#preview{background:#101216}
+@media(prefers-reduced-motion:reduce){#pickAvatar .gear{transition:none}}#pickAvatar .avatar{width:96px;height:96px;font-size:32px}#pickAvatar img{margin:0;max-height:none}#removeAvatar{display:block;margin:auto;color:#c9cdd3;font-size:12px}#suggestions button{flex:1}#intro input{font-size:16px}#authorName:read-only{opacity:.75}#status{background:#343a46}#preview{background:#0C0F14}
 @media(max-width:650px){main{padding-inline:12px}.deck{margin-inline:-12px}#authors{gap:clamp(6px,2.5vw,14px)}.author{flex-basis:calc((100% - 10vw)/5);max-width:86px}.rail .copy{padding-inline:14px}}
 header b,#pull{font:700 clamp(25px,7.8vw,34px)/1.3 "Dancing Script","Brush Script MT",cursive;letter-spacing:-.7px;white-space:nowrap}
 #authors .author,#authors .author[aria-pressed=true],#authors .author:active{background:transparent;border:none;box-shadow:none;-webkit-tap-highlight-color:transparent}
@@ -53,8 +53,8 @@ header b,#pull{font:700 clamp(25px,7.8vw,34px)/1.3 "Dancing Script","Brush Scrip
 .copy .erase,.copy .composer button{border:0;padding:3px 5px;color:#9fa4ae;min-height:25px;margin-left:auto;font-size:12px}
 .composer{align-items:center;padding-top:14px}.composer textarea{min-height:40px;line-height:1.4;padding:9px 12px;border-radius:16px;flex:1}.copy .composer button{font-size:14px;color:#94bdff;white-space:nowrap;min-height:40px}
 .deck .byline{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 14px}.deck .byline small{display:block;font-size:12px;font-weight:400}.deck .byline .avatar img,.deck .comments .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}.deck>.copy{padding:3px 14px 16px}.gallery>.photoFrame{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}.photoFrame img{display:block;width:100%;height:auto;cursor:zoom-in}.gallery{align-items:flex-start}.deck .dots{margin-top:2px}
-#previews{display:flex;gap:10px;overflow-x:auto}#previews>div{position:relative;flex:0 0 42%}#previews>div:only-child{flex-basis:100%}#previews img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}#previews>div:only-child img{aspect-ratio:auto;object-fit:contain;max-height:55vh}#previews button{position:absolute;right:5px;top:5px;border:0;background:#101216cd;color:white;min-height:32px;width:32px;border-radius:50%;padding:0;font-size:21px}#previews small{position:absolute;bottom:6px;left:6px;background:#101216cd;color:white;padding:2px 8px;border-radius:10px}
-#gate{width:min(90vw,360px);padding:26px;border-radius:22px}#gate::backdrop{background:#101216}#gateTitle{font:700 36px "Dancing Script",cursive}#gate button{width:100%}#gateError,#resetHint{color:#ffa58b;font-size:14px;margin-top:10px}#resetDevice{border:none;background:transparent;color:#bbc1cb;font-size:13px;margin-top:12px}
+#previews{display:flex;gap:10px;overflow-x:auto}#previews>div{position:relative;flex:0 0 42%}#previews>div:only-child{flex-basis:100%}#previews img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}#previews>div:only-child img{aspect-ratio:auto;object-fit:contain;max-height:55vh}#previews button{position:absolute;right:5px;top:5px;border:0;background:#0C0F14cd;color:white;min-height:32px;width:32px;border-radius:50%;padding:0;font-size:21px}#previews small{position:absolute;bottom:6px;left:6px;background:#0C0F14cd;color:white;padding:2px 8px;border-radius:10px}
+#gate{width:min(90vw,360px);padding:26px;border-radius:22px}#gate::backdrop{background:#0C0F14}#gateTitle{font:700 36px "Dancing Script",cursive}#gate button{width:100%}#gateError,#resetHint{color:#ffa58b;font-size:14px;margin-top:10px}#resetDevice{border:none;background:transparent;color:#bbc1cb;font-size:13px;margin-top:12px}
 #authors{overflow-x:auto;scroll-snap-type:x proximity;overscroll-behavior-x:contain;gap:14px}#authors .author{flex:0 0 clamp(86px,23.5vw,106px);max-width:none;scroll-snap-align:start;row-gap:9px;font-size:14px}
 #authors .ring .avatar{font-size:25px}.copy .react time{font-size:16px;font-variant-numeric:tabular-nums;margin-right:8px}.copy .react button.love{display:flex;align-items:center;gap:5px;color:#eee;font-size:17px;min-height:44px}.copy .react .love.liked{color:#ff5069}.copy .react{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin:2px 0 6px}
 .copy .react button,.copy .react button.love{display:inline-flex;align-items:center;justify-content:flex-start;padding:0 3px;min-height:44px;line-height:1;font-size:18px;color:#e7e9ed}
@@ -62,7 +62,7 @@ header b,#pull{font:700 clamp(25px,7.8vw,34px)/1.3 "Dancing Script","Brush Scrip
 .copy .react button:nth-child(2){min-width:34px;max-width:45%;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
 .copy .react svg{width:23px;height:23px;flex:none;display:block}
 .copy .react time{margin:0 0 0 auto;text-align:right;white-space:nowrap;flex:none;font-size:clamp(13px,3.8vw,16px);font-variant-numeric:tabular-nums}
-@media(max-width:340px){.copy .react{gap:3px}.copy .react svg{width:21px;height:21px}}.love path{stroke:currentColor;stroke-width:1.8;fill:transparent;stroke-linejoin:round}.love.liked path{fill:currentColor}.photoFrame img{touch-action:manipulation;-webkit-user-select:none;user-select:none}.burst{position:absolute;pointer-events:none;color:white;left:50%;top:50%;font-size:88px;line-height:1;filter:drop-shadow(0 2px 12px #0005);animation:pulseHeart .7s both}@keyframes pulseHeart{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}28%,58%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.16)}}
+@media(max-width:340px){.copy .react{gap:3px}.copy .react svg{width:21px;height:21px}}.love path{stroke:currentColor;stroke-width:1.8;fill:transparent;stroke-linejoin:round}.love.liked path{fill:currentColor}.photoFrame img{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 
 #gate{max-height:94dvh;overflow:auto}#people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0;max-height:35dvh;overflow:auto;padding:5px}#people button{min-width:0;display:grid;justify-items:center;gap:8px;padding:6px 0;background:transparent;border:0;overflow-wrap:anywhere}#people .avatar{width:72px;height:72px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:24px}#people img{width:100%;height:100%;object-fit:cover}#gate button{margin-top:8px}#backGate{border:0;background:none}#newPins label{display:block;margin:8px 0}
 html,body{overscroll-behavior-y:none}
@@ -89,7 +89,7 @@ html,body{overscroll-behavior-y:none}
  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
  mask-composite:exclude
 }
-#authors .ring .mosaic{display:flex;flex-direction:column;background:#101216;gap:2px;overflow:hidden;border-radius:50%;width:100%;height:100%;border:0}
+#authors .ring .mosaic{display:flex;flex-direction:column;background:#0C0F14;gap:2px;overflow:hidden;border-radius:50%;width:100%;height:100%;border:0}
 #authors .mosaic .strip{display:flex;flex:1;gap:2px;min-height:0;width:100%}
 #authors .mosaic .strip .avatar{flex:1;min-width:0;min-height:0;height:100%;width:auto;border:0;border-radius:0;font-size:16px}
 #authors .mosaic .strip img{border-radius:0}
@@ -117,6 +117,8 @@ html[data-shape="square"] #pickAvatar .gear{right:-6px;bottom:-6px}
 #placeOptions button[aria-pressed=true],#placeOptions button:hover{color:#ffab88;background:#242933}
 #placeOptions button[aria-pressed=true]::after{content:"✓";float:right}
 #place{display:block;width:100%;font-size:16px}
+*{scrollbar-width:none!important}
+*::-webkit-scrollbar{display:none!important;width:0;height:0}
 </style></head><body><main>
 <dialog id="gate" aria-labelledby="gateTitle"><form id="unlock">
 <div class="eyebrow">PRIVATE JOURNAL</div><h2 id="gateTitle">HongKong Trip</h2>
@@ -169,8 +171,28 @@ const $=id=>document.getElementById(id), el=(t,s,c)=>{const n=document.createEle
 const defaults=['공항','디즈니랜드','케네디타운','침사추이','홍콩섬','직접 입력'];
 const icons=['😍','😂','🥹','😮','👏','👍','✨','🌸','😋','🔥','🥰','🤣'];
 let dateTouched=false;
-const hk=t=>new Date(t+28800000).toISOString();
-const clockOf=x=>x.clock||hk(x.time).slice(11,16);
+function localStamp(t){
+ const date=new Date(t);
+ return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,19)
+}
+function localizePost(x,instant=x.capturedAt){
+ // Older offline records used Hong Kong wall time.
+ const time=instant|| (x.day&&x.clock?x.day+'T'+x.clock+':00+08:00':x.time);
+ const stamp=localStamp(time);
+ x.capturedAt=new Date(time).toISOString();x.day=stamp.slice(0,10);x.clock=stamp.slice(11,16);
+ return x
+}
+function captureInstant(day,clock){return new Date(day+'T'+clock+':00').toISOString()}
+let deviceZone=new Date().getTimezoneOffset();
+function checkDeviceZone(){
+ const offset=new Date().getTimezoneOffset();
+ if(offset===deviceZone||!unlocked||!me||busy||dirty||!$('editor').hidden||$('viewer').open||$('intro').open)return;
+ deviceZone=offset;refresh().catch(storageError)
+}
+window.addEventListener('focus',checkDeviceZone);
+window.addEventListener('pageshow',checkDeviceZone);
+window.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDeviceZone()});
+const clockOf=x=>x.clock||localStamp(x.time).slice(11,16);
 const legacyMap={'홍콩공항 제1터미널':'공항','홍콩 디즈니랜드':'디즈니랜드','딕신 호수':'디즈니랜드','케이타운 농구장':'케네디타운','케네디타운 해안':'케네디타운','청킹맨션':'침사추이','스타의 거리':'침사추이','가우룽 공원 중국정원':'침사추이','센트럴':'홍콩섬','빅토리아 피크':'홍콩섬','루가드 로드':'홍콩섬','미드레벨 에스컬레이터':'홍콩섬','PMQ':'홍콩섬','소호':'홍콩섬','타이쿤':'홍콩섬'};
 const category=x=>x.category||(Object.hasOwn(legacyMap,x.place)?legacyMap[x.place]:legacyPlace(x.place))||'직접 입력';
 function legacyPlace(p){return defaults.includes(p)?p:null}
@@ -408,7 +430,7 @@ async function publishHK(x,remove=false){
  const key=x.sharedBy+'/'+x.id+'/'+crypto.randomUUID();
  await requestHK(bucketHK+'/'+key,'POST',file);keys.push(key)
  }
- const body={display_name:x.who,place:x.place,category:x.category,taken_at:new Date(x.day+'T'+x.clock+':00+08:00').toISOString(),title:x.title,note:x.note,photo_keys:keys,revision:x.version};
+ const body={display_name:x.who,place:x.place,category:x.category,taken_at:x.capturedAt||captureInstant(x.day,x.clock),title:x.title,note:x.note,photo_keys:keys,revision:x.version};
  const rows=old?await requestHK(match,'PATCH',body):await requestHK(postsHK,'POST',{...body,id:x.id,author_id:x.sharedBy});
  if(!rows.length)throw Error()
  }catch(e){await cleanupHK(keys);throw e}
@@ -433,7 +455,7 @@ function tx(mode,fn){return new Promise((ok,no)=>{
  t.oncomplete=()=>ok(req?.result);
  try{req=fn(s)}catch(e){t.abort();no(e)}
 })}
-const calendar=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Hong_Kong'}).format(new Date());
+const calendar=()=>localStamp(Date.now()).slice(0,10);
 const unique=a=>[...new Set(a)];
 let authorList=[],feedRows=[],feedSeq=0,refreshing=false;
 const remoteKey=x=>'hkLocalInteraction:'+me.device+':'+x.id;
@@ -465,7 +487,7 @@ async function refresh(focusId,online=true){
  const merged=new Map();
  for(const x of local){
  if((x.sharedBy||x.owner)!==me.device)continue;
- if(x.sharedBy){x.who=me.name;x.owner=me.device}
+ localizePost(x);if(x.sharedBy){x.who=me.name;x.owner=me.device}
  if(failure||!x.sharedBy||read(syncKey(x))!==x.version||x.id===focusId)merged.set(x.id,x)
  }
  const byId=new Map(local.map(x=>[x.id,x]));
@@ -473,11 +495,11 @@ async function refresh(focusId,online=true){
  for(const r of feedRows){
  const own=r.author_id===me.device,cached=own&&byId.get(r.id);
  if(cached&&cached.version===r.revision){
- cached.who=me.name;cached.owner=me.device;remember(syncKey(cached),cached.version);merged.set(r.id,cached);continue
+ localizePost(cached,r.taken_at);cached.who=me.name;cached.owner=me.device;remember(syncKey(cached),cached.version);merged.set(r.id,cached);continue
  }
  if(cached&&(!online||failure||read(syncKey(cached))!==cached.version))continue;
- const stamp=hk(Date.parse(r.taken_at)),files=r.photo_keys.map(key=>({key}));
- const row={id:r.id,version:r.revision,sharedBy:r.author_id,owner:r.author_id,who:own?me.name:names.get(r.author_id)||r.display_name,category:r.category,place:r.place,day:stamp.slice(0,10),clock:stamp.slice(11,16),time:Date.parse(r.created_at),title:r.title,note:r.note,pic:files[0],extra:files.slice(1),remote:true};
+ const stamp=localStamp(Date.parse(r.taken_at)),files=r.photo_keys.map(key=>({key}));
+ const row={id:r.id,capturedAt:r.taken_at,version:r.revision,sharedBy:r.author_id,owner:r.author_id,who:own?me.name:names.get(r.author_id)||r.display_name,category:r.category,place:r.place,day:stamp.slice(0,10),clock:stamp.slice(11,16),time:Date.parse(r.created_at),title:r.title,note:r.note,pic:files[0],extra:files.slice(1),remote:true};
  const extra=localExtras(row);row.responses=extra.responses||cached?.responses;row.comments=extra.comments||cached?.comments;
  merged.set(row.id,row)
  }
@@ -548,7 +570,7 @@ window.addEventListener('touchend',async()=>{
 });
 function btn(txt,fn,cls){const b=el('button',txt,cls);b.type='button';b.onclick=fn;return b}
 function imagesOf(x){return [x.pic,...(x.extra||[])]}
-function photoView(x,like,card){
+function photoView(x,card){
  const photos=imagesOf(x),multi=photos.length>1;
  const holder=el('div'),rail=el('div',null,multi?'rail gallery':'single'),dots=el('div',null,'dots');
  holder.append(rail);
@@ -584,15 +606,7 @@ function photoView(x,like,card){
  }
  img.alt=x.title+(multi?' '+(i+1):'');img.tabIndex=0;img.role='button';img.loading='lazy';
  const openImage=()=>{if(!url)return;$('full').src=url;$('download').href=url;$('download').download=x.day+'-'+x.title.replace(/[^가-힣a-z0-9_-]/gi,'_')+(multi?'-'+(i+1):'')+'.'+(mime.split('/')[1]||'jpg');$('viewer').showModal();pushScreen('viewer')};
- let tapTimer=null;
- img.onclick=e=>{
- if(e.detail===0){openImage();return}
- if(tapTimer!==null){
- clearTimeout(tapTimer);tapTimer=null;
- const burst=el('span','♥','burst');frame.append(burst);setTimeout(()=>burst.remove(),740);like();return
- }
- tapTimer=setTimeout(()=>{tapTimer=null;if(img.isConnected&&!$('viewer').open&&$('editor').hidden&&!$('intro').open)openImage()},320)
- };
+ img.onclick=()=>{if(img.isConnected&&!$('viewer').open&&$('editor').hidden&&!$('intro').open)openImage()};
  img.onkeydown=e=>{if(e.key==='Enter')img.click()};
  frame.append(img);rail.append(frame);
  if(multi){
@@ -673,7 +687,7 @@ function commentsFor(x,actions){
  toggle.setAttribute('aria-expanded',String(!box.hidden));if(box.hidden)return;
  list.replaceChildren();
  for(const c of rows){
- const row=el('div',null,'commentLine'),detail=el('div'),stamp=hk(c.time);
+ const row=el('div',null,'commentLine'),detail=el('div'),stamp=localStamp(c.time);
  const label=el('div',null,'commentLabel');label.append(el('b',c.author),el('small',stamp.slice(5,10)+' '+stamp.slice(11,16)));
  if(c.owner===me.device)label.append(btn('삭제',()=>{if(confirm('내 댓글을 삭제할까요?'))save({...c,removed:true,body:''})},'erase'));
  detail.append(label,el('p',c.body));row.append(avatar(c.author),detail);list.append(row)
@@ -745,7 +759,7 @@ function render(focusId){
  copy.append(el('h3',x.title),el('p',x.note),actions,comments);
  if(x.sharedBy&&!x.remote&&mine(x)&&read(syncKey(x))!==x.version)copy.append(btn('공유 다시 시도',()=>{if(!busy)sendHK(x)}));
  const card={x,deck};cards.push(card);
- deck.append(signature,photoView(x,()=>{if(!reactions(x)[me.name]?.heart)react('heart')},card),copy);root.append(deck);
+ deck.append(signature,photoView(x,card),copy);root.append(deck);
  if(x.id===focusId)requestAnimationFrame(()=>deck.scrollIntoView({block:'nearest'}));
  }
  showFiltered(cards.filter(c=>matchesFilter(c.x,place,day)))
@@ -772,7 +786,7 @@ function edit(x=null,place='',who='',day=null){
  if(!unlocked||!db||!me||refreshing||(x&&!mine(x))||!page('write'))return;
  editing=x;dateTouched=!!x;$('entry').reset();$('editHeading').textContent=x?'기록 수정':'새 이야기';
  $('dateHint').textContent='처음 선택한 사진의 촬영 시각을 사용해요. 날짜와 시간은 수정할 수 있어요.';
- $('day').value=x?.day||day||calendar();$('clock').value=x?clockOf(x):hk(Date.now()).slice(11,16);
+ $('day').value=x?.day||day||calendar();$('clock').value=x?clockOf(x):localStamp(Date.now()).slice(11,16);
  $('place').value='';preparePlaces(x?.place||place);
  $('title').value=x?.title||'';$('note').value=x?.note||'';if(x)preview(imagesOf(x))
 }
@@ -791,7 +805,16 @@ function exifDate(buffer){
  const dir=find(u32(4),0x8769),i=dir&&find(dir,0x9003);
  if(!i)return null;
  const t=new TextDecoder().decode(new Uint8Array(buffer,base+i,19));
- if(/^\d{4}:\d\d:\d\d \d\d:\d\d:\d\d$/.test(t))return [t.slice(0,10).replaceAll(':','-'),t.slice(11,16)]
+ if(/^\d{4}:\d\d:\d\d \d\d:\d\d:\d\d$/.test(t)){
+ const day=t.slice(0,10).replaceAll(':','-'),clock=t.slice(11,16);
+ const off=find(dir,0x9011);
+ if(off&&base+off+6<=v.byteLength){
+ const zone=new TextDecoder().decode(new Uint8Array(buffer,base+off,6));
+ if(/^[+-]\d\d:\d\d$/.test(zone)){
+ const stamp=localStamp(day+'T'+clock+':00'+zone);return [stamp.slice(0,10),stamp.slice(11,16)]
+ }}
+ return [day,clock]
+ }
  }
  p+=len+2}
  }catch{}return null
@@ -812,9 +835,9 @@ async function select(e){
  const dt=exifDate(await f.slice(0,262144).arrayBuffer());
  if(token===seq){preview(files);dirty=true;message('');
  if(camera||!dateTouched){
- const fallback=hk(camera?(f.lastModified&&Math.abs(f.lastModified-now)<300000?f.lastModified:now):(f.lastModified||now));
+ const fallback=localStamp(camera?(f.lastModified&&Math.abs(f.lastModified-now)<300000?f.lastModified:now):(f.lastModified||now));
  $('day').value=dt?dt[0]:fallback.slice(0,10);$('clock').value=dt?dt[1]:fallback.slice(11,16);
- $('dateHint').textContent=dt?'사진에 기록된 촬영 시각이에요.':camera?'카메라 촬영 시각을 홍콩 시간으로 입력했어요.':'촬영 정보가 없어 파일 시각을 홍콩 시간으로 표시했어요. 필요하면 고쳐 주세요.'
+ $('dateHint').textContent=dt?'사진의 촬영 시각이에요. 시간대 정보가 없으면 기기 현지 시간으로 해석해요.':camera?'카메라 촬영 시각을 기기 현지 시간으로 입력했어요.':'촬영 정보가 없어 파일 시각을 기기 현지 시간으로 표시했어요. 필요하면 고쳐 주세요.'
  }} 
  }catch{if(token===seq)message('이 사진을 열 수 없어요. JPG 또는 PNG로 다시 골라 주세요.')}
  finally{if(token===seq)$('save').disabled=false}
@@ -827,6 +850,7 @@ $('entry').onsubmit=async e=>{
  const x={...editing,who:me.name,owner:me.device,id:editing?.id||crypto.randomUUID(),time:editing?.time||Date.now(),version:crypto.randomUUID(),pic:photos[0],extra:photos.slice(1)};
  const locationChoice=chosenPlace();if(!locationChoice)return;Object.assign(x,locationChoice);
  for(const k of ['day','clock','title','note']){x[k]=$(k).value.trim();if(!x[k])return $(k).focus()}
+ x.capturedAt=captureInstant(x.day,x.clock);
  busy=true;
  try{
  if(!editing&&sessionHK)x.sharedBy=sessionHK.uid; if(editing&&editing.version===read(syncKey(x)))delete x.baseRevision;if(editing?.fromRemote){delete x.fromRemote;x.baseRevision=editing.version;await tx('readwrite',s=>s.put(x))}else if(editing)await putPhoto(x);else await tx('readwrite',s=>s.add(x));
