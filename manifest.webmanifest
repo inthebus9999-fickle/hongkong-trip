@@ -1,18 +1,25 @@
 {
   "id": "/hongkong-trip/",
-  "name": "홍콩 영화 앵글 여권",
-  "short_name": "홍콩 앵글 여권",
-  "description": "홍콩 영화 속 그 앵글에서 한 장 찍고 도장을 모으는 영화 앵글 여권.",
+  "name": "우리의 홍콩 · 가족 사진일기",
+  "short_name": "우리의 홍콩",
+  "description": "같은 장소에서 가족이 각자 찍은 사진과 제목, 생각을 모으는 여행 일기",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "/hongkong-trip/",
   "scope": "/hongkong-trip/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
-  "background_color": "#fdf9f3",
-  "theme_color": "#fdf9f3",
-  "categories": ["travel", "photo", "entertainment"],
+  "background_color": "#faf7ef",
+  "theme_color": "#faf7ef",
+  "categories": [
+    "travel",
+    "photo",
+    "entertainment"
+  ],
   "icons": [
     {
       "src": "assets/icon-192.png",
@@ -29,16 +36,26 @@
   ],
   "shortcuts": [
     {
-      "name": "촬영하기",
+      "name": "새 기록",
       "short_name": "촬영",
       "url": "/hongkong-trip/?tab=shoot",
-      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
-      "name": "내 여권",
-      "short_name": "여권",
-      "url": "/hongkong-trip/?tab=passport",
-      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+      "name": "사진일기",
+      "short_name": "일기",
+      "url": "/hongkong-trip/",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
