@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#faf7ef"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="theme-color" content="#101216"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/icon-192.png">
 <title>우리의 홍콩 · 사진일기</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#faf7ef;color:#183e39;font:16px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}main{max-width:960px;margin:auto;padding:0 20px 72px}
+*{box-sizing:border-box}body{margin:0;background:#101216;color:#183e39;font:16px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}main{max-width:960px;margin:auto;padding:0 20px 72px}
 header,nav,.line,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:20px 0;border-bottom:1px solid #d4d9ca}b{letter-spacing:-.5px}small,.sub{color:#596c65;font-size:13px}button,.button,input,select,textarea{font:inherit;color:inherit;border:1px solid #d6dbd2;background:#fffefa;border-radius:12px;padding:11px 13px;min-height:45px}button,.button{cursor:pointer;text-align:center;font-size:14px;font-weight:650}button:disabled{opacity:.55;cursor:wait}button:hover,.button:hover{border-color:#22685a}.primary,button[aria-pressed=true]{background:#13574d;color:white;border-color:#13574d}.primary{padding:13px 22px}.line>*{flex:1}nav{justify-content:start;padding:16px 0 6px;gap:6px}nav button{background:none;border:none;padding:9px 14px}
 .hero{position:relative;isolation:isolate;background:#f2e9d4;overflow:hidden;border-radius:20px;padding:28px;margin:16px 0 24px}.hero svg{position:absolute;right:0;bottom:0;width:56%;z-index:-1}h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,"Nanum Myeongjo",serif;line-height:1.35;letter-spacing:-1px}h1{font-size:clamp(32px,5vw,50px);margin:12px 0}h2{font-size:24px;margin:22px 0 14px}h3{font-size:21px}.eyebrow{color:#97412c;letter-spacing:2px;font-size:11px;font-weight:750}.hero p{font-size:15px;margin-bottom:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:18px;align-items:start}article,section,details{background:#fffefa;border:1px solid #e3e1d6;padding:18px;border-radius:16px}article{padding:10px;box-shadow:0 5px 12px #17332b06}article img,#preview{width:100%;display:block;max-height:65vh;object-fit:contain;background:#f6f2ea;border-radius:9px}article img{cursor:zoom-in}.copy{padding:12px 6px 6px}.copy p{white-space:pre-wrap;margin:8px 0 14px}.copy h3{margin:8px 0}.copy button{font-size:13px;background:transparent;min-height:38px;padding:7px 11px}.copy small{display:block}.place{font-weight:650;color:#a44932;font-size:13px}label{display:block;font-weight:650;font-size:14px;margin:14px 0 6px}input,select,textarea{display:block;width:100%;font-size:16px;font-weight:400;min-width:0}textarea{resize:vertical}.narrow{max-width:640px;margin:auto}.row{flex-wrap:wrap}.row>*{max-width:100%}.empty{text-align:center;padding:38px 16px;border:1px dashed #b5c2b4;border-radius:16px;margin-top:18px}.empty p,section p{margin:10px 0 18px}summary{cursor:pointer;font-weight:bold}details{margin:16px 0}details p{margin:10px 0}#status{position:sticky;top:6px;z-index:3;background:#174e45;color:white;border-radius:12px;padding:12px}#status:empty,[hidden]{display:none!important}a{color:#13574d}dialog{max-width:96vw;border:0;border-radius:16px;background:#fffefa}dialog img{display:block;max-height:75vh;max-width:86vw;margin:10px auto}dialog::backdrop{background:#132723dc}.tag{padding:6px 10px;background:#f0ece1;border:0;font-size:13px;min-height:36px}.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.danger{color:#ac3b2a}.mt{margin-top:18px}
 @media(max-width:650px){main{padding:0 14px 50px}.hero{padding:21px 18px 112px}.hero svg{width:84%;max-height:155px}.hero p{max-width:280px}.hero .primary{position:relative;z-index:1}.grid{grid-template-columns:1fr}header small{font-size:11px}nav button{padding:9px 11px}}
@@ -14,20 +14,32 @@ header,nav,.line,.row{display:flex;align-items:center;justify-content:space-betw
 .deck{max-width:none}.rail article{padding:0}.rail article img{border-radius:0;width:100%;max-height:none;height:auto}.rail .copy{padding:13px 16px 16px}.pager{padding-bottom:8px}.copy .react button,.copy .palette button,.copy .react button[aria-pressed],.copy .react button.liked{border:0;background:none;color:#53665f;font-size:18px;min-height:40px;padding:3px 7px}.copy .react button.liked{color:#c7364a}.react time{margin-right:4px;font-variant-numeric:tabular-nums}.react{gap:1px}.react button:focus-visible{outline:2px solid teal}
 #intro{width:min(92vw,390px);padding:24px}#choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}#choices button{font-size:17px}#profile{padding:6px 14px}#introError{color:#a44932}#preview{height:auto;max-height:none}
 @media(max-width:650px){.deck{margin-inline:-9px;border-radius:13px}.rail article{min-width:100%}.react time{font-size:12px}.rail .copy{padding:10px 12px 14px}}
+html{color-scheme:dark}body{background:#101216;color:#f4f5f7}main{max-width:740px;padding-inline:16px}
+header{display:grid;grid-template-columns:44px 1fr 44px;text-align:center;padding:10px 0;border-color:#292d34}header b{font:700 23px/1.25 Georgia,serif;letter-spacing:-1px}
+button,input,select,textarea,section,details,article,dialog,.deck{background:#191d23;color:#f6f6f8;border-color:#343841}button:hover{border-color:#ff9772}.sub,small,.react time,.copy .react button,.copy .react button[aria-pressed],.copy .palette button{color:#bec4cc}.primary,.copy .reply{background:#fc875e;color:#201411;border-color:transparent}.eyebrow,.place,a,#introError{color:#ffa580}.tag{background:#2b3039}.empty{border-color:#41454c}.copy .react button.liked{color:#ff627c}
+#new,#profile,#pickAvatar,#removeAvatar,.author,.byline{background:none;border:0;padding:0;min-height:0}
+#new{font:300 33px/44px system-ui}#profile{display:grid;place-content:center;height:44px}#authors{display:flex;gap:13px;overflow-x:auto;padding:15px 0 12px;scrollbar-width:none}#authors::-webkit-scrollbar{display:none}.author{grid-template-columns:100%;flex:0 0 clamp(56px,16vw,78px);min-width:0;display:grid;gap:5px;justify-items:center;font-size:12px;font-weight:500;color:#b2bac6}.author span:last-child{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.author[aria-pressed=true]{color:white;font-weight:750}.ring{display:block;width:100%;padding:3px;aspect-ratio:1;border-radius:50%;background:#363a41}.author[aria-pressed=true] .ring{background:linear-gradient(40deg,#ffd962,#f64b59 47%,#bf4eff)}.avatar{display:grid;grid-template:100% / 100%;place-items:center;border-radius:50%;background:#343f52;color:white;overflow:hidden;font-size:19px;font-weight:650;width:36px;height:36px}.ring .avatar{height:100%;width:100%;border:3px solid #101216}.avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}.avatar.t1{background:#70465a}.avatar.t2{background:#485f5a}.avatar.t3{background:#65523b}
+.filters{grid-template-columns:1fr 1fr;gap:9px}.filters select{min-height:36px;border-radius:10px;font-size:14px;padding:5px 10px}.controls{position:relative}#count{display:block;margin:6px 0}.deck{border:0;border-radius:0;background:none;margin:0 0 15px;border-bottom:1px solid #30343b}.rail article,.rail article img{background:#101216}.rail .byline{display:flex;gap:10px;align-items:center;padding:10px 14px;text-align:left}.rail .byline .avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;cursor:pointer}.byline small{display:block;font-weight:400;font-size:12px}.byline b{font-size:14px}.copy h3{font:700 18px system-ui}.copy p{font-size:15px}.rail .copy{padding-top:2px}.copy .reply{background:#292e37;color:white}.copy .danger{color:#ff9494}
+#intro{max-height:93dvh;overflow:auto}#pickAvatar{margin:15px auto 8px;display:grid;justify-items:center;gap:9px;color:#ffab88}#pickAvatar .avatar{width:96px;height:96px;font-size:32px}#pickAvatar img{margin:0;max-height:none}#removeAvatar{display:block;margin:auto;color:#c9cdd3;font-size:12px}#suggestions button{flex:1}#intro input{font-size:16px}#authorName:read-only{opacity:.75}#status{background:#343a46}#preview{background:#101216}
+@media(max-width:650px){main{padding-inline:12px}.deck{margin-inline:-12px}#authors{gap:clamp(6px,2.5vw,14px)}.author{flex-basis:calc((100% - 10vw)/5);max-width:86px}.rail .copy{padding-inline:14px}}
 </style></head><body><main>
-<header><b>香港　우리의 홍콩</b><button id="profile" class="tag" aria-label="내 작가 정보" disabled>작가 선택</button></header>
-<dialog id="intro" aria-labelledby="introTitle"><div class="eyebrow">HONG KONG　/　PHOTO JOURNAL</div><h2 id="introTitle">누구의 홍콩인가요?</h2><p>이 브라우저에서 사용할 작가를 한 번만 골라 주세요. 앞으로 모든 글에 이 이름이 들어가요.</p><div id="choices" class="mt"></div><p id="introError" role="alert"></p></dialog>
+<header><button id="new" aria-label="내 이야기 남기기" title="내 이야기 남기기">＋</button><b>우리의 홍콩</b><button id="profile" aria-label="내 작가 정보" disabled></button></header>
+<dialog id="intro" aria-labelledby="introTitle"><form id="setup">
+<div class="eyebrow">HONG KONG　/　PHOTO JOURNAL</div>
+<h2 id="introTitle">나의 프로필</h2>
+<button type="button" id="pickAvatar" aria-label="프로필 사진 선택"></button>
+<input type="file" accept="image/*" id="avatarFile" hidden>
+<button type="button" id="removeAvatar" hidden>사진 지우기</button>
+<label for="authorName">작가 이름</label><input id="authorName" required maxlength="24" placeholder="이름을 입력해 주세요" autocomplete="off">
+<div id="suggestions" class="tags"></div>
+<p class="sub" id="hint"></p><p id="introError" role="alert"></p>
+<div class="line mt"><button id="skip" type="button" hidden>취소</button><button class="primary" id="apply">시작하기</button></div>
+</form></dialog>
 <p id="status" role="status" aria-live="polite"></p>
 <div id="journal">
-<div class="hero">
-<div class="eyebrow">HONG KONG　/　PHOTO JOURNAL</div>
-<h1>같은 곳에서,<br>서로 다른 홍콩</h1>
-<p>오늘 네 눈에 가장 오래 머문 건 뭐였어?</p>
-<button class="primary" id="new">＋ 내 이야기 남기기</button>
-<svg viewBox="0 0 440 255" aria-hidden="true"><circle cx="318" cy="94" r="62" fill="#ed916e"/><path fill="#9cbcb0" d="M0 199L98 137 151 156 214 101 273 142 363 111 440 152V255H0Z"/><path fill="#407b70" d="M55 204V172H88V150H109V180H134V131H143V111H157V131H166V172H189V78L217 52V174H230V142H255V199H284V166H312V186H349V114H360V96H368V114H379V158H410V132H440V255H55Z"/><path stroke="#f2e9d4" fill="none" d="M190 79L216 125 190 174M216 76L190 125 216 174M196 72V34M211 60V20" stroke-width="2"/><path fill="#73a99c" d="M0 199H440V255H0Z"/><path stroke="#f9e6c6" stroke-width="2" d="M27 216H126M61 232H165M348 220H415M248 245H378M188 209H219"/><path fill="#a5422d" d="M290 123Q239 152 249 190L290 183ZM298 147L330 190H298Z"/><path fill="#143f3a" d="M230 196H343L322 211H252Z"/></svg>
-</div>
+<div id="authors" role="group" aria-label="작가별 사진 보기"></div>
 <div class="controls">
-<div class="filters"><select id="filterPlace" aria-label="장소별"></select><select id="filterWho" aria-label="작가별"></select><select id="filterDay" aria-label="날짜별"></select></div><small id="count"></small>
+<div class="filters"><select id="filterPlace" aria-label="장소별"></select><select id="filterDay" aria-label="날짜별"></select></div><small id="count"></small>
 </div>
 <div id="cards"></div>
 <p class="sub mt">이 기기의 브라우저에만 저장돼요. 상단의 작가 이름을 눌러 기록을 내보낼 수 있어요.</p>
@@ -48,8 +60,8 @@ header,nav,.line,.row{display:flex;align-items:center;justify-content:space-betw
 <div class="line mt"><button type="button" id="cancel">취소</button><button class="primary" id="save">일기 저장</button></div>
 </section></form></div>
 <div id="tools" class="narrow" hidden>
-<div class="row"><h2 id="profileName">내 기록</h2><button id="back">일기로 돌아가기</button></div><p class="sub">작가 정보는 이 브라우저에 저장돼요. 다른 기기의 반응은 기록을 가져올 때 합쳐져요. 한 작가당 하트 하나를 남길 수 있어요.</p><details><summary>기록 내보내기 · 가져오기</summary>
-<section><h3>각자의 휴대폰에서</h3><p>하루가 끝나면 전체 백업을 내려받아 다른 작가에게 전달하세요. 사진 원본과 글, 사진에 담긴 위치 정보가 포함될 수 있으니 파일은 비공개로 보관해 주세요.</p>
+<div class="row"><h2 id="profileName">내 기록</h2><button id="back">일기로 돌아가기</button></div><button id="changePhoto" class="mt">프로필 사진 변경</button><p class="sub mt">작가 정보는 이 브라우저에 저장돼요. 다른 기기의 반응은 기록을 가져올 때 합쳐져요. 한 작가당 하트 하나를 남길 수 있어요.</p><details><summary>기록 내보내기 · 가져오기</summary>
+<section><h3>각자의 휴대폰에서</h3><p>하루가 끝나면 전체 백업을 내려받아 다른 작가에게 전달하세요. 작가 프로필 사진과 사진 원본, 글, 사진에 담긴 위치 정보가 포함될 수 있으니 파일은 비공개로 보관해 주세요.</p>
 <button id="export" class="primary">전체 백업 저장</button><p id="size" class="sub"></p>
 <h3>앨범을 만들 기기에서</h3><p>다른 작가가 보낸 .hkj 백업을 한 개씩 불러오세요. 같은 사진의 하트와 이모티콘은 작가별로 합치고, 같은 기록의 다른 수정본은 두 버전 모두 남겨요.</p>
 <button id="import">작가 백업 불러오기</button><input id="restore" type="file" accept=".hkj,application/octet-stream" hidden>
@@ -81,24 +93,79 @@ const people=['성민','서영','인아','인서'];
 const profileKey='hkJournalIdentity1';
 let me=null;
 function loadProfile(){
- try{const p=JSON.parse(read(profileKey));if(people.includes(p?.name)&&typeof p.device==='string'&&p.device.length===36)return p}catch{}
+ try{const p=JSON.parse(read(profileKey));if(validName(p?.name)&&typeof p.device==='string'&&p.device.length===36)return p}catch{}
  return null
 }
 function mine(x){return !!me&&me.name===x.who&&(!x.owner||x.owner===me.device)}
-function startProfile(){
- me=loadProfile();
- if(!me){
- const modal=$('intro');modal.oncancel=e=>e.preventDefault();
- $('choices').replaceChildren(...people.map(name=>btn(name,()=>{
- if(!confirm(name+' 작가로 이 브라우저를 등록할까요?'))return;
- try{if(!loadProfile())localStorage.setItem(profileKey,JSON.stringify({name,device:crypto.randomUUID()}));
- if(!loadProfile())throw Error();modal.close();startProfile()}
- catch{$('introError').textContent='작가 정보를 저장할 수 없어요. 브라우저의 사이트 데이터 저장을 허용해 주세요.'}
- },'primary')));
- modal.showModal();return
+function validName(n){return typeof n==='string'&&n.trim()===n&&n.length>0&&n.length<=24&&!Object.hasOwn(Object.prototype,n)}
+let selected='',draft='',pending=0;
+const faceKey=n=>'hkFace1:'+n;
+function validFace(v){return v&&Number.isSafeInteger(v.at)&&v.at>=0&&typeof v.url==='string'&&v.url.length<100000&&(!v.url||/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(v.url))}
+function face(n){try{const f=JSON.parse(read(faceKey(n)));if(validFace(f))return f}catch{}return null}
+function avatar(name,url=face(name)?.url){
+ const a=el('span',null,'avatar t'+(Math.max(0,people.indexOf(name))%4));
+ if(url){const img=el('img');img.src=url;img.alt='';a.append(img)}
+ else a.textContent=name?Array.from(name)[0]:'▦';
+ return a
+}
+function filterAuthor(n){selected=n;render()}
+function drawAuthors(){
+ const bar=$('authors'),offset=bar.scrollLeft;
+ bar.replaceChildren();
+ for(const n of unique(['',me.name,...people,...items.map(x=>x.who)])){
+ const b=btn('',()=>filterAuthor(n),'author'),ring=el('span',null,'ring');
+ b.setAttribute('aria-pressed',String(selected===n));b.setAttribute('aria-label',n||'모든 작가');
+ ring.append(avatar(n));b.append(ring,el('span',n||'전체'));bar.append(b)
  }
- $('profile').disabled=false;$('profile').textContent=me.name+' 작가 ▾';$('profileName').textContent=me.name+' 작가';
- refresh().then(()=>{if(new URLSearchParams(location.search).get('tab')==='shoot')edit()}).catch(storageError)
+ bar.scrollLeft=offset
+}
+function previewAvatar(){
+ $('pickAvatar').replaceChildren(avatar($('authorName').value.trim()||'＋',draft),el('span',draft?'사진 바꾸기':'프로필 사진 선택'));
+ $('removeAvatar').hidden=!draft
+}
+function setup(){
+ const modal=$('intro');modal.oncancel=e=>{if(!me)e.preventDefault()};
+ $('authorName').value=me?.name||'';$('authorName').readOnly=!!me;
+ $('suggestions').replaceChildren(...(me?[]:people.map(n=>btn(n,()=>{$('authorName').value=n;previewAvatar()},'tag'))));
+ $('hint').textContent=me?'기존 글에도 새 프로필 사진이 표시돼요.':'이 브라우저에 이름을 기억해요. 사진은 나중에 추가해도 좋아요.';
+ $('introError').textContent='';$('apply').textContent=me?'저장':'시작하기';$('skip').hidden=!me;
+ draft=me?face(me.name)?.url||'':'';previewAvatar();modal.showModal()
+}
+$('authorName').oninput=previewAvatar;
+$('skip').onclick=()=>$('intro').close();
+$('changePhoto').onclick=setup;
+$('pickAvatar').onclick=()=>$('avatarFile').click();
+$('removeAvatar').onclick=()=>{draft='';previewAvatar()};
+$('intro').onclose=()=>{pending++;$('apply').disabled=false};
+$('avatarFile').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ const token=++pending,u=URL.createObjectURL(f);$('apply').disabled=true;$('introError').textContent='';
+ try{
+ if(!photoType(f.type))throw Error();
+ const img=new Image();img.src=u;await img.decode();if(token!==pending)return;
+ const w=img.naturalWidth,h=img.naturalHeight,m=Math.min(w,h);
+ const c=document.createElement('canvas');c.width=c.height=200;
+ c.getContext('2d').drawImage(img,(w-m)/2,(h-m)/2,m,m,0,0,200,200);
+ draft=c.toDataURL('image/jpeg',.84);previewAvatar()
+ }catch{if(token===pending)$('introError').textContent='사진을 열 수 없어요. JPG나 PNG로 다시 골라 주세요.'}
+ finally{URL.revokeObjectURL(u);if(token===pending)$('apply').disabled=false}
+};
+$('setup').onsubmit=e=>{
+ e.preventDefault();if($('apply').disabled)return;
+ const name=me?.name||$('authorName').value.trim();
+ if(!validName(name))return $('introError').textContent='작가 이름을 입력해 주세요.';
+ try{
+ const saved=loadProfile();if(saved&&saved.name!==name)throw Error();
+ if(!saved)localStorage.setItem(profileKey,JSON.stringify({name,device:crypto.randomUUID()}));
+ if(!loadProfile())throw Error();
+ if(draft!==(face(name)?.url||''))localStorage.setItem(faceKey(name),JSON.stringify({at:Date.now(),url:draft}));
+ const first=!me;$('intro').close();startProfile(first);
+ }catch{$('introError').textContent='프로필을 저장할 수 없어요. 저장 공간을 확인한 뒤 다시 열어 주세요.'}
+};
+function startProfile(first=true){
+ me=loadProfile();if(!me){setup();return}
+ $('profile').disabled=false;$('profile').replaceChildren(avatar(me.name));$('profileName').textContent=me.name+' 작가';
+ refresh().then(()=>{if(first&&new URLSearchParams(location.search).get('tab')==='shoot')edit()}).catch(storageError)
 }
 let db,items=[],urls=[],pic,previewUrl,editing,dirty=false,busy=false,seq=0;
 function message(s){$('status').textContent=s}
@@ -118,7 +185,7 @@ const unique=a=>[...new Set(a)];
 async function refresh(focusId){
  items=await tx('readonly',s=>s.getAll());
  items.sort(latest);
- opts('pickPlace',defaults,'장소 선택');opts('filterPlace',defaults,'모든 장소');opts('filterWho',unique([...people,...items.map(x=>x.who)]),'모든 작가');
+ opts('pickPlace',defaults,'장소 선택');opts('filterPlace',defaults,'모든 장소');
  opts('filterDay',unique(items.map(x=>x.day)),'모든 날짜');
  $('size').textContent=items.length+'개 기록 · 원본 '+(items.reduce((n,x)=>n+x.pic.size,0)/1048576).toFixed(1)+' MB';
  $('export').disabled=!items.length;render(focusId);
@@ -135,8 +202,9 @@ function threads(rows,place,who,day){
  return [...groups.values()]
 }
 function render(focusId){
+ drawAuthors();
  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
- const place=$('filterPlace').value,who=$('filterWho').value,day=$('filterDay').value;
+ const place=$('filterPlace').value,who=selected,day=$('filterDay').value;
  const groups=threads(items,place,who,day),root=$('cards');root.replaceChildren();
  $('count').textContent=groups.flat().length+'장의 이야기 · 최신순';
  if(!groups.length){
@@ -174,9 +242,11 @@ function render(focusId){
  for(const emoji of [...icons,'지우기'])picker.append(btn(emoji,()=>react('mood',emoji==='지우기'?'':emoji)));
  meta.append(el('time',x.day+' '+clockOf(x)),heart,mood);update();
  const parent=x.replyTo&&items.find(r=>r.id===x.replyTo);
- copy.append(el('div',x.place+' · '+x.who,'place'),meta,picker);
+ const signature=btn('',()=>{filterAuthor(x.who);window.scrollTo(0,0)},'byline');
+ const caption=el('span');caption.append(el('b',x.who),el('small',x.place));signature.append(avatar(x.who),caption);
+ copy.append(meta,picker);
  if(parent)copy.append(el('small','↳ '+parent.who+'의 「'+parent.title+'」에 남긴 사진'));
- copy.append(el('h3',x.title),el('p',x.note),actions);card.append(img,copy);rail.append(card)
+ copy.append(el('h3',x.title),el('p',x.note),actions);card.append(signature,img,copy);rail.append(card)
  }
  const target=group.findIndex(x=>x.id===focusId);
  if(target>=0)requestAnimationFrame(()=>{rail.scrollLeft=target*rail.clientWidth;sync();deck.scrollIntoView({block:'nearest'})});
@@ -185,7 +255,7 @@ function page(id){
  if(busy)return false;
  if(dirty&&!confirm('저장하지 않은 기록을 닫을까요?'))return false;
  dirty=false;seq++;$("save").disabled=false;pic=null;editing=null;$('preview').hidden=true;$('preview').removeAttribute('src');URL.revokeObjectURL(previewUrl);
- $('journal').hidden=id!=='home';$('editor').hidden=id!=='write';$('tools').hidden=id!=='profile';$('profile').hidden=id!=='home'
+ $('journal').hidden=id!=='home';$('editor').hidden=id!=='write';$('tools').hidden=id!=='profile';$('profile').hidden=$('new').hidden=id!=='home'
  message('');window.scrollTo(0,0);return true
 }
 function preview(blob){
@@ -253,16 +323,16 @@ $('entry').onsubmit=async e=>{
  busy=true;
  try{
  await tx('readwrite',s=>s.put(x));
- $('filterPlace').value='';$('filterWho').value='';$('filterDay').value='';await refresh(x.id);busy=false;dirty=false;page('home');message(x.who+'의 기록을 저장했어요.');
+ $('filterPlace').value='';selected='';$('filterDay').value='';await refresh(x.id);busy=false;dirty=false;page('home');message(x.who+'의 기록을 저장했어요.');
  }catch{message('저장하지 못했어요. 기기 저장 공간과 브라우저 권한을 확인해 주세요.')}finally{busy=false}
 };
 function reactions(x){
- const result={};
- for(const name of people){
+ const result=Object.create(null);
+ for(const name of Object.keys(x.responses||{}).filter(validName)){
  const r=x.responses?.[name];
  if(r&&Number.isSafeInteger(r.at)&&r.at>=0)result[name]={at:r.at,heart:r.heart===true,mood:icons.includes(r.mood)?r.mood:''}
  }
- if(!x.responses&&(x.heart||x.mood)&&people.includes(x.who))result[x.who]={at:0,heart:!!x.heart,mood:icons.includes(x.mood)?x.mood:''};
+ if(!x.responses&&(x.heart||x.mood)&&validName(x.who))result[x.who]={at:0,heart:!!x.heart,mood:icons.includes(x.mood)?x.mood:''};
  return result
 }
 function toggleReaction(x,name,key,value){
@@ -272,7 +342,11 @@ function toggleReaction(x,name,key,value){
 }
 // HKJ1: little-endian metadata length, UTF-8 JSON, then original files in order.
 function archive(rows){
- const meta=new TextEncoder().encode(JSON.stringify(rows.map(({pic,...x})=>({...x,size:pic.size,type:pic.type}))));
+ const included=new Set();
+ const meta=new TextEncoder().encode(JSON.stringify(rows.map(({pic,...x})=>{
+ const portrait=included.has(x.who)?undefined:face(x.who);included.add(x.who);
+ return {...x,size:pic.size,type:pic.type,portrait}
+ })));
  const header=new Uint8Array([72,75,74,49,0,0,0,0]);new DataView(header.buffer).setUint32(4,meta.length,true);
  return new Blob([header,meta,...rows.map(x=>x.pic)],{type:'application/octet-stream'})
 }
@@ -292,6 +366,7 @@ async function unpack(file){
  for(const k of ['thread','replyTo'])if(typeof x[k]==='string'&&x[k].length<=64)row[k]=x[k];
  for(const [k,max] of Object.entries({who:24,place:80,day:10,title:100,note:6000,id:64,version:64})){
  if(typeof x[k]!=='string'||!x[k].trim()||x[k].length>max)throw Error();row[k]=x[k]}
+ if(validFace(x.portrait))row.portrait=x.portrait;
  row.pic=file.slice(pos,pos+x.size,x.type);pos+=x.size;
  if(pos>file.size||(i===data.length-1&&pos!==file.size))throw Error();return row
  })
@@ -321,9 +396,11 @@ $('restore').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f||busy)return;
  busy=true;message('백업을 확인하고 있어요.');
  try{const incoming=await unpack(f);
+ const portraits=[];for(const x of incoming){if(x.portrait&&x.who!==me.name)portraits.push([x.who,x.portrait]);delete x.portrait}
  const {writes,added,updated}=merge(await tx('readonly',s=>s.getAll()),incoming);
  if(writes.length)await tx('readwrite',s=>{for(const x of writes)s.put(x)});
- await refresh();$('filterPlace').value='';$('filterWho').value='';$('filterDay').value='';render();
+ for(const [n,v] of portraits)if(v.at>(face(n)?.at??-1))remember(faceKey(n),JSON.stringify(v));
+ await refresh();$('filterPlace').value='';selected='';$('filterDay').value='';render();
  message('사진 '+added+'개를 추가하고 '+updated+'개 기록의 반응을 합쳤어요.')
  }catch{message('불러오지 못했어요. .hkj 파일과 기기 저장 공간을 확인해 주세요.')}finally{busy=false}
 };
@@ -331,11 +408,11 @@ $('pickPlace').onchange=()=>{setPlace($('pickPlace').value);dirty=true;if(!$('pl
 
 $('import').onclick=()=>$('restore').click();
 $('back').onclick=$('cancel').onclick=()=>page('home');
-$('new').onclick=()=>edit(null,$('filterPlace').value,$('filterWho').value,$('filterDay').value);
+$('new').onclick=()=>edit(null,$('filterPlace').value,selected,$('filterDay').value);
 $('profile').onclick=()=>page('profile');
 $('camera').onclick=()=>$('capture').click();$('choose').onclick=()=>$('file').click();
 $('file').onchange=$('capture').onchange=select;
-$('filterWho').onchange=$('filterPlace').onchange=$('filterDay').onchange=()=>render();
+$('filterPlace').onchange=$('filterDay').onchange=()=>render();
 
 function storageError(){message('저장소를 열지 못했어요. 일반 브라우저에서 사이트 데이터 저장을 허용한 뒤 새로고침해 주세요.')}
 $('export').disabled=true;
