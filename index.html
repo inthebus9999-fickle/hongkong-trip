@@ -54,11 +54,24 @@ header b{font:700 clamp(25px,7.8vw,34px)/1.3 "Dancing Script","Brush Script MT",
 @media(max-width:340px){.copy .react{gap:3px}.copy .react svg{width:21px;height:21px}}.love path{stroke:currentColor;stroke-width:1.8;fill:transparent;stroke-linejoin:round}.love.liked path{fill:currentColor}.photoFrame img{touch-action:manipulation;-webkit-user-select:none;user-select:none}.burst{position:absolute;pointer-events:none;color:white;left:50%;top:50%;font-size:88px;line-height:1;filter:drop-shadow(0 2px 12px #0005);animation:pulseHeart .7s both}@keyframes pulseHeart{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}28%,58%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.16)}}
 
 #gate{max-height:94dvh;overflow:auto}#people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0;max-height:35dvh;overflow:auto;padding:5px}#people button{min-width:0;display:grid;justify-items:center;gap:8px;padding:6px 0;background:transparent;border:0;overflow-wrap:anywhere}#people .avatar{width:72px;height:72px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:24px}#people img{width:100%;height:100%;object-fit:cover}#gate button{margin-top:8px}#backGate{border:0;background:none}#newPins label{display:block;margin:8px 0}
-html,body{overscroll-behavior-y:contain}
-#pull{position:fixed;z-index:100;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%);background:#262931;box-shadow:0 3px 18px #0006;color:#fff;border-radius:24px;padding:10px 18px;font-size:14px;white-space:nowrap;pointer-events:none}
+html,body{overscroll-behavior-y:none}
+#authors .author[aria-pressed=true] .ring,#people [aria-pressed=true] .avatar,#profile:active .avatar,#pickAvatar .avatar{box-shadow:0 0 5px #fff8d448,-3px -2px 12px #ffacd231,3px 3px 12px #90ffd831}
+#journal{transition:transform .39s cubic-bezier(.19,.86,.29,1.08)}
+#pull{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:100}
+#pull:not([hidden]){display:flex;align-items:center;gap:4px;height:36px;filter:drop-shadow(0 1px 5px #111a)}
+#pull i{display:block;width:4px;height:28px;border-radius:8px;background:currentColor;box-shadow:0 0 8px currentColor;animation:beat .56s ease-in-out infinite alternate}
+#pull i:nth-child(1){color:#ffabd1;animation-delay:-.32s}
+#pull i:nth-child(2){color:#ffc29e;animation-delay:-.12s}
+#pull i:nth-child(3){color:#fff69e;animation-delay:-.5s}
+#pull i:nth-child(4){color:#9bffca;animation-delay:-.26s}
+#pull i:nth-child(5){color:#91f6ff;animation-delay:-.04s}
+#pull i:nth-child(6){color:#abc6ff;animation-delay:-.42s}
+#pull i:nth-child(7){color:#dcb0ff;animation-delay:-.18s}
+@keyframes beat{from{transform:scaleY(.24)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){#journal{transition:none}#pull i{animation:none;height:12px}#pull i:nth-child(even){height:22px}}
 #leaveHK{width:100%;margin-top:16px;border:0;background:none;color:#ff939e;font-size:14px}
-:root{--spectrum:conic-gradient(from -42deg,#ff163e 0%,#ff3214 22%,#ff8a00 37%,#ffed00 49%,#8efa00 57%,#00eb65 66%,#abff00 73%,#ffe600 81%,#ff7410 90%,#ff163e 100%)}
-#authors .author[aria-pressed=true] .ring{background:var(--spectrum);padding:4px}
+:root{--spectrum:conic-gradient(from -42deg,#ffadd0,#ffb4a9 21%,#ffd5a8 37%,#fff5b3 48%,#d5ffba 58%,#93ffda 68%,#dfffbd 77%,#ffe1bc 88%,#ffadd0)}
+#authors .author[aria-pressed=true] .ring{background:var(--spectrum);padding:3px}
 #authors .ring .mosaic{display:flex;flex-direction:column;background:#101216;gap:2px;overflow:hidden;border-radius:50%;width:100%;height:100%;border:3px solid #101216}
 #authors .mosaic .strip{display:flex;flex:1;gap:2px;min-height:0;width:100%}
 #authors .mosaic .strip .avatar{flex:1;min-width:0;min-height:0;height:100%;width:auto;border:0;border-radius:0;font-size:16px}
@@ -92,7 +105,7 @@ html,body{overscroll-behavior-y:contain}
 <div class="line mt"><button id="skip" type="button" hidden>취소</button><button class="primary" id="apply">시작하기</button></div><button id="leaveHK" type="button" hidden>로그아웃</button>
 </form></dialog>
 <p id="status" role="status" aria-live="polite"></p>
-<div id="journal"><div id="pull" role="status" hidden></div>
+<div id="pull" role="status" aria-label="새로고침 중" hidden><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="journal">
 <div id="authors" role="group" aria-label="작가별 사진 보기"></div>
 <div class="controls">
 <div class="filters"><select id="filterPlace" aria-label="장소별"></select><select id="filterDay" aria-label="날짜별"></select></div><small id="count"></small>
@@ -414,29 +427,45 @@ async function editRecord(x){
 function canPull(){
  return unlocked&&me&&!busy&&!refreshing&&!$('journal').hidden&&!$('intro').open&&!$('viewer').open&&window.scrollY<=0
 }
-let pullStart=null,pullDistance=0;
-function hidePull(){pullStart=null;pullDistance=0;$('pull').hidden=true}
+let pullStart=null,pullDistance=0,dragging=false;
+function releaseFeed(){
+ pullStart=null;pullDistance=0;
+ if(!dragging)return;
+ dragging=false;
+ const feed=$('journal');
+ feed.style.transition='';feed.style.transform=''
+}
 window.addEventListener('touchstart',e=>{
  if(refreshing)return;
- hidePull();
- if(e.touches.length===1&&canPull()&&!e.target.closest('input,select,textarea'))pullStart=e.touches[0]
+ releaseFeed();
+ if(e.touches.length===1&&canPull()&&!e.target.closest('input,select,textarea')){
+ const t=e.touches[0];pullStart={x:t.clientX,y:t.clientY}
+ }
 },{passive:true});
 window.addEventListener('touchmove',e=>{
  if(!pullStart)return;
- if(e.touches.length!==1||!canPull())return hidePull();
- const dy=e.touches[0].clientY-pullStart.clientY,dx=e.touches[0].clientX-pullStart.clientX;
- if(Math.abs(dx)>Math.max(9,dy)||dy<0)return hidePull();
- pullDistance=dy;
- if(dy<8){$('pull').hidden=true;return}
+ if(e.touches.length!==1||!canPull())return releaseFeed();
+ const dy=e.touches[0].clientY-pullStart.y,dx=Math.abs(e.touches[0].clientX-pullStart.x);
+ if(!dragging){
+ if(Math.max(dx,Math.abs(dy))<5)return;
+ if(dy<=dx*1.15)return releaseFeed();
+ dragging=true;$('journal').style.transition='none'
+ }
  if(e.cancelable)e.preventDefault();
- $('pull').hidden=false;$('pull').textContent=dy>=78?'놓으면 새로고침':'↓ 당겨서 새로고침'
+ pullDistance=Math.max(0,dy);
+ const offset=108*(1-Math.exp(-pullDistance/133));
+ $('journal').style.transform='translate3d(0,'+offset.toFixed(2)+'px,0)'
 },{passive:false});
-window.addEventListener('touchcancel',()=>{if(!refreshing)hidePull()});
+window.addEventListener('touchcancel',releaseFeed);
 window.addEventListener('touchend',async()=>{
  if(!pullStart)return;
- if(pullDistance<78||!canPull())return hidePull();
- pullStart=null;refreshing=true;$('pull').textContent='새로고침 중…';
- try{message('');await refresh()}catch{storageError()}finally{refreshing=false;hidePull()}
+ const reload=pullDistance>=76&&canPull();
+ releaseFeed();
+ if(!reload)return;
+ refreshing=true;
+ const timer=setTimeout(()=>{$('pull').hidden=false},260);
+ try{message('');await refresh()}catch{storageError()}
+ finally{clearTimeout(timer);$('pull').hidden=true;refreshing=false}
 });
 function btn(txt,fn,cls){const b=el('button',txt,cls);b.type='button';b.onclick=fn;return b}
 function imagesOf(x){return [x.pic,...(x.extra||[])]}
