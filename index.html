@@ -25,8 +25,8 @@ button,input,select,textarea,section,details,article,dialog,.deck{background:#19
 #avatarPreview{display:block}
 #pickAvatar .gear{position:absolute;right:-1px;bottom:0;display:grid;place-items:center;width:30px;height:30px;background:#ffe1ca;color:#482541;border-radius:50%;pointer-events:none;transition:transform .2s ease}
 #pickAvatar:active .gear{transform:rotate(24deg)}
-#setup .line{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:300px;margin:18px auto 0}
-#setup .line button{display:grid;place-items:center;width:100%;min-width:0;height:46px;min-height:46px;padding:0;margin:0;line-height:1.2;font-size:15px;border-radius:14px}
+#setup .line,#entryActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:300px;margin:18px auto 0}
+#setup .line button,#entryActions button{display:grid;place-items:center;width:100%;min-width:0;height:46px;min-height:46px;padding:0;margin:0;line-height:1.2;font-size:15px;border-radius:14px}
 #profile,#pickAvatar,#leaveHK,#removeAvatar{appearance:none;-webkit-tap-highlight-color:transparent;box-shadow:none;outline:0;background:transparent;border:0}
 #pickAvatar:focus-visible .gear{background:#fff;transform:rotate(24deg)}
 #leaveHK:focus-visible,#removeAvatar:focus-visible,#leaveHK:active{text-decoration:underline;text-underline-offset:4px}
@@ -108,6 +108,15 @@ html[data-shape="square"] #authors .ring>:is(.avatar,.mosaic){border-radius:calc
 html[data-shape="square"] #people .loginPortrait{border-radius:var(--portrait-radius)}
 html[data-shape="square"] #authors .mosaic .strip .avatar{border-radius:0}
 html[data-shape="square"] #pickAvatar .gear{right:-6px;bottom:-6px}
+#placeMenu{margin:0;padding:0;border-radius:12px;overflow:hidden}
+#placeLabel{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;min-height:46px;list-style:none;overflow-wrap:anywhere}
+#placeLabel::-webkit-details-marker{display:none}
+#placeLabel::after{content:"";width:7px;height:7px;border-bottom:2px solid #aaa;border-right:2px solid #aaa;transform:rotate(45deg);flex:none;margin:0 4px 4px}
+#placeMenu[open] summary::after{transform:rotate(225deg);margin-top:6px}
+#placeOptions button{width:100%;display:block;padding:11px 14px;text-align:left;background:transparent;border:0;border-top:1px solid #343841;border-radius:0;overflow-wrap:anywhere;font-weight:500}
+#placeOptions button[aria-pressed=true],#placeOptions button:hover{color:#ffab88;background:#242933}
+#placeOptions button[aria-pressed=true]::after{content:"✓";float:right}
+#place{display:block;width:100%;font-size:16px}
 </style></head><body><main>
 <dialog id="gate" aria-labelledby="gateTitle"><form id="unlock">
 <div class="eyebrow">PRIVATE JOURNAL</div><h2 id="gateTitle">HongKong Trip</h2>
@@ -141,16 +150,16 @@ html[data-shape="square"] #pickAvatar .gear{right:-6px;bottom:-6px}
 <h2 id="editHeading">오늘의 한 장</h2>
 <form id="entry">
 <section>
-<label for="pickPlace">어디에서 찍었나요?</label><select id="pickPlace" required></select><input id="place" class="mt" aria-label="장소 직접 입력" maxlength="80" placeholder="예: 케이타운 농구장" hidden>
+<details id="placeMenu"><summary id="placeLabel">어디에서 찍었나요?</summary><div id="placeOptions" role="group" aria-label="촬영 장소"></div></details><input type="hidden" id="pickPlace"><input id="place" class="mt" aria-label="장소 직접 입력" maxlength="80" placeholder="예: 케이타운 농구장" hidden>
 <label>사진</label>
 <div id="previews"></div>
 <div class="line mt"><button type="button" id="camera">카메라로 찍기</button><button type="button" id="choose">사진첩에서 선택</button></div>
 <input type="file" accept="image/*" capture="environment" id="capture" hidden><input type="file" accept="image/*" id="file" multiple hidden>
 <p class="sub" id="photoNote">사진첩에서는 여러 장을 한 번에 고를 수 있어요. 첫 사진이 표지가 되고, 다시 선택하면 기존 사진을 교체해요.</p>
 <div class="line"><div><label for="day">촬영 날짜</label><input id="day" type="date" required></div><div><label for="clock">촬영 시간</label><input id="clock" type="time" required></div></div><small id="dateHint"></small>
-<label for="title">사진 제목</label><input id="title" maxlength="100" required placeholder="예를 들면, 트램이 지나간 뒤">
-<label for="note">그때 든 생각</label><textarea id="note" rows="5" required maxlength="6000" placeholder="사진에는 안 보이지만 기억하고 싶은 소리나 냄새, 누군가의 한마디가 있나요?"></textarea>
-<div class="line mt"><button type="button" id="cancel">취소</button><button class="primary" id="save">일기 저장</button></div>
+<label for="title">제목</label><input id="title" maxlength="100" required placeholder="예를 들면, 트램이 지나간 뒤">
+<label for="note">내용</label><textarea id="note" rows="5" required maxlength="6000" placeholder="사진에는 안 보이지만 기억하고 싶은 소리나 냄새, 누군가의 한마디가 있나요?"></textarea>
+<div class="line mt" id="entryActions"><button type="button" id="cancel">취소</button><button class="primary" id="save">올리기</button></div>
 </section></form></div>
 <dialog id="viewer"><form method="dialog" class="row"><a id="download">원본 저장</a><button>닫기</button></form><img id="full" alt="원본 사진"></dialog>
 </main><script>
@@ -166,11 +175,49 @@ const legacyMap={'홍콩공항 제1터미널':'공항','홍콩 디즈니랜드':
 const category=x=>x.category||(Object.hasOwn(legacyMap,x.place)?legacyMap[x.place]:legacyPlace(x.place))||'직접 입력';
 function legacyPlace(p){return defaults.includes(p)?p:null}
 function latest(a,b){return b.day.localeCompare(a.day)||clockOf(b).localeCompare(clockOf(a))||b.time-a.time}
-function setPlace(p,custom=false){
- const direct=custom||!defaults.includes(p)||p==='직접 입력';
- $('pickPlace').value=p||custom?(direct?'직접 입력':p):'';
- $('place').hidden=!$('pickPlace').value||!direct;$('place').required=!$('place').hidden;
- $('place').value=direct&&p!=='직접 입력'?p:''
+const directPlace='직접 입력';
+let placeNames=[],placeRun=0;
+function placesFrom(rows){
+ const extras=unique(rows.map(x=>x.place?.trim()).filter(n=>n&&!defaults.includes(n)&&n!=='장소 선택'));
+ return [...defaults.slice(0,-1),...extras.sort((a,b)=>a.localeCompare(b,'ko-KR',{numeric:true})),directPlace]
+}
+function drawPlaceOptions(){
+ const box=$('placeOptions');box.replaceChildren();
+ for(const name of placeNames){
+ const option=btn(name,()=>{setPlace(name);dirty=true;if(name===directPlace)$('place').focus();else $('placeLabel').focus()});
+ option.setAttribute('aria-pressed',String(name===$('pickPlace').value));box.append(option)
+ }
+}
+function setPlace(name){
+ const direct=name===directPlace;
+ $('pickPlace').value=name||'';
+ $('placeLabel').textContent=name||'어디에서 찍었나요?';
+ $('placeMenu').open=false;
+ $('place').hidden=!direct;$('place').required=direct;$('place').disabled=!direct;
+ drawPlaceOptions()
+}
+async function preparePlaces(name){
+ const run=++placeRun;
+ const base=name?[...items,{place:name}]:items;
+ placeNames=placesFrom(base);setPlace(name);
+ if(!sessionHK)return;
+ try{
+ const extra=[];
+ for(;;){
+ const batch=await requestHK(postsHK+'?select=place&category=eq.'+encodeURIComponent(directPlace)+'&order=id.asc&limit=200&offset='+extra.length);
+ if(run!==placeRun||$('editor').hidden)return;
+ extra.push(...batch);if(batch.length<200)break
+ }
+ const next=placesFrom([...base,...extra]);
+ if(JSON.stringify(next)!==JSON.stringify(placeNames)){placeNames=next;drawPlaceOptions()}
+ }catch{ /* Keep the places already present in the feed. */ }
+}
+function chosenPlace(){
+ const name=$('pickPlace').value;
+ if(!name){$('placeMenu').open=true;$('placeLabel').focus();message('촬영 장소를 골라 주세요.');return}
+ const place=name===directPlace?$('place').value.trim():name;
+ if(!place||place===directPlace||place==='장소 선택'){$('place').focus();message('장소 이름을 입력해 주세요.');return}
+ return {place,category:defaults.includes(place)?place:directPlace}
 }
 const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
 function remember(k,v){try{localStorage.setItem(k,v)}catch{}}
@@ -303,7 +350,7 @@ $('setup').onsubmit=async e=>{
  }finally{$('apply').disabled=false}
 };
 function startProfile(first=true){
- if(!$('pickPlace').options.length)opts('pickPlace',defaults,'장소 선택');
+ 
  me=loadProfile();if(!me){setup();return}
  $('profile').disabled=false;$('profile').replaceChildren(avatar(me.name));
  refresh().then(()=>{if(first&&new URLSearchParams(location.search).get('tab')==='shoot')edit()}).catch(storageError)
@@ -435,7 +482,7 @@ async function refresh(focusId,online=true){
  merged.set(row.id,row)
  }
  items=[...merged.values()];items.sort(latest);
- if(!$('pickPlace').options.length)opts('pickPlace',defaults,'장소 선택');opts('filterPlace',unique([...defaults.slice(0,-1),...items.filter(x=>category(x)==='직접 입력').map(x=>x.place),defaults.at(-1)]),'모든 장소');
+ opts('filterPlace',placesFrom(items),'모든 장소');
  opts('filterDay',unique(items.map(x=>x.day)),'모든 날짜');
  render(focusId);
  if(failure)message('새 사진을 불러오지 못했어요. 위에서 아래로 당겨 다시 시도해 주세요.');
@@ -726,8 +773,7 @@ function edit(x=null,place='',who='',day=null){
  editing=x;dateTouched=!!x;$('entry').reset();$('editHeading').textContent=x?'기록 수정':'새 이야기';
  $('dateHint').textContent='처음 선택한 사진의 촬영 시각을 사용해요. 날짜와 시간은 수정할 수 있어요.';
  $('day').value=x?.day||day||calendar();$('clock').value=x?clockOf(x):hk(Date.now()).slice(11,16);
- setPlace(x?.place||place,x?category(x)==='직접 입력':false);
- if(x&&category(x)!==x.place&&category(x)!=='직접 입력')setPlace(x.place,true);
+ $('place').value='';preparePlaces(x?.place||place);
  $('title').value=x?.title||'';$('note').value=x?.note||'';if(x)preview(imagesOf(x))
 }
 function photoType(s){return /^image\/(jpeg|png|webp|gif|avif|heic|heif|bmp)$/i.test(s)}
@@ -779,10 +825,7 @@ $('entry').onsubmit=async e=>{
  if(!photos.length)return message('먼저 사진을 골라 주세요.');
  if(!me||(editing&&!mine(editing)))return;
  const x={...editing,who:me.name,owner:me.device,id:editing?.id||crypto.randomUUID(),time:editing?.time||Date.now(),version:crypto.randomUUID(),pic:photos[0],extra:photos.slice(1)};
- x.category=$('pickPlace').value;
- x.place=x.category==='직접 입력'?$('place').value.trim():x.category;
- if(!x.place)return $('place').focus();
- if(x.category==='직접 입력'&&x.place===(editing)?.place)x.category=category(editing);
+ const locationChoice=chosenPlace();if(!locationChoice)return;Object.assign(x,locationChoice);
  for(const k of ['day','clock','title','note']){x[k]=$(k).value.trim();if(!x[k])return $(k).focus()}
  busy=true;
  try{
