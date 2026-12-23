@@ -52,6 +52,7 @@ header b{font:700 clamp(25px,7.8vw,34px)/1.3 "Dancing Script","Brush Script MT",
 .copy .react svg{width:23px;height:23px;flex:none;display:block}
 .copy .react time{margin:0 0 0 auto;text-align:right;white-space:nowrap;flex:none;font-size:clamp(13px,3.8vw,16px);font-variant-numeric:tabular-nums}
 @media(max-width:340px){.copy .react{gap:3px}.copy .react svg{width:21px;height:21px}}.love path{stroke:currentColor;stroke-width:1.8;fill:transparent;stroke-linejoin:round}.love.liked path{fill:currentColor}.photoFrame img{touch-action:manipulation;-webkit-user-select:none;user-select:none}.burst{position:absolute;pointer-events:none;color:white;left:50%;top:50%;font-size:88px;line-height:1;filter:drop-shadow(0 2px 12px #0005);animation:pulseHeart .7s both}@keyframes pulseHeart{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}28%,58%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.16)}}
+#cloudHK{padding:10px 12px;margin:8px 0;border-radius:14px}#cloudHK summary{cursor:pointer;font-weight:650}#cloudHK p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}#cloudHK button,#codeHK{margin:6px 0}#noticeHK{display:block}#feedHK .deck{margin:14px -12px}.hkFrame{flex:0 0 100%;min-width:0;position:relative;scroll-snap-align:start;align-self:center}.hkFrame img{display:block;width:100%;min-height:120px}.hkCaption{padding:12px;overflow-wrap:anywhere}.hkDots{text-align:center}.hkDots button{background:none;border:none;min-height:20px;padding:0 3px}
 </style></head><body><main>
 <dialog id="gate" aria-labelledby="gateTitle"><form id="unlock">
 <div class="eyebrow">PRIVATE JOURNAL</div><h2 id="gateTitle">HongKong Trip</h2>
@@ -71,7 +72,10 @@ header b{font:700 clamp(25px,7.8vw,34px)/1.3 "Dancing Script","Brush Script MT",
 <div class="line mt"><button id="skip" type="button" hidden>취소</button><button class="primary" id="apply">시작하기</button></div>
 </form></dialog>
 <p id="status" role="status" aria-live="polite"></p>
-<div id="journal">
+<div id="journal"><details id="cloudHK"><summary id="summaryHK">공유 앨범 연결하기</summary>
+<form id="joinHK"><p>연결 후 새 기록의 이름, 사진 원본과 촬영 정보, 장소, 제목, 글을 초대받은 네 명과 공유해요. 사진에 위치 정보가 포함될 수 있어요. 기존 기록과 댓글, 하트는 기기에만 남아요.</p><input id="codeHK" type="password" placeholder="내 초대 코드" required autocomplete="off" aria-label="내 초대 코드"><button type="submit">연결하고 새 기록 공유</button></form>
+<div id="toolsHK" hidden><button type="button" id="reloadHK">새로고침</button> <button type="button" id="leaveHK">연결 해제</button></div>
+<small id="noticeHK" role="status"></small><div id="feedHK"></div></details>
 <div id="authors" role="group" aria-label="작가별 사진 보기"></div>
 <div class="controls">
 <div class="filters"><select id="filterPlace" aria-label="장소별"></select><select id="filterDay" aria-label="날짜별"></select></div><small id="count"></small>
@@ -219,6 +223,121 @@ function startProfile(first=true){
  refresh().then(()=>{if(first&&new URLSearchParams(location.search).get('tab')==='shoot')edit()}).catch(storageError)
 }
 let db,items=[],urls=[],photos=[],previewUrls=[],editing,dirty=false,busy=false,seq=0;
+const baseHK='https://ntglwzvncpmsuwkrsbfk.supabase.co',publicHK='sb_publishable_4SEGfWZMECeTx5jk4NBEgg_GPAIlHEQ',sessionKey='hka_cloud',bucketHK='/storage/v1/object/hk-trip-private',postsHK='/rest/v1/hk_posts';
+let sessionHK=null,renewHK,epochHK=0;
+try{sessionHK=JSON.parse(read(sessionKey))}catch{}
+async function requestHK(path,method='GET',data,auth=true,retry=true){
+ const current=sessionHK,headers={apikey:publicHK};
+ if(auth)headers.Authorization='Bearer '+current.access_token;
+ const raw=data instanceof Blob;
+ if(data)headers['Content-Type']=raw?data.type:'application/json';
+ if(path.startsWith(postsHK)&&method!=='GET')headers.Prefer='return=representation';
+ const response=await fetch(baseHK+path,{method,headers,body:raw?data:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(90000)});
+ if(auth&&(response.status===401||response.status===400&&path.startsWith("/storage"))&&retry){
+ if(current===sessionHK){
+ renewHK??=requestHK('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:current.refresh_token},false).then(t=>{
+ if(current!==sessionHK||t.user.id!==current.uid)throw Error();
+ sessionHK={uid:current.uid,access_token:t.access_token,refresh_token:t.refresh_token};remember(sessionKey,JSON.stringify(sessionHK))
+ }).finally(()=>renewHK=null);
+ await renewHK
+ }
+ if(sessionHK?.uid!==current.uid)throw Error();
+ return requestHK(path,method,data,true,false)
+ }
+ if(!response.ok)throw Error(String(response.status));
+ if(method==='GET'&&path.startsWith('/storage'))return response.blob();
+ return response.status===204?null:response.json()
+}
+function cloudUI(){
+ $('joinHK').hidden=!!sessionHK;$('toolsHK').hidden=!sessionHK;
+ $('summaryHK').textContent=sessionHK?'공유 앨범 · 새 기록 자동 공유':'공유 앨범 연결하기';
+ $('feedHK').replaceChildren();epochHK++
+}
+function tellHK(t){$('noticeHK').textContent=t}
+$('joinHK').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;busy=true;
+ const code=$('codeHK').value.trim().toLowerCase();$('codeHK').value='';tellHK('연결 중…');
+ try{
+ const t=await requestHK('/functions/v1/journal-join','POST',{code},false);
+ sessionHK=t;const user=await requestHK('/auth/v1/user');sessionHK.uid=user.id;
+ localStorage.setItem(sessionKey,JSON.stringify(sessionHK));cloudUI();render();await feedHK()
+ }catch{sessionHK=null;cloudUI();tellHK('연결 실패 · 초대 코드와 인터넷 연결을 확인해 주세요.')}
+ finally{busy=false}
+};
+$('leaveHK').onclick=()=>{
+ if(busy||!confirm('이 기기에서 공유를 중지할까요? 서버의 기록은 유지돼요.'))return;
+ sessionHK=null;localStorage.removeItem(sessionKey);cloudUI();tellHK('');render()
+};
+async function feedHK(){
+ const epoch=++epochHK,feed=$('feedHK');feed.replaceChildren();tellHK('불러오는 중…');
+ try{
+ const rows=await requestHK(postsHK+'?select=*&order=taken_at.desc');
+ if(epoch!==epochHK)return;
+ tellHK(rows.length?'공유 기록 '+rows.length+'개 · 촬영 시각은 홍콩 기준':'아직 공유한 기록이 없어요.');
+ for(const r of rows){
+ const card=el('article',null,'deck'),stamp=new Date(Date.parse(r.taken_at)+28800000).toISOString().slice(0,16).replace('T',' ');
+ const rail=el('div',null,'rail'),caption=el('div',null,'hkCaption');
+ caption.append(el('strong',r.title),el('p',r.note),el('small',stamp));
+ card.append(el('div',r.display_name+' · '+r.place,'byline'),rail,caption);feed.append(card);
+ const count=r.photo_keys.length;
+ const dots=el('div',null,'hkDots');if(count>1)card.insertBefore(dots,caption);
+ r.photo_keys.forEach((key,i)=>{
+ const frame=el('div',null,'hkFrame'),img=el('img');img.alt=r.title;frame.append(img);rail.append(frame);
+ if(count>1){frame.append(el('span',(i+1)+'/'+count,'positionTag'));dots.append(btn('•',()=>rail.scrollTo({left:i*rail.clientWidth,behavior:'smooth'})))}
+ async function show(){
+ if(epoch!==epochHK||!frame.isConnected)return;
+ try{
+ if(!/^[a-f0-9-]{36}\/[a-f0-9-]{36}\/[a-f0-9-]{36}$/.test(key))throw Error();
+ const blob=await requestHK('/storage/v1/object/authenticated/hk-trip-private/'+key);
+ if(epoch!==epochHK)return;
+ const u=URL.createObjectURL(blob);img.onload=img.onerror=()=>URL.revokeObjectURL(u);img.src=u
+ }catch{img.alt='사진을 불러오지 못했어요. 새로고침해 주세요.'}
+ }
+ const watch=new IntersectionObserver(entries=>{if(epoch!==epochHK)watch.disconnect();else if(entries.some(e=>e.isIntersecting)){watch.disconnect();show()}});
+ watch.observe(frame)
+ });
+ const sync=()=>Array.from(dots.children).forEach((b,i)=>b.style.color=i===Math.round(rail.scrollLeft/(rail.clientWidth||1))?'#86baff':'#676f80');
+ rail.onscroll=sync;sync()
+ }
+ }catch{tellHK('공유 기록을 불러오지 못했어요. 다시 연결해 주세요.')}
+}
+$('reloadHK').onclick=feedHK;
+cloudUI();
+const syncKey=x=>'hka_synced_'+x.id;
+async function cleanupHK(keys){
+ if(keys.length)try{await requestHK(bucketHK,'DELETE',{prefixes:keys})}catch{tellHK('남은 사진 파일 정리가 필요해요.')}
+}
+async function publishHK(x,remove=false){
+ if(!sessionHK||sessionHK.uid!==x.sharedBy||!/^[a-f0-9-]{36}$/.test(x.id))throw Error();
+ const path=postsHK+'?id=eq.'+x.id,old=(await requestHK(path))[0],prev=read(syncKey(x));
+ if(old&&old.author_id!==x.sharedBy)throw Error();
+ if(!remove&&old?.revision===x.version){remember(syncKey(x),x.version);return}
+ if(old&&old.revision!==prev&&old.revision!==x.version||!old&&prev&&!remove)throw Error();
+ const match=old&&path+'&revision=eq.'+old.revision;
+ if(remove){
+ if(old){if(!(await requestHK(match,'DELETE')).length)throw Error();await cleanupHK(old.photo_keys)}
+ localStorage.removeItem(syncKey(x));return
+ }
+ const keys=[];
+ try{
+ for(const file of imagesOf(x)){
+ const key=x.sharedBy+'/'+x.id+'/'+crypto.randomUUID();
+ await requestHK(bucketHK+'/'+key,'POST',file);keys.push(key)
+ }
+ const body={display_name:x.who,place:x.place,category:x.category,taken_at:new Date(x.day+'T'+x.clock+':00+08:00').toISOString(),title:x.title,note:x.note,photo_keys:keys,revision:x.version};
+ const rows=old?await requestHK(match,'PATCH',body):await requestHK(postsHK,'POST',{...body,id:x.id,author_id:x.sharedBy});
+ if(!rows.length)throw Error()
+ }catch(e){await cleanupHK(keys);throw e}
+ remember(syncKey(x),x.version);if(old)await cleanupHK(old.photo_keys)
+}
+async function sendHK(x){
+ busy=true;message('기기에 저장했어요. 공유 앨범에 올리는 중…');
+ try{await publishHK(x);message('공유 앨범에 저장했어요.');if($('cloudHK').open)await feedHK();else $('feedHK').replaceChildren()}
+ catch{message('기기에 저장했지만 공유를 확인하지 못했어요. 같은 초대 코드로 연결 후 다시 시도해 주세요.')}
+ finally{busy=false;render()}
+}
+$('cloudHK').ontoggle=()=>{if($('cloudHK').open&&sessionHK)feedHK()};
+
 function message(s){$('status').textContent=s}
 function opts(id,list,all){
  const n=$(id),old=n.value;n.replaceChildren();if(all)n.add(new Option(all,''));
@@ -374,8 +493,8 @@ function render(focusId){
  for(const x of posts){
  const deck=el('div',null,'deck'),copy=el('div',null,'copy');
  const actions=el('div',null,'row');const comments=commentsFor(x,actions);if(mine(x))actions.append(btn('수정',()=>edit(x)),btn('삭제',async()=>{
- if(!mine(x)||!confirm('「'+x.title+'」 기록과 사진 '+imagesOf(x).length+'장을 이 기기에서 삭제할까요?'))return;
- try{await tx('readwrite',s=>s.delete(x.id));await refresh();message('이 기기에서 삭제했어요.')}catch{message('삭제하지 못했어요.')}},'danger'));
+ if(!mine(x)||!confirm('「'+x.title+'」 기록과 사진 '+imagesOf(x).length+'장을 '+(x.sharedBy?'공유 앨범과 이 기기에서':'이 기기에서')+' 삭제할까요?'))return;
+ if(busy)return;busy=true;try{if(x.sharedBy)await publishHK(x,true);await tx('readwrite',s=>s.delete(x.id));await refresh();if(sessionHK&&$('cloudHK').open)await feedHK();message('삭제했어요.')}catch{message('삭제하지 못했어요. 공유 연결을 확인해 주세요.')}finally{busy=false}},'danger'));
  const meta=el('div',null,'react'),picker=el('div',null,'palette'),heart=btn('',()=>react('heart')),mood=btn('',()=>{picker.hidden=!picker.hidden});
  heart.setAttribute('aria-label','하트');mood.setAttribute('aria-label','이모티콘 선택');picker.hidden=true;
  function update(){
@@ -397,6 +516,7 @@ function render(focusId){
  const caption=el('span');caption.append(el('b',x.who),el('small',x.place));signature.append(avatar(x.who),caption);
  copy.append(meta,picker);
  copy.append(el('h3',x.title),el('p',x.note),actions,comments);
+ if(x.sharedBy&&mine(x))copy.append(read(syncKey(x))===x.version?el('small','공유 완료'):btn('공유 다시 시도',()=>{if(!busy)sendHK(x)}));
  deck.append(signature,photoView(x,()=>{if(!reactions(x)[me.name]?.heart)react('heart')}),copy);root.append(deck);
  if(x.id===focusId)requestAnimationFrame(()=>deck.scrollIntoView({block:'nearest'}));
  }}
@@ -483,8 +603,8 @@ $('entry').onsubmit=async e=>{
  for(const k of ['day','clock','title','note']){x[k]=$(k).value.trim();if(!x[k])return $(k).focus()}
  busy=true;
  try{
- if(editing)await putPhoto(x);else await tx('readwrite',s=>s.add(x));
- $('filterPlace').value='';selected='';$('filterDay').value='';await refresh(x.id);busy=false;dirty=false;page('home');
+ if(!editing&&sessionHK)x.sharedBy=sessionHK.uid; if(editing)await putPhoto(x);else await tx('readwrite',s=>s.add(x));
+ $('filterPlace').value='';selected='';$('filterDay').value='';await refresh(x.id);busy=false;dirty=false;page('home');if(x.sharedBy)await sendHK(x);
  }catch{message('저장하지 못했어요. 기기 저장 공간과 브라우저 권한을 확인해 주세요.')}finally{busy=false}
 };
 function reactions(x){
@@ -609,7 +729,7 @@ $('unlock').onsubmit=async e=>{
  if(!confirm('이 브라우저의 HongKong Trip 사진일기와 프로필을 모두 삭제할까요? 삭제 후에는 되돌릴 수 없어요.')){resetMode(false);return}
  await tx('readwrite',s=>s.clear());
  const keys=Object.keys(localStorage).filter(k=>k.startsWith('hkFace1:')||k.startsWith('hka_')||[profileKey,'hkJournalAuthorsV2','hkJournalNames','hkJournalWho','hkJournalAuthorV2'].includes(k));
- for(const k of keys)localStorage.removeItem(k);
+ for(const k of keys)localStorage.removeItem(k);sessionHK=null;cloudUI();
  }
  unlocked=true;$('gate').close();startProfile()
  }catch{$('gateError').textContent='기기 저장소를 확인하고 다시 시도해 주세요.'}
