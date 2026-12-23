@@ -91,7 +91,7 @@ html,body{overscroll-behavior-y:none}
 #people [aria-pressed=true] .avatar{outline:none;position:relative;border:3px solid transparent;background:linear-gradient(#22262d,#22262d) padding-box,var(--spectrum) border-box}
 #people [aria-pressed=true] .avatar img{border:0}
 .photoFrame img:not([src]){min-height:200px;background:#191d23}
-/* Keep the circular design available at ?shape=circle. */
+/* Keep the rounded square design available at ?shape=square. */
 html[data-shape="square"]{--portrait-radius:35%}
 html[data-shape="square"] :is(.avatar,.ring,#pickAvatar,#people .avatar){border-radius:var(--portrait-radius)}
 html[data-shape="square"] .avatar img{border-radius:0!important}
@@ -146,7 +146,7 @@ html[data-shape="square"] #pickAvatar .gear{right:-6px;bottom:-6px}
 <dialog id="viewer"><form method="dialog" class="row"><a id="download">원본 저장</a><button>닫기</button></form><img id="full" alt="원본 사진"></dialog>
 </main><script>
 'use strict';
-document.documentElement.dataset.shape=new URLSearchParams(location.search).get('shape')==='circle'?'circle':'square';
+document.documentElement.dataset.shape=new URLSearchParams(location.search).get('shape')==='square'?'square':'circle';
 const $=id=>document.getElementById(id), el=(t,s,c)=>{const n=document.createElement(t);if(s!=null)n.textContent=s;if(c)n.className=c;return n};
 const defaults=['공항','디즈니랜드','케네디타운','침사추이','홍콩섬','직접 입력'];
 const icons=['😍','😂','🥹','😮','👏','👍','✨','🌸','😋','🔥','🥰','🤣'];
