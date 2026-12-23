@@ -43,7 +43,16 @@ header b{font:700 clamp(25px,7.8vw,34px)/1.3 "Dancing Script","Brush Script MT",
 .composer{align-items:center;padding-top:14px}.composer textarea{min-height:40px;line-height:1.4;padding:9px 12px;border-radius:16px;flex:1}.copy .composer button{font-size:14px;color:#94bdff;white-space:nowrap;min-height:40px}
 .deck .byline{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 14px}.deck .byline small{display:block;font-size:12px;font-weight:400}.deck .byline .avatar img,.deck .comments .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}.deck>.copy{padding:3px 14px 16px}.gallery>.photoFrame{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}.photoFrame img{display:block;width:100%;height:auto;cursor:zoom-in}.gallery{align-items:flex-start}.deck .dots{margin-top:2px}
 #previews{display:flex;gap:10px;overflow-x:auto}#previews>div{position:relative;flex:0 0 42%}#previews>div:only-child{flex-basis:100%}#previews img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}#previews>div:only-child img{aspect-ratio:auto;object-fit:contain;max-height:55vh}#previews button{position:absolute;right:5px;top:5px;border:0;background:#101216cd;color:white;min-height:32px;width:32px;border-radius:50%;padding:0;font-size:21px}#previews small{position:absolute;bottom:6px;left:6px;background:#101216cd;color:white;padding:2px 8px;border-radius:10px}
+#gate{width:min(90vw,360px);padding:26px;border-radius:22px}#gate::backdrop{background:#101216}#gateTitle{font:700 36px "Dancing Script",cursive}#gate button{width:100%}#gateError,#resetHint{color:#ffa58b;font-size:14px;margin-top:10px}#resetDevice{border:none;background:transparent;color:#bbc1cb;font-size:13px;margin-top:12px}
+#authors{overflow-x:auto;scroll-snap-type:x proximity;overscroll-behavior-x:contain;gap:14px}#authors .author{flex:0 0 clamp(78px,21vw,96px);max-width:none;scroll-snap-align:start;font-size:14px}
+#authors .ring .avatar{font-size:25px}.copy .react time{font-size:16px;font-variant-numeric:tabular-nums;margin-right:8px}.copy .react button.love{display:flex;align-items:center;gap:5px;color:#eee;font-size:17px;min-height:44px}.copy .react .love.liked{color:#ff5069}.love svg{width:28px;height:28px}.love path{stroke:currentColor;stroke-width:1.8;fill:transparent;stroke-linejoin:round}.love.liked path{fill:currentColor}.photoFrame img{touch-action:manipulation;-webkit-user-select:none;user-select:none}.burst{position:absolute;pointer-events:none;color:white;left:50%;top:50%;font-size:88px;line-height:1;filter:drop-shadow(0 2px 12px #0005);animation:pulseHeart .7s both}@keyframes pulseHeart{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}28%,58%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.16)}}
 </style></head><body><main>
+<dialog id="gate" aria-labelledby="gateTitle"><form id="unlock">
+<div class="eyebrow">PRIVATE JOURNAL</div><h2 id="gateTitle">HongKong Trip</h2>
+<label for="pin">여행 비밀번호</label><input id="pin" type="password" autocomplete="off" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="숫자 4자리">
+<p id="gateError" role="alert"></p><button class="primary mt" id="enter">입장하기</button>
+<button type="button" id="resetDevice">이 기기 기록 초기화</button>
+<p id="resetHint" hidden>이 브라우저에 저장한 사진일기, 댓글, 프로필을 모두 삭제하고 처음부터 시작해요. 복구할 수 없어요.</p></form></dialog>
 <header><button id="new" aria-label="내 이야기 남기기" title="내 이야기 남기기">＋</button><b>HongKong Trip</b><button id="profile" aria-label="내 작가 정보" disabled></button></header>
 <dialog id="intro" aria-labelledby="introTitle"><form id="setup">
 <div class="eyebrow">HONG KONG　/　PHOTO JOURNAL</div>
@@ -62,7 +71,13 @@ header b{font:700 clamp(25px,7.8vw,34px)/1.3 "Dancing Script","Brush Script MT",
 <div class="filters"><select id="filterPlace" aria-label="장소별"></select><select id="filterDay" aria-label="날짜별"></select></div><small id="count"></small>
 </div>
 <div id="cards"></div>
-<p class="sub mt">이 기기의 브라우저에만 저장돼요. 상단의 작가 이름을 눌러 기록을 내보낼 수 있어요.</p>
+<p class="sub mt">이 기기의 브라우저에만 저장돼요. 다른 기기와는 백업 파일로 기록을 합칠 수 있어요.</p><details><summary>기록 내보내기 · 가져오기</summary>
+<section><h3>각자의 휴대폰에서</h3><p>하루가 끝나면 전체 백업을 내려받아 다른 작가에게 전달하세요. 작가 프로필 사진과 사진 원본, 글, 사진에 담긴 위치 정보가 포함될 수 있으니 파일은 비공개로 보관해 주세요.</p>
+<button id="export" class="primary">전체 백업 저장</button><p id="size" class="sub"></p>
+<h3>앨범을 만들 기기에서</h3><p>다른 작가가 보낸 .hkj 백업을 한 개씩 불러오세요. 같은 사진의 댓글, 하트와 이모티콘은 작가별로 합치고, 같은 기록의 다른 수정본은 두 버전 모두 남겨요.</p>
+<button id="import">작가 백업 불러오기</button><input id="restore" type="file" accept=".hkj,application/octet-stream" hidden>
+<p class="sub">자동 동기화되지 않아요. 브라우저 데이터를 지우거나 기기를 바꾸기 전에 백업을 다른 곳에도 보관하세요. </p></section>
+</details>
 </div>
 <div id="editor" class="narrow" hidden>
 <h2 id="editHeading">오늘의 한 장</h2>
@@ -79,15 +94,6 @@ header b{font:700 clamp(25px,7.8vw,34px)/1.3 "Dancing Script","Brush Script MT",
 <label for="note">그때 든 생각</label><textarea id="note" rows="5" required maxlength="6000" placeholder="사진에는 안 보이지만 기억하고 싶은 소리나 냄새, 누군가의 한마디가 있나요?"></textarea>
 <div class="line mt"><button type="button" id="cancel">취소</button><button class="primary" id="save">일기 저장</button></div>
 </section></form></div>
-<div id="tools" class="narrow" hidden>
-<div class="row"><h2 id="profileName">내 기록</h2><button id="back">일기로 돌아가기</button></div><button id="changePhoto" class="mt">프로필 사진 변경</button><p class="sub mt">작가 정보는 이 브라우저에 저장돼요. 다른 기기의 댓글과 반응은 기록을 가져올 때 합쳐져요. 한 작가당 하트 하나를 남길 수 있어요.</p><details><summary>기록 내보내기 · 가져오기</summary>
-<section><h3>각자의 휴대폰에서</h3><p>하루가 끝나면 전체 백업을 내려받아 다른 작가에게 전달하세요. 작가 프로필 사진과 사진 원본, 글, 사진에 담긴 위치 정보가 포함될 수 있으니 파일은 비공개로 보관해 주세요.</p>
-<button id="export" class="primary">전체 백업 저장</button><p id="size" class="sub"></p>
-<h3>앨범을 만들 기기에서</h3><p>다른 작가가 보낸 .hkj 백업을 한 개씩 불러오세요. 같은 사진의 댓글, 하트와 이모티콘은 작가별로 합치고, 같은 기록의 다른 수정본은 두 버전 모두 남겨요.</p>
-<button id="import">작가 백업 불러오기</button><input id="restore" type="file" accept=".hkj,application/octet-stream" hidden>
-<p class="sub">자동 동기화되지 않아요. 브라우저 데이터를 지우거나 기기를 바꾸기 전에 백업을 다른 곳에도 보관하세요. </p></section>
-</details>
-</div>
 <dialog id="viewer"><form method="dialog" class="row"><a id="download">원본 저장</a><button>닫기</button></form><img id="full" alt="원본 사진"></dialog>
 </main><script>
 'use strict';
@@ -115,7 +121,7 @@ function loadProfile(){
  try{const p=JSON.parse(read(profileKey));if(validName(p?.name)&&typeof p.device==='string'&&p.device.length===36)return p}catch{}
  return null
 }
-function mine(x){return !!me&&me.name===x.who&&(!x.owner||x.owner===me.device)}
+function mine(x){return !!me&&x.who===me.name&&(!x.owner||x.owner===me.device)}
 function validName(n){return typeof n==='string'&&n.trim()===n&&n.length>0&&n.length<=24&&!Object.hasOwn(Object.prototype,n)}
 let selected='',draft='',pending=0;
 const faceKey=n=>'hkFace1:'+n;
@@ -144,17 +150,17 @@ function previewAvatar(){
 }
 function setup(){
  const modal=$('intro');modal.oncancel=e=>{if(!me)e.preventDefault()};
- $('authorName').value=me?.name||'';$('authorName').readOnly=!!me;
- $('hint').textContent=me?'기존 글에도 새 프로필 사진이 표시돼요.':'이 브라우저에 이름을 기억해요. 사진은 나중에 추가해도 좋아요.';
+ $('authorName').value=me?.name||'';$('authorName').readOnly=false;
+ $('hint').textContent=me?'내 이름과 사진을 변경할 수 있어요.':'이 브라우저에 이름을 기억해요. 사진은 나중에 추가해도 좋아요.';
  $('introError').textContent='';$('apply').textContent=me?'저장':'시작하기';$('skip').hidden=!me;
  draft=me?face(me.name)?.url||'':'';previewAvatar();modal.showModal()
 }
 $('authorName').oninput=previewAvatar;
 $('skip').onclick=()=>$('intro').close();
-$('changePhoto').onclick=setup;
+
 $('pickAvatar').onclick=()=>$('avatarFile').click();
 $('removeAvatar').onclick=()=>{draft='';previewAvatar()};
-$('intro').onclose=()=>{pending++;$('apply').disabled=false};
+$('intro').onclose=()=>{leaveScreen('profile');pending++;$('apply').disabled=false};
 $('avatarFile').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  const token=++pending,u=URL.createObjectURL(f);$('apply').disabled=true;$('introError').textContent='';
@@ -168,21 +174,42 @@ $('avatarFile').onchange=async e=>{
  }catch{if(token===pending)$('introError').textContent='사진을 열 수 없어요. JPG나 PNG로 다시 골라 주세요.'}
  finally{URL.revokeObjectURL(u);if(token===pending)$('apply').disabled=false}
 };
-$('setup').onsubmit=e=>{
- e.preventDefault();if($('apply').disabled)return;
- const name=me?.name||$('authorName').value.trim();
+function renameOwn(row,old,name){
+ const data={...row};
+ if(mine(row))data.who=name;
+ if(row.comments)data.comments=row.comments.map(c=>c.owner===me.device?{...c,author:name}:c);
+ const r=reactions(row);
+ if(r[old]){r[name]=r[old];delete r[old];data.responses=r}
+ return data
+}
+$('setup').onsubmit=async e=>{
+ e.preventDefault();if($('apply').disabled||!unlocked)return;
+ const name=$('authorName').value.trim();
  if(!validName(name))return $('introError').textContent='작가 이름을 입력해 주세요.';
+ const first=!me,rename=me&&me.name!==name;
+ if(rename&&items.some(x=>x.who===name&&!mine(x)))return $('introError').textContent='다른 작가가 쓰는 이름이에요.';
+ const oldProfile=read(profileKey),prevPhoto=read(faceKey(name));
+ $('apply').disabled=true;
  try{
- const saved=loadProfile();if(saved&&saved.name!==name)throw Error();
- if(!saved)localStorage.setItem(profileKey,JSON.stringify({name,device:crypto.randomUUID()}));
- if(!loadProfile())throw Error();
+ const saved=loadProfile();if(saved?.device!==me?.device)throw Error();
+ const next={name,device:me?.device||crypto.randomUUID()};
  if(draft!==(face(name)?.url||''))localStorage.setItem(faceKey(name),JSON.stringify({at:Date.now(),url:draft}));
- const first=!me;$('intro').close();startProfile(first);
- }catch{$('introError').textContent='프로필을 저장할 수 없어요. 저장 공간을 확인한 뒤 다시 열어 주세요.'}
+ localStorage.setItem(profileKey,JSON.stringify(next));
+ if(rename){
+ await tx('readwrite',store=>{
+ const q=store.getAll();q.onsuccess=()=>{for(const row of q.result)store.put(renameOwn(row,me.name,name))}
+ });
+ localStorage.removeItem(faceKey(me.name));if(selected===me.name)selected=name
+ }
+ $('intro').close();startProfile(first);
+ }catch{
+ try{for(const [k,v] of [[profileKey,oldProfile],[faceKey(name),prevPhoto]]){if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}}catch{}
+ $('introError').textContent='프로필을 저장하지 못했어요. 기기 저장 공간을 확인해 주세요.'
+ }finally{$('apply').disabled=false}
 };
 function startProfile(first=true){
  me=loadProfile();if(!me){setup();return}
- $('profile').disabled=false;$('profile').replaceChildren(avatar(me.name));$('profileName').textContent=me.name+' 작가';
+ $('profile').disabled=false;$('profile').replaceChildren(avatar(me.name));
  refresh().then(()=>{if(first&&new URLSearchParams(location.search).get('tab')==='shoot')edit()}).catch(storageError)
 }
 let db,items=[],urls=[],photos=[],previewUrls=[],editing,dirty=false,busy=false,seq=0;
@@ -203,14 +230,14 @@ const unique=a=>[...new Set(a)];
 async function refresh(focusId){
  items=await tx('readonly',s=>s.getAll());
  items.sort(latest);
- opts('pickPlace',defaults,'장소 선택');opts('filterPlace',defaults,'모든 장소');
+ opts('pickPlace',defaults,'장소 선택');opts('filterPlace',unique([...defaults.slice(0,-1),...items.filter(x=>category(x)==='직접 입력').map(x=>x.place),defaults.at(-1)]),'모든 장소');
  opts('filterDay',unique(items.map(x=>x.day)),'모든 날짜');
  $('size').textContent=items.length+'개 기록 · 원본 '+(items.reduce((n,x)=>n+imagesOf(x).reduce((total,f)=>total+f.size,0),0)/1048576).toFixed(1)+' MB';
  $('export').disabled=!items.length;render(focusId);
 }
 function btn(txt,fn,cls){const b=el('button',txt,cls);b.type='button';b.onclick=fn;return b}
 function imagesOf(x){return [x.pic,...(x.extra||[])]}
-function photoView(x){
+function photoView(x,like){
  const photos=imagesOf(x),multi=photos.length>1;
  const holder=el('div'),rail=el('div',null,multi?'rail gallery':'single'),dots=el('div',null,'dots');
  holder.append(rail);
@@ -230,7 +257,16 @@ function photoView(x){
  for(const [i,file] of photos.entries()){
  const frame=el('div',null,'photoFrame'),img=el('img'),url=URL.createObjectURL(file);urls.push(url);
  img.src=url;img.alt=x.title+(multi?' '+(i+1):'');img.tabIndex=0;img.role='button';img.loading='lazy';
- img.onclick=()=>{$('full').src=url;$('download').href=url;$('download').download=x.day+'-'+x.title.replace(/[^가-힣a-z0-9_-]/gi,'_')+(multi?'-'+(i+1):'')+'.'+file.type.split('/')[1];$('viewer').showModal()};
+ const openImage=()=>{$('full').src=url;$('download').href=url;$('download').download=x.day+'-'+x.title.replace(/[^가-힣a-z0-9_-]/gi,'_')+(multi?'-'+(i+1):'')+'.'+file.type.split('/')[1];$('viewer').showModal();pushScreen('viewer')};
+ let tapTimer=null;
+ img.onclick=e=>{
+ if(e.detail===0){openImage();return}
+ if(tapTimer!==null){
+ clearTimeout(tapTimer);tapTimer=null;
+ const burst=el('span','♥','burst');frame.append(burst);setTimeout(()=>burst.remove(),740);like();return
+ }
+ tapTimer=setTimeout(()=>{tapTimer=null;if(img.isConnected&&!$('viewer').open&&$('editor').hidden&&!$('intro').open)openImage()},320)
+ };
  img.onkeydown=e=>{if(e.key==='Enter')img.click()};
  frame.append(img);rail.append(frame);
  if(multi){
@@ -312,7 +348,7 @@ function commentsFor(x,actions){
  for(const c of rows){
  const row=el('div',null,'commentLine'),detail=el('div'),stamp=hk(c.time);
  const label=el('div',null,'commentLabel');label.append(el('b',c.author),el('small',stamp.slice(5,10)+' '+stamp.slice(11,16)));
- if(c.owner===me.device&&c.author===me.name)label.append(btn('삭제',()=>{if(confirm('내 댓글을 삭제할까요?'))save({...c,removed:true,body:''})},'erase'));
+ if(c.owner===me.device)label.append(btn('삭제',()=>{if(confirm('내 댓글을 삭제할까요?'))save({...c,removed:true,body:''})},'erase'));
  detail.append(label,el('p',c.body));row.append(avatar(c.author),detail);list.append(row)
  }
  if(!rows.length)list.append(el('small','첫 댓글을 남겨 보세요.'))
@@ -325,7 +361,7 @@ function render(focusId){
  drawAuthors();
  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
  const place=$('filterPlace').value,who=selected,day=$('filterDay').value;
- const posts=items.filter(x=>(!place||category(x)===place)&&(!who||x.who===who)&&(!day||x.day===day)).sort(latest),root=$('cards');root.replaceChildren();
+ const posts=items.filter(x=>(!place||category(x)===place||x.place===place)&&(!who||x.who===who)&&(!day||x.day===day)).sort(latest),root=$('cards');root.replaceChildren();
  $('count').textContent=posts.length+'개의 이야기 · 최신순';
  if(!posts.length){
  const box=el('div',null,'empty');box.append(el('p','이곳에 첫 사진을 남겨 보세요.'),btn('기록 남기기',()=>edit(null,place,who,day)));root.append(box);return}
@@ -338,7 +374,7 @@ function render(focusId){
  heart.setAttribute('aria-label','하트');mood.setAttribute('aria-label','이모티콘 선택');picker.hidden=true;
  function update(){
  const all=reactions(x),mine=all[me.name],likes=Object.keys(all).filter(k=>all[k].heart);
- heart.textContent=(mine?.heart?'♥ ':'♡ ')+likes.length;heart.title=likes.join(', ');heart.setAttribute('aria-label','하트 '+likes.length+'개');
+ heart.classList.add('love');heart.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S2 14.9 2 8.3C2 2.7 8.5 1.2 12 5.8C15.5 1.2 22 2.7 22 8.3C22 14.9 12 21 12 21Z"/></svg>';heart.append(el('span',String(likes.length)));heart.title=likes.join(', ');heart.setAttribute('aria-label','하트 '+likes.length+'개');
  heart.classList.toggle('liked',!!mine?.heart);heart.setAttribute('aria-pressed',String(!!mine?.heart));
  const moods=Object.entries(all).filter(([k,v])=>v.mood);
  mood.textContent=moods.map(([k,v])=>v.mood).join('')||'☺ ＋';mood.title=moods.map(([k,v])=>k+' '+v.mood).join(' · ')
@@ -354,15 +390,15 @@ function render(focusId){
  const caption=el('span');caption.append(el('b',x.who),el('small',x.place));signature.append(avatar(x.who),caption);
  copy.append(meta,picker);
  copy.append(el('h3',x.title),el('p',x.note),actions,comments);
- deck.append(signature,photoView(x),copy);root.append(deck);
+ deck.append(signature,photoView(x,()=>{if(!reactions(x)[me.name]?.heart)react('heart')}),copy);root.append(deck);
  if(x.id===focusId)requestAnimationFrame(()=>deck.scrollIntoView({block:'nearest'}));
  }}
 function page(id){
  if(busy)return false;
  if(dirty&&!confirm('저장하지 않은 기록을 닫을까요?'))return false;
  dirty=false;seq++;$("save").disabled=false;editing=null;preview([]);
- $('journal').hidden=id!=='home';$('editor').hidden=id!=='write';$('tools').hidden=id!=='profile';$('profile').hidden=$('new').hidden=id!=='home'
- message('');window.scrollTo(0,0);return true
+ $('journal').hidden=id!=='home';$('editor').hidden=id!=='write';$('profile').hidden=$('new').hidden=id!=='home'
+ if(id==='write')pushScreen('write');else leaveScreen('write');message('');window.scrollTo(0,0);return true
 }
 function preview(files){
  previewUrls.forEach(u=>URL.revokeObjectURL(u));previewUrls=[];photos=files;
@@ -376,7 +412,7 @@ function preview(files){
  })
 }
 function edit(x=null,place='',who='',day=null){
- if(!db||!me||(x&&!mine(x))||!page('write'))return;
+ if(!unlocked||!db||!me||(x&&!mine(x))||!page('write'))return;
  editing=x;dateTouched=!!x;$('entry').reset();$('editHeading').textContent=x?'기록 수정':'새 이야기';
  $('dateHint').textContent='처음 선택한 사진의 촬영 시각을 사용해요. 날짜와 시간은 수정할 수 있어요.';
  $('day').value=x?.day||day||calendar();$('clock').value=x?clockOf(x):hk(Date.now()).slice(11,16);
@@ -531,19 +567,65 @@ $('restore').onchange=async e=>{
 $('pickPlace').onchange=()=>{setPlace($('pickPlace').value);dirty=true;if(!$('place').hidden)$('place').focus()};
 
 $('import').onclick=()=>$('restore').click();
-$('back').onclick=$('cancel').onclick=()=>page('home');
+$('cancel').onclick=()=>page('home');
 $('new').onclick=()=>edit(null,$('filterPlace').value,selected,$('filterDay').value);
-$('profile').onclick=()=>page('profile');
+$('profile').onclick=()=>{setup();pushScreen('profile')};
 $('camera').onclick=()=>$('capture').click();$('choose').onclick=()=>$('file').click();
 $('file').onchange=$('capture').onchange=select;
 $('filterPlace').onchange=$('filterDay').onchange=()=>render();
 
 function storageError(){message('저장소를 열지 못했어요. 일반 브라우저에서 사이트 데이터 저장을 허용한 뒤 새로고침해 주세요.')}
 $('export').disabled=true;
+async function validPin(value){
+ const bytes=hex=>Uint8Array.from(hex.match(/../g),pair=>parseInt(pair,16));
+ const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(value),'PBKDF2',false,['deriveBits']);
+ const derived=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:bytes('e76114f0cec45d1cfaee57e1d31beb7d'),iterations:600000},material,256);
+ const actual=new Uint8Array(derived);
+ return bytes('6903c30fed32cf593d2f83283d4f51b48d422f2a71cec605b2925fca48a1e559').every((v,i)=>actual[i]===v)
+}
+let resetting=false,unlocked=false;
+function resetMode(on){
+ resetting=on;$('resetHint').hidden=!on;
+ $('enter').textContent=on?'비밀번호 확인 후 초기화':'입장하기';
+ $('resetDevice').textContent=on?'취소':'이 기기 기록 초기화';
+ $('gateError').textContent='';$('pin').focus()
+}
+$('gate').oncancel=e=>e.preventDefault();
+$('resetDevice').onclick=()=>resetMode(!resetting);
+$('unlock').onsubmit=async e=>{
+ e.preventDefault();if($('enter').disabled)return;
+ const pin=$('pin').value;$('pin').value='';$('enter').disabled=$('resetDevice').disabled=true;
+ try{
+ if(!await validPin(pin)){$('gateError').textContent='비밀번호가 맞지 않아요.';$('pin').focus();return}
+ if(!db)throw Error();
+ if(resetting){
+ if(!confirm('이 브라우저의 HongKong Trip 사진일기와 프로필을 모두 삭제할까요? 삭제 후에는 되돌릴 수 없어요.')){resetMode(false);return}
+ await tx('readwrite',s=>s.clear());
+ const keys=Object.keys(localStorage).filter(k=>k.startsWith('hkFace1:')||k.startsWith('hka_')||[profileKey,'hkJournalAuthorsV2','hkJournalNames','hkJournalWho','hkJournalAuthorV2'].includes(k));
+ for(const k of keys)localStorage.removeItem(k);
+ }
+ unlocked=true;$('gate').close();startProfile()
+ }catch{$('gateError').textContent='기기 저장소를 확인하고 다시 시도해 주세요.'}
+ finally{$('enter').disabled=$('resetDevice').disabled=false}
+};
+function pushScreen(screen){history.pushState({screen},'',location.href)}
+function leaveScreen(screen){if(history.state?.screen===screen)history.back()}
+history.replaceState({screen:'home'},'',location.href);
+$('viewer').onclose=()=>leaveScreen('viewer');
+window.addEventListener('popstate',()=>{
+ if(!unlocked||!me)return;
+ if($('viewer').open)$('viewer').close();
+ if($('intro').open)$('intro').close();
+ if(!$('editor').hidden&&!page('home'))pushScreen('write');
+});
+window.addEventListener('storage',e=>{if(e.key===profileKey&&unlocked){dirty=false;location.reload()}});
+$('gate').showModal();
+if(location.hash==='#reset'){resetMode(true);history.replaceState({screen:'home'},'',location.pathname+location.search)}
+
 try{
  const open=indexedDB.open('hk-family-journal',1);
  open.onupgradeneeded=()=>open.result.createObjectStore('entries',{keyPath:'id'});
- open.onsuccess=()=>{db=open.result;startProfile()};
+ open.onsuccess=()=>{db=open.result};
  open.onerror=storageError;
 }catch{storageError()}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
