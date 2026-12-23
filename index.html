@@ -45,7 +45,13 @@ header b{font:700 clamp(25px,7.8vw,34px)/1.3 "Dancing Script","Brush Script MT",
 #previews{display:flex;gap:10px;overflow-x:auto}#previews>div{position:relative;flex:0 0 42%}#previews>div:only-child{flex-basis:100%}#previews img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}#previews>div:only-child img{aspect-ratio:auto;object-fit:contain;max-height:55vh}#previews button{position:absolute;right:5px;top:5px;border:0;background:#101216cd;color:white;min-height:32px;width:32px;border-radius:50%;padding:0;font-size:21px}#previews small{position:absolute;bottom:6px;left:6px;background:#101216cd;color:white;padding:2px 8px;border-radius:10px}
 #gate{width:min(90vw,360px);padding:26px;border-radius:22px}#gate::backdrop{background:#101216}#gateTitle{font:700 36px "Dancing Script",cursive}#gate button{width:100%}#gateError,#resetHint{color:#ffa58b;font-size:14px;margin-top:10px}#resetDevice{border:none;background:transparent;color:#bbc1cb;font-size:13px;margin-top:12px}
 #authors{overflow-x:auto;scroll-snap-type:x proximity;overscroll-behavior-x:contain;gap:14px}#authors .author{flex:0 0 clamp(78px,21vw,96px);max-width:none;scroll-snap-align:start;font-size:14px}
-#authors .ring .avatar{font-size:25px}.copy .react time{font-size:16px;font-variant-numeric:tabular-nums;margin-right:8px}.copy .react button.love{display:flex;align-items:center;gap:5px;color:#eee;font-size:17px;min-height:44px}.copy .react .love.liked{color:#ff5069}.love svg{width:28px;height:28px}.love path{stroke:currentColor;stroke-width:1.8;fill:transparent;stroke-linejoin:round}.love.liked path{fill:currentColor}.photoFrame img{touch-action:manipulation;-webkit-user-select:none;user-select:none}.burst{position:absolute;pointer-events:none;color:white;left:50%;top:50%;font-size:88px;line-height:1;filter:drop-shadow(0 2px 12px #0005);animation:pulseHeart .7s both}@keyframes pulseHeart{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}28%,58%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.16)}}
+#authors .ring .avatar{font-size:25px}.copy .react time{font-size:16px;font-variant-numeric:tabular-nums;margin-right:8px}.copy .react button.love{display:flex;align-items:center;gap:5px;color:#eee;font-size:17px;min-height:44px}.copy .react .love.liked{color:#ff5069}.copy .react{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin:2px 0 6px}
+.copy .react button,.copy .react button.love{display:inline-flex;align-items:center;justify-content:flex-start;padding:0 3px;min-height:44px;line-height:1;font-size:18px;color:#e7e9ed}
+.copy .react button.love{font-size:15px;padding-left:0;flex-shrink:0}
+.copy .react button:nth-child(2){min-width:34px;max-width:45%;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.copy .react svg{width:23px;height:23px;flex:none;display:block}
+.copy .react time{margin:0 0 0 auto;text-align:right;white-space:nowrap;flex:none;font-size:clamp(13px,3.8vw,16px);font-variant-numeric:tabular-nums}
+@media(max-width:340px){.copy .react{gap:3px}.copy .react svg{width:21px;height:21px}}.love path{stroke:currentColor;stroke-width:1.8;fill:transparent;stroke-linejoin:round}.love.liked path{fill:currentColor}.photoFrame img{touch-action:manipulation;-webkit-user-select:none;user-select:none}.burst{position:absolute;pointer-events:none;color:white;left:50%;top:50%;font-size:88px;line-height:1;filter:drop-shadow(0 2px 12px #0005);animation:pulseHeart .7s both}@keyframes pulseHeart{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}28%,58%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.16)}}
 </style></head><body><main>
 <dialog id="gate" aria-labelledby="gateTitle"><form id="unlock">
 <div class="eyebrow">PRIVATE JOURNAL</div><h2 id="gateTitle">HongKong Trip</h2>
@@ -60,7 +66,7 @@ header b{font:700 clamp(25px,7.8vw,34px)/1.3 "Dancing Script","Brush Script MT",
 <button type="button" id="pickAvatar" aria-label="프로필 사진 선택"></button>
 <input type="file" accept="image/*" id="avatarFile" hidden>
 <button type="button" id="removeAvatar" hidden>사진 지우기</button>
-<label for="authorName">작가 이름</label><input id="authorName" required maxlength="24" placeholder="이름을 입력해 주세요" autocomplete="off">
+<label for="authorName">이름</label><input id="authorName" required maxlength="24" placeholder="이름을 입력해 주세요" autocomplete="off">
 <p class="sub" id="hint"></p><p id="introError" role="alert"></p>
 <div class="line mt"><button id="skip" type="button" hidden>취소</button><button class="primary" id="apply">시작하기</button></div>
 </form></dialog>
@@ -185,7 +191,7 @@ function renameOwn(row,old,name){
 $('setup').onsubmit=async e=>{
  e.preventDefault();if($('apply').disabled||!unlocked)return;
  const name=$('authorName').value.trim();
- if(!validName(name))return $('introError').textContent='작가 이름을 입력해 주세요.';
+ if(!validName(name))return $('introError').textContent='이름을 입력해 주세요.';
  const first=!me,rename=me&&me.name!==name;
  if(rename&&items.some(x=>x.who===name&&!mine(x)))return $('introError').textContent='다른 작가가 쓰는 이름이에요.';
  const oldProfile=read(profileKey),prevPhoto=read(faceKey(name));
@@ -377,7 +383,8 @@ function render(focusId){
  heart.classList.add('love');heart.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S2 14.9 2 8.3C2 2.7 8.5 1.2 12 5.8C15.5 1.2 22 2.7 22 8.3C22 14.9 12 21 12 21Z"/></svg>';heart.append(el('span',String(likes.length)));heart.title=likes.join(', ');heart.setAttribute('aria-label','하트 '+likes.length+'개');
  heart.classList.toggle('liked',!!mine?.heart);heart.setAttribute('aria-pressed',String(!!mine?.heart));
  const moods=Object.entries(all).filter(([k,v])=>v.mood);
- mood.textContent=moods.map(([k,v])=>v.mood).join('')||'☺ ＋';mood.title=moods.map(([k,v])=>k+' '+v.mood).join(' · ')
+ mood.textContent=moods.map(([k,v])=>v.mood).join('');
+ if(!moods.length)mood.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M8 14.3Q12 19.2 16 14.3M8.5 9.5v.5M15.5 9.5v.5"/></svg>';mood.title=moods.map(([k,v])=>k+' '+v.mood).join(' · ')
  }
  async function react(key,v){
  if(busy)return;busy=true;
@@ -385,7 +392,7 @@ function render(focusId){
  Object.assign(x,await putPhoto(changed));picker.hidden=true;update();message('')}
  catch{message('반응을 저장하지 못했어요.')}finally{busy=false}}
  for(const emoji of [...icons,'지우기'])picker.append(btn(emoji,()=>react('mood',emoji==='지우기'?'':emoji)));
- meta.append(el('time',x.day+' '+clockOf(x)),heart,mood);update();
+ meta.append(heart,mood,el('time',x.day+' '+clockOf(x)));update();
  const signature=btn('',()=>{filterAuthor(x.who);window.scrollTo(0,0)},'byline');
  const caption=el('span');caption.append(el('b',x.who),el('small',x.place));signature.append(avatar(x.who),caption);
  copy.append(meta,picker);
