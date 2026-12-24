@@ -543,7 +543,7 @@ async function requestHK(path,method='GET',data,auth=true,retry=true){
 $('leaveHK').onclick=async()=>{
  if(busy||!confirm('이 브라우저에서 로그아웃할까요?'))return;
  if(read(pushOwner)===sessionHK?.uid)await stopPush().catch(()=>{});
- const old=sessionHK;localStorage.removeItem(sessionKey);sessionHK=null;
+ const old=sessionHK;localStorage.removeItem(sessionKey);sessionHK=null;await dropPhotoCache(old?.uid);
  if(old)fetch(baseHK+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:publicHK,Authorization:'Bearer '+old.access_token},keepalive:true}).catch(()=>{});
  location.reload()
 };
@@ -560,7 +560,7 @@ async function publishHK(x,remove=false){
  const match=old&&path+'&revision=eq.'+old.revision;
  if(remove){
  if(old){if(!(await requestHK(match,'DELETE')).length)throw Error();await cleanupHK(old.photo_keys)}
- feedRows=feedRows.filter(r=>r.id!==x.id);localStorage.removeItem(syncKey(x));return
+ feedRows=feedRows.filter(r=>r.id!==x.id);syncPhotoCache(feedRows);localStorage.removeItem(syncKey(x));return
  }
  const keys=[];
  try{
@@ -617,7 +617,7 @@ async function refresh(focusId,online=true){
  try{
  const [rows,authors]=await Promise.all([loadRows(),requestHK('/rest/v1/rpc/hk_feed_authors','POST',{}).catch(()=>authorList)]);
  if(serial!==feedSeq)return;
- feedRows=rows;authorList=authors
+ feedRows=rows;authorList=authors;syncPhotoCache(rows)
  }catch{failure=true}
  }
  const local=await tx('readonly',s=>s.getAll());
@@ -648,10 +648,75 @@ async function refresh(focusId,online=true){
  if(failure)message('새 사진을 불러오지 못했어요. 위에서 아래로 당겨 다시 시도해 주세요.');
  return !failure
 }
+// Shared photos have immutable object paths. Only reuse objects listed by the authenticated feed.
+const photoLimit=256*1024*1024,photoLoads=new Map();
+let albumCache=null;
+function syncPhotoCache(rows){
+ if(!sessionHK||!('caches' in window))return;
+ const uid=sessionHK.uid;
+ if(!albumCache||albumCache.uid!==uid){
+  albumCache={uid,name:'hk-private-photos-v1-'+uid,allowed:new Set(),queue:Promise.resolve(),entries:new Map(),bytes:0};
+ }
+ const state=albumCache;
+ state.allowed=new Set(rows.flatMap(row=>row.photo_keys));
+ state.queue=state.queue.then(async()=>{
+  if(state!==albumCache)return;
+  const cache=state.cache=await caches.open(state.name);
+  const keys=await cache.keys();
+  state.entries.clear();state.bytes=0;
+  for(const req of keys){
+   const u=new URL(req.url),key=u.pathname.slice(1),size=Number(u.searchParams.get('bytes'));
+   if(!state.allowed.has(key)||!Number.isSafeInteger(size)||size<=0){
+    await cache.delete(req);continue
+   }
+   state.entries.set(key,{url:req.url,size});state.bytes+=size
+  }
+ }).catch(()=>{state.cache=null})
+}
+async function dropPhotoCache(uid){
+ albumCache=null;photoLoads.clear();
+ if(uid&&'caches' in window)try{await caches.delete('hk-private-photos-v1-'+uid)}catch{}
+}
+async function storedPhoto(state,key){
+ await state.queue;
+ if(state!==albumCache||!state.allowed.has(key)||sessionHK?.uid!==state.uid)throw Error('Photo unavailable');
+ const hit=state.entries.get(key);
+ if(hit&&state.cache){
+  try{
+   const response=await state.cache.match(hit.url);
+   if(response){
+    const file=await response.blob();
+    if(file.size===hit.size&&state===albumCache&&state.allowed.has(key))return file
+   }
+  }catch{}
+ }
+ const file=await requestHK('/storage/v1/object/authenticated/hk-trip-private/'+key);
+ if(state!==albumCache||sessionHK?.uid!==state.uid||!state.allowed.has(key))throw Error('Photo unavailable');
+ if(state.cache&&file.size>0&&file.size<=photoLimit){
+  state.queue=state.queue.then(async()=>{
+   if(state!==albumCache||!state.allowed.has(key)||!state.cache)return;
+   const prev=state.entries.get(key);
+   if(prev){state.bytes-=prev.size;state.entries.delete(key)}
+   while(state.bytes+file.size>photoLimit&&state.entries.size){
+    const [old,info]=state.entries.entries().next().value;
+    await state.cache.delete(info.url);state.entries.delete(old);state.bytes-=info.size
+   }
+   const url='https://hk-photo.invalid/'+key+'?bytes='+file.size;
+   await state.cache.put(url,new Response(file,{headers:{'Content-Type':file.type}}));
+   state.entries.set(key,{url,size:file.size});state.bytes+=file.size
+  }).catch(()=>{});
+  await state.queue
+ }
+ return file
+}
 async function readImage(f){
  if(f instanceof Blob)return f;
  if(!/^[a-f0-9-]{36}\/[a-f0-9-]{36}\/[a-f0-9-]{36}$/.test(f.key))throw Error();
- return requestHK('/storage/v1/object/authenticated/hk-trip-private/'+f.key)
+ const state=albumCache;
+ if(!state)return requestHK('/storage/v1/object/authenticated/hk-trip-private/'+f.key);
+ const id=state.uid+'/'+f.key;
+ if(!photoLoads.has(id))photoLoads.set(id,storedPhoto(state,f.key).finally(()=>photoLoads.delete(id)));
+ return photoLoads.get(id)
 }
 async function editRecord(x){
  if(!x.remote)return edit(x);
