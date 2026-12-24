@@ -1,6 +1,6 @@
 var SW_URL = new URL(self.location.href);
 var BASE = new URL("./", SW_URL).href;          /* .../hongkong-trip/ */
-var CACHE = "hka-v2";
+var CACHE = "hka-v3";
 var CORE = [
   BASE,
   BASE + "index.html",
@@ -30,7 +30,7 @@ self.addEventListener("activate", function (event) {
       .keys()
       .then(function (keys) {
         return Promise.all(
-          keys.map(function (k) { return k !== "hka-v1" ? null : caches.delete(k); })
+          keys.map(function (k) { return !["hka-v1","hka-v2"].includes(k) ? null : caches.delete(k); })
         );
       })
       .then(function () { return self.clients.claim(); })
@@ -112,16 +112,16 @@ self.addEventListener("fetch", function (event) {
 self.addEventListener('push',event=>{
  let data={};try{data=event.data.json()}catch{}
  const valid=/^[a-f0-9-]{36}$/.test(data.post);
- const body=({heart:'내 이야기에 하트가 달렸어요.',comment:'내 이야기에 댓글이 달렸어요.',post:'새로운 여행 이야기가 올라왔어요.'})[data.kind]||'새 소식이 있어요.';
- event.waitUntil(self.registration.showNotification('HongKong Trip',{body,icon:BASE+'assets/hk-192.png',data:{post:valid?data.post:''}}))
+ const body=({reply:'내 댓글에 답글이 달렸어요.',heart:'내 이야기에 하트가 달렸어요.',comment:'내 이야기에 댓글이 달렸어요.',post:'새로운 여행 이야기가 올라왔어요.'})[data.kind]||'새 소식이 있어요.';
+ event.waitUntil(self.registration.showNotification('HongKong Trip',{body,icon:BASE+'assets/hk-192.png',data:{post:valid?data.post:'',thread:['comment','reply'].includes(data.kind)}}))
 });
 self.addEventListener('notificationclick',event=>{
  event.notification.close();
- const post=event.notification.data?.post||'';
+ const post=event.notification.data?.post||'',thread=!!event.notification.data?.thread;
  event.waitUntil((async()=>{
  const tabs=await clients.matchAll({type:'window',includeUncontrolled:true});
  const tab=tabs.find(t=>t.url.startsWith(BASE));
- if(tab){await tab.focus();tab.postMessage({type:'OPEN_POST',post});return}
- await clients.openWindow(BASE+'?post='+encodeURIComponent(post))
+ if(tab){await tab.focus();tab.postMessage({type:'OPEN_POST',post,thread});return}
+ await clients.openWindow(BASE+'?post='+encodeURIComponent(post)+(thread?'&thread=1':''))
  })())
 });
