@@ -1123,11 +1123,16 @@ window.addEventListener('popstate',()=>{
  if(!$('editor').hidden&&!page('home'))pushScreen('write');
 });
 window.addEventListener('storage',e=>{if((e.key===profileKey||e.key===sessionKey&&!e.newValue)&&unlocked){dirty=false;location.reload()}});
-const splashDelay=new Promise(resolve=>setTimeout(resolve,3000));
+const splashDelay=new Promise(resolve=>setTimeout(resolve,2000));
 async function boot(storageFailed=false){
  if(!storageFailed)await autoLogin();
  await splashDelay;
- $('splash').hidden=true;
+ const splash=$('splash');
+ if(splash.animate&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+ const fade=splash.animate([{opacity:1},{opacity:0}],{duration:450,easing:'ease-in-out',fill:'forwards'});
+ await fade.finished.catch(()=>{})
+ }
+ splash.hidden=true;
  if(storageFailed){storageError();return}
  if(!unlocked)$('gate').showModal()
 }
