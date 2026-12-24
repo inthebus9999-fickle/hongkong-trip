@@ -649,7 +649,7 @@ async function refresh(focusId,online=true){
  return !failure
 }
 // Shared photos have immutable object paths. Only reuse objects listed by the authenticated feed.
-const photoLimit=256*1024*1024,photoLoads=new Map();
+const photoLimit=1024*1024*1024,photoLoads=new Map();
 let albumCache=null;
 function syncPhotoCache(rows){
  if(!sessionHK||!('caches' in window))return;
