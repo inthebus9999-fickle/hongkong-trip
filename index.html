@@ -150,6 +150,9 @@ html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}
 .commentLine.nested{margin-left:38px;padding-left:10px;border-left:2px solid #303541}
 .replyContext{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:12px;background:#1e2430;font-size:13px;overflow-wrap:anywhere}
 .composer textarea{min-width:0}
+.filters{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.35fr);gap:7px}
+.filters select{min-width:0;max-width:100%;text-overflow:ellipsis}
+@media(max-width:410px){.filters{gap:5px}.filters select{font-size:12px;padding:5px 4px}}
 </style></head><body><div id="splash" role="status">hongkong trip</div><div id="appViewport"><div id="appScroll" tabindex="0" role="region" aria-label="여행 기록"><main>
 <dialog id="gate" aria-labelledby="gateTitle"><form id="unlock">
 <div class="eyebrow">PRIVATE JOURNAL</div><h2 id="gateTitle">HongKong Trip</h2>
@@ -174,9 +177,9 @@ html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}
 <div id="pull" role="status" aria-label="새로고침 중" hidden>loading</div><div id="journal"><aside hidden id="welcomePush"><b>여행 소식을 알림으로 받을까요?</b><p id="alertTip" role="status">새 글과 내 글의 댓글·하트, 내 댓글의 답글을 알려드려요. 앱 설치는 오른쪽 위 프로필에서 할 수 있어요.</p><button id="allowBtn" type="button" class="primary">알림 켜기</button><button id="laterBtn" type="button">나중에</button></aside>
 <div id="authors" role="group" aria-label="작가별 사진 보기"></div>
 <div class="controls">
-<div class="filters"><select id="filterPlace" aria-label="장소별"></select><select id="filterDay" aria-label="날짜별"></select></div><small id="count"></small>
+<div class="filters"><select id="filterPlace" aria-label="장소별"></select><select id="filterDay" aria-label="날짜별"></select><select id="filterReaction" aria-label="내 반응별"><option value="">모든 항목</option><option value="heart">좋아요</option><option value="mood">이모티콘</option><option value="both">좋아요 + 이모티콘</option></select></div><small id="count"></small>
 </div>
-<div id="cards"></div><div id="filteredEmpty" class="empty" hidden><p>이곳에 첫 사진을 남겨 보세요.</p></div>
+<div id="cards"></div><div id="filteredEmpty" class="empty" hidden><p id="filteredEmptyText">이곳에 첫 사진을 남겨 보세요.</p></div>
 
 </div>
 <div id="editor" class="narrow" hidden>
@@ -468,7 +471,7 @@ function openAlert(){
  if(!postTarget||!unlocked||dirty||busy||!$('editor').hidden||$('intro').open||$('viewer').open)return;
  const id=postTarget;postTarget=null;
  if(!/^[a-f0-9-]{36}$/.test(id)){refresh().catch(storageError);return}
- selected='';$('filterPlace').value='';$('filterDay').value='';
+ selected='';$('filterPlace').value='';$('filterDay').value='';$('filterReaction').value='';
  history.replaceState({screen:'home'},'',location.pathname);
  refresh(id).then(()=>{if(!items.some(x=>x.id===id))message('이 게시글을 찾을 수 없어요.')}).catch(storageError)
 }
@@ -925,19 +928,27 @@ function stopFilter(){
  filterTicket++;clearTimeout(filterTimer);
  if(!refreshing)$('pull').hidden=true
 }
-function matchesFilter(x,place,day){
- return (!place||category(x)===place||x.place===place)&&(!selected||x.who===selected)&&(!day||x.day===day)
+function matchesFilter(x,place,day,mode){
+ if((place&&category(x)!==place&&x.place!==place)||(selected&&x.who!==selected)||(day&&x.day!==day))return false;
+ if(!mode)return true;
+ const mine=me?.name?reactions(x)[me.name]:null;
+ const heart=!!mine?.heart,mood=!!mine?.mood;
+ return mode==='heart'?heart:mode==='mood'?mood:mode==='both'?heart&&mood:false
+}
+function currentFilterList(){
+ const place=$('filterPlace').value,day=$('filterDay').value,mode=$('filterReaction').value;
+ return cards.filter(c=>matchesFilter(c.x,place,day,mode))
 }
 function showFiltered(list){
  const visible=new Set(list);
  for(const card of cards)card.deck.hidden=!visible.has(card);
  $('count').textContent=list.length+'개의 이야기 · 최신순';
- $('filteredEmpty').hidden=!!list.length
+ $('filteredEmpty').hidden=!!list.length;
+ $('filteredEmptyText').textContent=$('filterReaction').value?'선택한 반응의 사진이 없어요.':'이곳에 첫 사진을 남겨 보세요.'
 }
 async function filterFeed(){
  stopFilter();
- const ticket=filterTicket,place=$('filterPlace').value,day=$('filterDay').value;
- const list=cards.filter(c=>matchesFilter(c.x,place,day));
+ const ticket=filterTicket,list=currentFilterList();
  if(list.length){
  filterTimer=setTimeout(()=>{if(ticket===filterTicket)$('pull').hidden=false},260);
  let limit;
@@ -979,7 +990,6 @@ function render(focusId){
  drawAuthors();
  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
  const root=$('cards');root.replaceChildren();
- const place=$('filterPlace').value,day=$('filterDay').value;
  for(const x of items){
  const deck=el('div',null,'deck'),copy=el('div',null,'copy');
  const actions=el('div',null,'row');const comments=commentsFor(x,actions);if(mine(x))actions.append(btn('수정',()=>editRecord(x)),btn('삭제',async()=>{
@@ -1020,7 +1030,7 @@ function render(focusId){
  const result=await requestHK('/rest/v1/rpc/hk_react','POST',{p:x.id,mode:key,val:String(own[key])});
  Object.assign(own,result);
  own.synced=true;Object.assign(x,changed)
- }else if(x.remote){saveExtras(changed);Object.assign(x,changed)}else Object.assign(x,await putPhoto(changed));if(key==='mood')$('emojiSheet').close();update();message('')}
+ }else if(x.remote){saveExtras(changed);Object.assign(x,changed)}else Object.assign(x,await putPhoto(changed));if(key==='mood')$('emojiSheet').close();update();if($('filterReaction').value){stopFilter();showFiltered(currentFilterList())}message('')}
  catch{if(key==='mood')$('emojiStatus').textContent='저장하지 못했어요. 다시 선택해 주세요.';else message('반응을 저장하지 못했어요.')}finally{busy=false}}
  meta.append(heartGroup,moodGroup,el('time',x.day+' '+clockOf(x)));update();
  const signature=btn('',()=>{filterAuthor(x.who);$('appScroll').scrollTop=0},'byline');
@@ -1035,7 +1045,7 @@ function render(focusId){
  requestAnimationFrame(()=>(thread?comments:deck).scrollIntoView({block:'start'}))
  }
  }
- showFiltered(cards.filter(c=>matchesFilter(c.x,place,day)))
+ showFiltered(currentFilterList())
 }
 function page(id){
  if(busy)return false;
@@ -1127,7 +1137,7 @@ $('entry').onsubmit=async e=>{
  busy=true;
  try{
  if(!editing&&sessionHK)x.sharedBy=sessionHK.uid; if(editing&&editing.version===read(syncKey(x)))delete x.baseRevision;if(editing?.fromRemote){delete x.fromRemote;x.baseRevision=editing.version;await tx('readwrite',s=>s.put(x))}else if(editing)await putPhoto(x);else await tx('readwrite',s=>s.add(x));
- $('filterPlace').value='';selected='';$('filterDay').value='';await refresh(x.id,false);busy=false;dirty=false;page('home');if(x.sharedBy)await sendHK(x);
+ $('filterPlace').value='';selected='';$('filterDay').value='';$('filterReaction').value='';await refresh(x.id,false);busy=false;dirty=false;page('home');if(x.sharedBy)await sendHK(x);
  }catch{message('저장하지 못했어요. 기기 저장 공간과 브라우저 권한을 확인해 주세요.')}finally{busy=false}
 };
 function reactions(x){
@@ -1149,7 +1159,7 @@ $('new').onclick=()=>edit(null,$('filterPlace').value,selected,$('filterDay').va
 $('profile').onclick=()=>{setup();pushScreen('profile')};
 $('camera').onclick=()=>$('capture').click();$('choose').onclick=()=>$('file').click();
 $('file').onchange=$('capture').onchange=select;
-$('filterPlace').onchange=$('filterDay').onchange=filterFeed;
+$('filterPlace').onchange=$('filterDay').onchange=$('filterReaction').onchange=filterFeed;
 
 function storageError(){message('저장소를 열지 못했어요. 일반 브라우저에서 사이트 데이터 저장을 허용한 뒤 새로고침해 주세요.')}
 
