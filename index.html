@@ -59,7 +59,8 @@ header b,#pull{font:700 clamp(25px,7.8vw,34px)/1.3 "Dancing Script","Brush Scrip
 #authors .ring .avatar{font-size:25px}.copy .react time{font-size:16px;font-variant-numeric:tabular-nums;margin-right:8px}.copy .react button.love{display:flex;align-items:center;gap:5px;color:#eee;font-size:17px;min-height:44px}.copy .react .love.liked{color:#ff5069}.copy .react{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin:2px 0 6px}
 .copy .react button,.copy .react button.love{display:inline-flex;align-items:center;justify-content:flex-start;padding:0 3px;min-height:44px;line-height:1;font-size:18px;color:#e7e9ed}
 .copy .react button.love{font-size:15px;padding-left:0;flex-shrink:0}
-.copy .react button:nth-child(2){min-width:34px;max-width:45%;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.copy .react{flex-wrap:wrap;row-gap:0}.copy .react .heartGroup,.copy .react .moodGroup{display:flex;align-items:center;gap:0;flex-wrap:wrap;min-width:0;max-width:100%}.copy .react .heartGroup{flex-shrink:0}.copy .react button.reactionCount{font-size:15px;padding:0 5px;min-width:22px}.copy .react button.reactionEmoji{font-size:20px;padding:0 4px;min-width:30px;justify-content:center}.copy .react button.moodPicker{min-width:34px;justify-content:center}.copy .react button.reactionEmoji:focus-visible,.copy .react button.reactionCount:focus-visible{outline:2px solid #a8caff;outline-offset:-2px}
+#reactionNames{position:fixed;z-index:1100;max-width:calc(100vw - 20px);width:max-content;box-sizing:border-box;line-height:1.5;font-size:14px;font-weight:650;color:#fff;background:#292e38;border:1px solid #484e5a;border-radius:12px;padding:7px 12px;box-shadow:0 5px 20px #0009;overflow-wrap:anywhere;pointer-events:none;text-align:center}
 .copy .react svg{width:23px;height:23px;flex:none;display:block}
 .copy .react time{margin:0 0 0 auto;text-align:right;white-space:nowrap;flex:none;font-size:clamp(13px,3.8vw,16px);font-variant-numeric:tabular-nums}
 @media(max-width:340px){.copy .react{gap:3px}.copy .react svg{width:21px;height:21px}}.love path{stroke:currentColor;stroke-width:1.8;fill:transparent;stroke-linejoin:round}.love.liked path{fill:currentColor}.photoFrame img{touch-action:manipulation;-webkit-user-select:none;user-select:none}
@@ -947,8 +948,33 @@ async function filterFeed(){
  if(ticket!==filterTicket)return;
  stopFilter();showFiltered(list)
 }
+let reactionAnchor=null;
+function hideReactionNames(){
+ const tip=$('reactionNames');if(tip)tip.hidden=true;reactionAnchor=null
+}
+function showReactionNames(target){
+ const names=target.dataset.reactionNames;if(!names)return;
+ let tip=$('reactionNames');
+ if(!tip){tip=el('div');tip.id='reactionNames';tip.setAttribute('role','tooltip');document.body.append(tip)}
+ reactionAnchor=target;tip.textContent=names;tip.hidden=false;
+ const rect=target.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight;
+ const left=Math.max(10,Math.min(vw-w-10,rect.left+rect.width/2-w/2));
+ const top=rect.top-h-8>=8?rect.top-h-8:Math.max(8,Math.min(vh-h-8,rect.bottom+8));
+ tip.style.left=left+'px';tip.style.top=top+'px'
+}
+function bindReactionNames(target,inspect=false){
+ target.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')showReactionNames(target)});
+ target.addEventListener('pointerleave',()=>{if(reactionAnchor===target)hideReactionNames()});
+ target.addEventListener('focus',()=>{if(target.matches(':focus-visible'))showReactionNames(target)});
+ target.addEventListener('blur',()=>{if(reactionAnchor===target)hideReactionNames()});
+ if(inspect)target.onclick=()=>showReactionNames(target)
+}
+document.addEventListener('pointerdown',e=>{if(reactionAnchor&&!reactionAnchor.contains(e.target))hideReactionNames()},{passive:true});
+document.addEventListener('scroll',hideReactionNames,true);
+window.addEventListener('resize',hideReactionNames);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideReactionNames()});
 function render(focusId){
- stopFilter();cards=[];
+ hideReactionNames();stopFilter();cards=[];
  observers.forEach(o=>o.disconnect());observers=[];
  drawAuthors();
  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
@@ -959,9 +985,9 @@ function render(focusId){
  const actions=el('div',null,'row');const comments=commentsFor(x,actions);if(mine(x))actions.append(btn('수정',()=>editRecord(x)),btn('삭제',async()=>{
  if(!mine(x)||!confirm('「'+x.title+'」 기록과 사진 '+imagesOf(x).length+'장을 '+(x.sharedBy?'서버와 이 기기에서':'이 기기에서')+' 삭제할까요?'))return;
  if(busy)return;busy=true;try{if(x.sharedBy)await publishHK(x,true);await tx('readwrite',s=>s.delete(x.id));await refresh();message('삭제했어요.')}catch{message('삭제하지 못했어요. 공유 연결을 확인해 주세요.')}finally{busy=false}},'danger'));
- const meta=el('div',null,'react'),heart=btn('',()=>react('heart')),mood=btn('',()=>{
+ const meta=el('div',null,'react'),heartGroup=el('div',null,'heartGroup'),moodGroup=el('div',null,'moodGroup'),heart=btn('',()=>react('heart')),heartCount=btn('0',()=>{},'reactionCount'),mood=btn('',()=>{
  if(busy)return;
- const sheet=$('emojiSheet'),current=reactions(x)[me.name]?.mood;
+ hideReactionNames();const sheet=$('emojiSheet'),current=reactions(x)[me.name]?.mood;
  $('emojiStatus').textContent='';
  const choose=v=>react('mood',v);
  $('emojiChoices').replaceChildren(...icons.map(icon=>{
@@ -970,15 +996,21 @@ function render(focusId){
  $('emojiClear').onclick=()=>choose('');
  $('emojiClose').onclick=()=>sheet.close();
  sheet.showModal()
- });
- heart.setAttribute('aria-label','하트');mood.setAttribute('aria-label','이모티콘 선택');
+ },'moodPicker');
+ heart.setAttribute('aria-label','하트 누르기');mood.setAttribute('aria-label','이모티콘 추가 또는 변경');mood.title='이모티콘 추가 또는 변경';
+ mood.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M8 14.3Q12 19.2 16 14.3M8.5 9.5v.5M15.5 9.5v.5"/></svg>';
+ bindReactionNames(heart);bindReactionNames(heartCount,true);heartGroup.append(heart,heartCount);
  function update(){
+ hideReactionNames();
  const all=reactions(x),mine=all[me.name],likes=Object.keys(all).filter(k=>all[k].heart);
- heart.classList.add('love');heart.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S2 14.9 2 8.3C2 2.7 8.5 1.2 12 5.8C15.5 1.2 22 2.7 22 8.3C22 14.9 12 21 12 21Z"/></svg>';heart.append(el('span',String(likes.length)));heart.title=likes.join(', ');heart.setAttribute('aria-label','하트 '+likes.length+'개');
+ heart.classList.add('love');heart.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S2 14.9 2 8.3C2 2.7 8.5 1.2 12 5.8C15.5 1.2 22 2.7 22 8.3C22 14.9 12 21 12 21Z"/></svg>';
+ heartCount.textContent=String(likes.length);heartCount.setAttribute('aria-label','하트 '+likes.length+'개, 누른 사람 보기');
+ heart.dataset.reactionNames=heartCount.dataset.reactionNames=likes.length?likes.join(', '):'아직 하트가 없어요.';
  heart.classList.toggle('liked',!!mine?.heart);heart.setAttribute('aria-pressed',String(!!mine?.heart));
  const moods=Object.entries(all).filter(([k,v])=>v.mood).sort(([a],[b])=>Number(b===me.name)-Number(a===me.name));
- mood.textContent=moods.map(([k,v])=>v.mood).join('');
- if(!moods.length)mood.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><path d="M8 14.3Q12 19.2 16 14.3M8.5 9.5v.5M15.5 9.5v.5"/></svg>';mood.title=moods.map(([k,v])=>k+' '+v.mood).join(' · ')
+ moodGroup.replaceChildren(...moods.map(([name,v])=>{
+ const icon=btn(v.mood,()=>{},'reactionEmoji');icon.dataset.reactionNames=name;icon.setAttribute('aria-label',v.mood+' '+name+'님의 반응');bindReactionNames(icon,true);return icon
+ }),mood)
  }
  async function react(key,v){
  if(busy)return;busy=true;
@@ -990,7 +1022,7 @@ function render(focusId){
  own.synced=true;Object.assign(x,changed)
  }else if(x.remote){saveExtras(changed);Object.assign(x,changed)}else Object.assign(x,await putPhoto(changed));if(key==='mood')$('emojiSheet').close();update();message('')}
  catch{if(key==='mood')$('emojiStatus').textContent='저장하지 못했어요. 다시 선택해 주세요.';else message('반응을 저장하지 못했어요.')}finally{busy=false}}
- meta.append(heart,mood,el('time',x.day+' '+clockOf(x)));update();
+ meta.append(heartGroup,moodGroup,el('time',x.day+' '+clockOf(x)));update();
  const signature=btn('',()=>{filterAuthor(x.who);$('appScroll').scrollTop=0},'byline');
  const caption=el('span');caption.append(el('b',x.who),el('small',x.place));signature.append(avatar(x.who),caption);
  copy.append(meta);
