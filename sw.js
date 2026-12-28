@@ -109,19 +109,57 @@ self.addEventListener("fetch", function (event) {
   );
 });
 
-self.addEventListener('push',event=>{
- let data={};try{data=event.data.json()}catch{}
+// One visible notification per device. The active notification is the counter,
+// so opening or dismissing it resets the next notification to one.
+const ALBUM_ALERT_TAG='hongkong-trip-inbox';
+let alertQueue=Promise.resolve();
+function albumAlerts(){
+ return self.registration.getNotifications().then(list=>list.filter(n=>n.tag===ALBUM_ALERT_TAG||n.title==='HongKong Trip'))
+}
+function alertCount(list){
+ return list.reduce((total,n)=>total+(n.tag===ALBUM_ALERT_TAG&&Number.isSafeInteger(n.data?.count)&&n.data.count>0?n.data.count:1),0)
+}
+async function updateAppBadge(count){
+ try{
+  if(count>0&&typeof self.navigator?.setAppBadge==='function')await self.navigator.setAppBadge(count);
+  if(count===0&&typeof self.navigator?.clearAppBadge==='function')await self.navigator.clearAppBadge()
+ }catch{}
+}
+async function showGroupedAlert(data){
+ const previous=await albumAlerts(),count=alertCount(previous)+1;
  const valid=/^[a-f0-9-]{36}$/.test(data.post);
- const body=({reply:'내 댓글에 답글이 달렸어요.',heart:'내 이야기에 하트가 달렸어요.',comment:'내 이야기에 댓글이 달렸어요.',post:'새로운 여행 이야기가 올라왔어요.'})[data.kind]||'새 소식이 있어요.';
- event.waitUntil(self.registration.showNotification('HongKong Trip',{body,icon:BASE+'assets/hk-192.png',data:{post:valid?data.post:'',thread:['comment','reply'].includes(data.kind)}}))
+ await self.registration.showNotification('HongKong Trip',{
+  body:'새 알림 '+count+'개',
+  tag:ALBUM_ALERT_TAG,
+  renotify:false,
+  silent:previous.length>0,
+  icon:BASE+'assets/hk-192.png',
+  data:{count,post:valid?data.post:'',thread:['comment','reply'].includes(data.kind)}
+ });
+ // Clean up any old, untagged HongKong Trip notifications after replacement succeeds.
+ for(const n of previous)if(n.tag!==ALBUM_ALERT_TAG)n.close();
+ await updateAppBadge(count)
+}
+self.addEventListener('push',event=>{
+ let data={};try{data=event.data.json()||{}}catch{}
+ // Serialize overlapping pushes so a rapid burst cannot drop increments.
+ alertQueue=alertQueue.catch(()=>{}).then(()=>showGroupedAlert(data));
+ event.waitUntil(alertQueue)
+});
+self.addEventListener('notificationclose',event=>{
+ if(event.notification.tag!==ALBUM_ALERT_TAG&&event.notification.title!=='HongKong Trip')return;
+ event.waitUntil(alertQueue.catch(()=>{}).then(albumAlerts).then(list=>updateAppBadge(alertCount(list))))
 });
 self.addEventListener('notificationclick',event=>{
  event.notification.close();
  const post=event.notification.data?.post||'',thread=!!event.notification.data?.thread;
- event.waitUntil((async()=>{
+ event.waitUntil(Promise.all([
+ alertQueue.catch(()=>{}).then(albumAlerts).then(list=>updateAppBadge(alertCount(list))),
+ (async()=>{
  const tabs=await clients.matchAll({type:'window',includeUncontrolled:true});
  const tab=tabs.find(t=>t.url.startsWith(BASE));
  if(tab){await tab.focus();tab.postMessage({type:'OPEN_POST',post,thread});return}
  await clients.openWindow(BASE+'?post='+encodeURIComponent(post)+(thread?'&thread=1':''))
- })())
+ })()
+ ]))
 });
