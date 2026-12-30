@@ -233,9 +233,10 @@ function legacyPlace(p){return defaults.includes(p)?p:null}
 function latest(a,b){return b.day.localeCompare(a.day)||clockOf(b).localeCompare(clockOf(a))||b.time-a.time}
 const directPlace='직접 입력';
 let placeNames=[],placeRun=0;
-function placesFrom(rows){
+function placesFrom(rows,editor=false){
+ const used=new Set(rows.map(x=>x.place?.trim()));
  const extras=unique(rows.map(x=>x.place?.trim()).filter(n=>n&&!defaults.includes(n)&&n!=='장소 선택'));
- return [...defaults.slice(0,-1),...extras.sort((a,b)=>a.localeCompare(b,'ko-KR',{numeric:true})),directPlace]
+ return [...defaults.slice(0,-1).filter(n=>used.has(n)),...extras.sort((a,b)=>a.localeCompare(b,'ko-KR',{numeric:true})),...(editor?[directPlace]:[])]
 }
 function drawPlaceOptions(){
  const box=$('placeOptions');box.replaceChildren();
@@ -255,16 +256,16 @@ function setPlace(name){
 async function preparePlaces(name){
  const run=++placeRun;
  const base=name?[...items,{place:name}]:items;
- placeNames=placesFrom(base);setPlace(name);
+ placeNames=placesFrom(base,true);setPlace(name);
  if(!sessionHK)return;
  try{
  const extra=[];
  for(;;){
- const batch=await requestHK(postsHK+'?select=place&category=eq.'+encodeURIComponent(directPlace)+'&order=id.asc&limit=200&offset='+extra.length);
+ const batch=await requestHK(postsHK+'?select=place&order=id.asc&limit=200&offset='+extra.length);
  if(run!==placeRun||$('editor').hidden)return;
  extra.push(...batch);if(batch.length<200)break
  }
- const next=placesFrom([...base,...extra]);
+ const next=placesFrom([...base,...extra],true);
  if(JSON.stringify(next)!==JSON.stringify(placeNames)){placeNames=next;drawPlaceOptions()}
  }catch{ /* Keep the places already present in the feed. */ }
 }
