@@ -942,7 +942,8 @@ function currentFilterList(){
 function showFiltered(list){
  const visible=new Set(list);
  for(const card of cards)card.deck.hidden=!visible.has(card);
- $('count').textContent=list.length+'개의 이야기 · 최신순';
+ const photoCount=list.reduce((total,card)=>total+imagesOf(card.x).length,0);
+ $('count').textContent=list.length+'개의 이야기 · 사진 '+photoCount+'장';
  $('filteredEmpty').hidden=!!list.length;
  $('filteredEmptyText').textContent=$('filterReaction').value?'선택한 반응의 사진이 없어요.':'이곳에 첫 사진을 남겨 보세요.'
 }
