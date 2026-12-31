@@ -168,7 +168,7 @@ html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}
 #unreadBox{margin:0px 0 14px;padding:12px 14px;border-radius:15px;background:#191d25;font-size:14px}
 #unreadBox>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #unreadBox button,#nextUnread button{font:600 13px system-ui;min-height:34px;padding:6px 11px;border-radius:20px;background:#303440;color:#fff;border:0}
-#unreadBox #clearUnread{background:none;padding:0;color:#c6c9d1;font-weight:400}
+#unreadBox #clearUnread{margin-left:auto}#unreadBox #clearUnread,#unreadBox #foldUnread{background:none;padding:0;color:#c6c9d1;font-weight:400}
 #unreadBox #unreadNames{justify-content:flex-start;flex-wrap:wrap;margin-top:6px}
 #unreadNames strong{margin-left:6px;color:#ffac89}
 .newMark{display:inline-grid;place-items:center;vertical-align:middle;background:#ff4869;color:white;font:800 11px/1 system-ui;width:18px;height:18px;border-radius:6px;margin-left:7px}
@@ -200,7 +200,7 @@ html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}
 <div id="authors" role="group" aria-label="작가별 사진 보기"></div>
 <div class="controls">
 <div class="filters"><select id="filterPlace" aria-label="장소별"></select><select id="filterDay" aria-label="날짜별"></select><select id="filterReaction" aria-label="내 반응별"><option value="">모든 항목</option><option value="heart">좋아요</option><option value="mood">이모티콘</option><option value="both">좋아요 + 이모티콘</option></select></div><div class="feedTotals"><small id="count"></small><button type="button" id="unreadCount" aria-expanded="false" aria-controls="unreadBox" hidden></button></div>
-<aside id="unreadBox" hidden><div><b>작성자별 안 읽은 글</b><button type="button" id="clearUnread">모두 읽음</button></div><div id="unreadNames"></div></aside>
+<aside id="unreadBox" hidden><div><b>작성자별 안 읽은 글</b><button type="button" id="clearUnread">모두 읽음</button><button type="button" id="foldUnread" aria-controls="unreadBox">접기</button></div><div id="unreadNames"></div></aside>
 <div id="nextUnread" hidden></div>
 </div>
 <div id="cards"></div><div id="filteredEmpty" class="empty" hidden><p id="filteredEmptyText">이곳에 첫 사진을 남겨 보세요.</p></div>
@@ -1087,6 +1087,7 @@ function expandUnread(open){
  $('unreadBox').hidden=!expanded;
  $('unreadCount').setAttribute('aria-expanded',String(expanded))
 }
+$('foldUnread').onclick=()=>{expandUnread(false);$('unreadCount').focus({preventScroll:true})};
 $('unreadCount').onclick=()=>expandUnread($('unreadBox').hidden);
 function drawUnread(){
  const list=cards.filter(unreadCard),groups=new Map();
