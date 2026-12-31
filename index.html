@@ -158,7 +158,14 @@ html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}
 #previews video~small{top:6px;bottom:auto;pointer-events:none}
 .photoFrame .clipPlay{width:100%;aspect-ratio:16/9;display:grid;place-content:center;background:radial-gradient(ellipse at top,#283344,#10141c);color:white;font-size:16px;border:0;border-radius:0}
 .positionTag{pointer-events:none}
-#unreadBox{margin:10px 0 14px;padding:12px 14px;border-radius:15px;background:#191d25;font-size:14px}
+.feedTotals{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.feedTotals #count{font-size:clamp(11px,3.4vw,13px);word-break:keep-all}
+#unreadCount{display:inline-flex;align-items:center;justify-content:flex-end;flex:none;white-space:nowrap;min-height:36px;margin-left:auto;background:none;color:#ffab91;border:0;padding:0 2px;font:600 clamp(11px,3.4vw,13px) system-ui}
+#unreadCount:after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 2px 0 7px}
+#unreadCount[aria-expanded=true]:after{transform:rotate(225deg);margin-top:3px}
+#unreadCount:disabled{color:#aab0bb;opacity:1}
+#unreadCount:disabled:after{display:none}
+#unreadBox{margin:0px 0 14px;padding:12px 14px;border-radius:15px;background:#191d25;font-size:14px}
 #unreadBox>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #unreadBox button,#nextUnread button{font:600 13px system-ui;min-height:34px;padding:6px 11px;border-radius:20px;background:#303440;color:#fff;border:0}
 #unreadBox #clearUnread{background:none;padding:0;color:#c6c9d1;font-weight:400}
@@ -192,8 +199,8 @@ html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}
 <div id="pull" role="status" aria-label="새로고침 중" hidden>loading</div><div id="journal"><aside hidden id="welcomePush"><b>여행 소식을 알림으로 받을까요?</b><p id="alertTip" role="status">새 글과 내 글의 댓글·하트, 내 댓글의 답글을 알려드려요. 앱 설치는 오른쪽 위 프로필에서 할 수 있어요.</p><button id="allowBtn" type="button" class="primary">알림 켜기</button><button id="laterBtn" type="button">나중에</button></aside>
 <div id="authors" role="group" aria-label="작가별 사진 보기"></div>
 <div class="controls">
-<div class="filters"><select id="filterPlace" aria-label="장소별"></select><select id="filterDay" aria-label="날짜별"></select><select id="filterReaction" aria-label="내 반응별"><option value="">모든 항목</option><option value="heart">좋아요</option><option value="mood">이모티콘</option><option value="both">좋아요 + 이모티콘</option></select></div><small id="count"></small>
-<aside id="unreadBox" hidden><div><b id="unreadCount"></b><button type="button" id="clearUnread">모두 읽음</button></div><div id="unreadNames"></div></aside>
+<div class="filters"><select id="filterPlace" aria-label="장소별"></select><select id="filterDay" aria-label="날짜별"></select><select id="filterReaction" aria-label="내 반응별"><option value="">모든 항목</option><option value="heart">좋아요</option><option value="mood">이모티콘</option><option value="both">좋아요 + 이모티콘</option></select></div><div class="feedTotals"><small id="count"></small><button type="button" id="unreadCount" aria-expanded="false" aria-controls="unreadBox" hidden></button></div>
+<aside id="unreadBox" hidden><div><b>작성자별 안 읽은 글</b><button type="button" id="clearUnread">모두 읽음</button></div><div id="unreadNames"></div></aside>
 <div id="nextUnread" hidden></div>
 </div>
 <div id="cards"></div><div id="filteredEmpty" class="empty" hidden><p id="filteredEmptyText">이곳에 첫 사진을 남겨 보세요.</p></div>
@@ -1075,6 +1082,12 @@ function markCards(list){
  }
  if(changed){persistReads();scheduleReads();drawUnread()}
 }
+function expandUnread(open){
+ const expanded=!!open&&!$('unreadCount').disabled;
+ $('unreadBox').hidden=!expanded;
+ $('unreadCount').setAttribute('aria-expanded',String(expanded))
+}
+$('unreadCount').onclick=()=>expandUnread($('unreadBox').hidden);
 function drawUnread(){
  const list=cards.filter(unreadCard),groups=new Map();
  for(const c of list){
@@ -1082,7 +1095,9 @@ function drawUnread(){
  if(!groups.has(id))groups.set(id,[]);
  groups.get(id).push(c)
  }
- $('unreadBox').hidden=false;
+ $('unreadCount').hidden=false;
+ $('unreadCount').disabled=!list.length;
+ expandUnread(!$('unreadBox').hidden);
  $('clearUnread').hidden=$('unreadNames').hidden=!list.length;
  $('unreadCount').textContent=list.length?'안 읽은 글 '+list.length+'개':'안 읽은 글 없음';
  const names=$('unreadNames');names.replaceChildren();
@@ -1095,7 +1110,7 @@ function drawUnread(){
  const rest=list.filter(c=>c.x.id!==readingId);
  const next=rest.find(c=>c.x.sharedBy===readingAuthor)||rest[0];
  if(next)bar.append(btn('다음 안 읽은 글 · '+next.x.who,()=>jumpUnread(next.x.sharedBy,next.x.id)));
- bar.append(btn('목록',()=>{readingAuthor='';bar.hidden=true;$('unreadBox').scrollIntoView({block:'start'})}));
+ bar.append(btn('목록',()=>{readingAuthor='';bar.hidden=true;expandUnread(true);$('unreadCount').scrollIntoView({block:'start'})}));
  const close=btn('×',()=>{readingAuthor='';bar.hidden=true});close.setAttribute('aria-label','안 읽은 글 이동 닫기');bar.append(close)
 }
 $('clearUnread').onclick=()=>{
