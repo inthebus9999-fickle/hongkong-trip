@@ -1,6 +1,6 @@
 var SW_URL = new URL(self.location.href);
 var BASE = new URL("./", SW_URL).href;          /* .../hongkong-trip/ */
-var CACHE = "hka-v3";
+var CACHE = "hka-v4";
 var CORE = [
   BASE,
   BASE + "index.html",
@@ -30,7 +30,7 @@ self.addEventListener("activate", function (event) {
       .keys()
       .then(function (keys) {
         return Promise.all(
-          keys.map(function (k) { return !["hka-v1","hka-v2"].includes(k) ? null : caches.delete(k); })
+          keys.map(function (k) { return !["hka-v1","hka-v2","hka-v3"].includes(k) ? null : caches.delete(k); })
         );
       })
       .then(function () { return self.clients.claim(); })
@@ -59,8 +59,9 @@ self.addEventListener("fetch", function (event) {
   /* 1) 페이지 이동: network-first */
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req)
+      fetch(req,{cache:"no-store"})
         .then(function (res) {
+          if (!res.ok) return res;
           var copy = res.clone();
           caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
           return res;
