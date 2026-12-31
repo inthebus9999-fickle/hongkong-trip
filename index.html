@@ -158,6 +158,16 @@ html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}
 #previews video~small{top:6px;bottom:auto;pointer-events:none}
 .photoFrame .clipPlay{width:100%;aspect-ratio:16/9;display:grid;place-content:center;background:radial-gradient(ellipse at top,#283344,#10141c);color:white;font-size:16px;border:0;border-radius:0}
 .positionTag{pointer-events:none}
+#unreadBox{margin:10px 0 14px;padding:12px 14px;border-radius:15px;background:#191d25;font-size:14px}
+#unreadBox>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#unreadBox button,#nextUnread button{font:600 13px system-ui;min-height:34px;padding:6px 11px;border-radius:20px;background:#303440;color:#fff;border:0}
+#unreadBox #clearUnread{background:none;padding:0;color:#c6c9d1;font-weight:400}
+#unreadBox #unreadNames{justify-content:flex-start;flex-wrap:wrap;margin-top:6px}
+#unreadNames strong{margin-left:6px;color:#ffac89}
+.newMark{display:inline-grid;place-items:center;vertical-align:middle;background:#ff4869;color:white;font:800 11px/1 system-ui;width:18px;height:18px;border-radius:6px;margin-left:7px}
+#nextUnread{position:fixed;z-index:5;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border-radius:24px;background:#303440;box-shadow:0 3px 18px #0007;white-space:nowrap;padding:3px}
+#nextUnread button{min-height:38px}
+#nextUnread button:last-child{font-size:18px;vertical-align:middle}
 </style></head><body><div id="splash" role="status">hongkong trip</div><div id="appViewport"><div id="appScroll" tabindex="0" role="region" aria-label="여행 기록"><main>
 <dialog id="gate" aria-labelledby="gateTitle"><form id="unlock">
 <div class="eyebrow">PRIVATE JOURNAL</div><h2 id="gateTitle">HongKong Trip</h2>
@@ -183,6 +193,8 @@ html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}
 <div id="authors" role="group" aria-label="작가별 사진 보기"></div>
 <div class="controls">
 <div class="filters"><select id="filterPlace" aria-label="장소별"></select><select id="filterDay" aria-label="날짜별"></select><select id="filterReaction" aria-label="내 반응별"><option value="">모든 항목</option><option value="heart">좋아요</option><option value="mood">이모티콘</option><option value="both">좋아요 + 이모티콘</option></select></div><small id="count"></small>
+<aside id="unreadBox" hidden><div><b id="unreadCount"></b><button type="button" id="clearUnread">모두 읽음</button></div><div id="unreadNames"></div></aside>
+<div id="nextUnread" hidden></div>
 </div>
 <div id="cards"></div><div id="filteredEmpty" class="empty" hidden><p id="filteredEmptyText">이곳에 첫 사진을 남겨 보세요.</p></div>
 
@@ -616,7 +628,7 @@ function saveExtras(x){
 async function loadRows(){
  const out=[];
  for(;;){
- const batch=await requestHK(postsHK+'?select=*,hk_comments(id,actor,body,created_at,parent_id),hk_reactions(actor,heart,mood)&order=taken_at.desc,id.desc&limit=200&offset='+out.length);
+ const batch=await requestHK(postsHK+'?select=*,hk_post_reads(post_id),hk_comments(id,actor,body,created_at,parent_id),hk_reactions(actor,heart,mood)&order=taken_at.desc,id.desc&limit=200&offset='+out.length);
  out.push(...batch);if(batch.length<200)return out
  }
 }
@@ -627,7 +639,7 @@ async function refresh(focusId,online=true){
  try{
  const [rows,authors]=await Promise.all([loadRows(),requestHK('/rest/v1/rpc/hk_feed_authors','POST',{}).catch(()=>authorList)]);
  if(serial!==feedSeq)return;
- feedRows=rows;authorList=authors;syncPhotoCache(rows)
+ feedRows=rows;authorList=authors;acceptReads(rows);syncPhotoCache(rows)
  }catch{failure=true}
  }
  const local=await tx('readonly',s=>s.getAll());
@@ -1010,6 +1022,127 @@ document.addEventListener('pointerdown',e=>{if(reactionAnchor&&!reactionAnchor.c
 document.addEventListener('scroll',hideReactionNames,true);
 window.addEventListener('resize',hideReactionNames);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideReactionNames()});
+let seenPosts=new Set(),pendingReads=new Set(),readUser='',readTimer,readRun=0,readingAuthor='',readingId='',jumpSeq=0;
+function persistReads(){
+ remember('hka_pending_reads_'+readUser,JSON.stringify([...pendingReads]))
+}
+function acceptReads(rows){
+ const uid=sessionHK?.uid;
+ if(!uid)return;
+ if(uid!==readUser){
+ readUser=uid;readingAuthor='';readingId='';pendingReads=new Set();
+ try{pendingReads=new Set(JSON.parse(read('hka_pending_reads_'+uid)||'[]'))}catch{}
+ }
+ const live=new Set(rows.map(r=>r.id));
+ seenPosts=new Set(rows.filter(r=>r.hk_post_reads?.length).map(r=>r.id));
+ for(const id of pendingReads){
+ if(!live.has(id)||seenPosts.has(id))pendingReads.delete(id);
+ else seenPosts.add(id)
+ }
+ persistReads();if(pendingReads.size)scheduleReads()
+}
+function scheduleReads(){
+ clearTimeout(readTimer);
+ readTimer=setTimeout(async()=>{
+ const uid=readUser,ids=[...pendingReads];
+ if(!ids.length||uid!==sessionHK?.uid)return;
+ try{
+ await requestHK('/rest/v1/rpc/hk_mark_seen','POST',{ids});
+ if(uid!==readUser)return;
+ ids.forEach(id=>pendingReads.delete(id));persistReads()
+ }catch{if(uid===readUser&&uid===sessionHK?.uid)readTimer=setTimeout(scheduleReads,30000)}
+ },550)
+}
+function unreadCard(c){
+ return !!readUser&&readUser===sessionHK?.uid&&c.x.remote&&c.x.sharedBy!==readUser&&!mine(c.x)&&!seenPosts.has(c.x.id)
+}
+function markCards(list){
+ let changed=false;
+ for(const c of list){
+ if(!unreadCard(c))continue;
+ changed=true;seenPosts.add(c.x.id);pendingReads.add(c.x.id);c.badge?.remove()
+ }
+ if(changed){persistReads();scheduleReads();drawUnread()}
+}
+function drawUnread(){
+ const list=cards.filter(unreadCard),groups=new Map();
+ for(const c of list){
+ const id=c.x.sharedBy;
+ if(!groups.has(id))groups.set(id,[]);
+ groups.get(id).push(c)
+ }
+ $('unreadBox').hidden=!list.length;
+ $('unreadCount').textContent='안 읽은 글 '+list.length+'개';
+ const names=$('unreadNames');names.replaceChildren();
+ for(const [id,group] of groups){
+ const b=btn(group[0].x.who,()=>jumpUnread(id));
+ b.append(el('strong',group.length+'개'));names.append(b)
+ }
+ const bar=$('nextUnread');bar.replaceChildren();bar.hidden=!readingAuthor||!list.length;
+ if(bar.hidden){if(!list.length)readingAuthor='';return}
+ const rest=list.filter(c=>c.x.id!==readingId);
+ const next=rest.find(c=>c.x.sharedBy===readingAuthor)||rest[0];
+ if(next)bar.append(btn('다음 안 읽은 글 · '+next.x.who,()=>jumpUnread(next.x.sharedBy,next.x.id)));
+ bar.append(btn('목록',()=>{readingAuthor='';bar.hidden=true;$('unreadBox').scrollIntoView({block:'start'})}));
+ const close=btn('×',()=>{readingAuthor='';bar.hidden=true});close.setAttribute('aria-label','안 읽은 글 이동 닫기');bar.append(close)
+}
+$('clearUnread').onclick=()=>{
+ const list=cards.filter(unreadCard);
+ if(list.length&&confirm('모든 작성자의 안 읽은 글 '+list.length+'개를 읽음으로 표시할까요?'))markCards(list)
+};
+async function jumpUnread(author,id){
+ const target=cards.find(c=>unreadCard(c)&&c.x.sharedBy===author&&(!id||c.x.id===id));
+ if(!target)return drawUnread();
+ const ticket=++jumpSeq;
+ stopFilter();selected='';
+ for(const key of ['filterPlace','filterDay','filterReaction'])$(key).value='';
+ drawAuthors();showFiltered(currentFilterList());
+ readingAuthor=author;readingId=target.x.id;drawUnread();
+ const align=()=>{if(ticket===jumpSeq&&target.deck.isConnected&&!$('journal').hidden)target.heading.scrollIntoView({block:'center',behavior:'instant'})};
+ align();
+ const start=$('appScroll').scrollTop;
+ await Promise.race([target.prepare(),new Promise(ok=>setTimeout(ok,1800))]);
+ if(Math.abs($('appScroll').scrollTop-start)<50)align()
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&pendingReads.size&&readUser===sessionHK?.uid){
+ fetch(baseHK+'/rest/v1/rpc/hk_mark_seen',{method:'POST',keepalive:true,headers:{apikey:publicHK,Authorization:'Bearer '+sessionHK.access_token,'Content-Type':'application/json'},body:JSON.stringify({ids:[...pendingReads]})}).catch(()=>{})
+ }
+});
+function trackUnread(){
+ const run=++readRun;
+ const waiting=new Map();
+ function visible(c){
+ if(document.hidden||!unlocked||!$('splash').hidden||$('journal').hidden||document.querySelector('dialog[open]')||!c.heading.isConnected)return false;
+ const r=c.heading.getBoundingClientRect();
+ return r.height>0&&r.bottom>Math.min(30,r.height*.6)&&r.top<innerHeight-75
+ }
+ function scan(){
+ if(run!==readRun)return;
+ const now=performance.now(),done=[];
+ for(const [c,since] of waiting){
+ if(!unreadCard(c)){waiting.delete(c);continue}
+ if(!visible(c))waiting.set(c,0);
+ else if(!since)waiting.set(c,now);
+ else if(now-since>=1300){done.push(c);waiting.delete(c)}
+ }
+ markCards(done)
+ }
+ const watcher=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
+ for(const entry of entries){
+ const c=entry.target.hkCard;
+ if(entry.isIntersecting)waiting.set(c,0);else waiting.delete(c)
+ }
+ });
+ if(watcher)observers.push(watcher);
+ for(const c of cards.filter(unreadCard)){
+ c.badge=el('span','N','newMark');c.badge.setAttribute('aria-label','안 읽은 글');c.heading.append(c.badge);
+ c.heading.hkCard=c;
+ if(watcher)watcher.observe(c.heading);else waiting.set(c,0)
+ }
+ const clock=setInterval(scan,240);observers.push({disconnect:()=>clearInterval(clock)});
+ drawUnread()
+}
 function render(focusId){
  hideReactionNames();stopFilter();cards=[];
  observers.forEach(o=>o.disconnect());observers=[];
@@ -1062,16 +1195,16 @@ function render(focusId){
  const signature=btn('',()=>{filterAuthor(x.who);$('appScroll').scrollTop=0},'byline');
  const caption=el('span');caption.append(el('b',x.who),el('small',x.place));signature.append(avatar(x.who),caption);
  copy.append(meta);
- copy.append(el('h3',x.title),el('p',x.note),actions,comments);
+ const heading=el('h3',x.title);copy.append(heading,el('p',x.note),actions,comments);
  if(x.sharedBy&&!x.remote&&mine(x)&&read(syncKey(x))!==x.version)copy.append(btn('공유 다시 시도',()=>{if(!busy)sendHK(x)}));
- const card={x,deck};cards.push(card);
+ const card={x,deck,heading};cards.push(card);
  deck.append(signature,photoView(x,card),copy);root.append(deck);
  if(x.id===focusId){
  const thread=threadTarget;threadTarget=false;if(thread)comments.openThread();
  requestAnimationFrame(()=>(thread?comments:deck).scrollIntoView({block:'start'}))
  }
  }
- showFiltered(currentFilterList())
+ showFiltered(currentFilterList());trackUnread()
 }
 function page(id){
  if(busy)return false;
