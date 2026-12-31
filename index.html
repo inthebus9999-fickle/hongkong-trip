@@ -625,10 +625,18 @@ function localExtras(x){
 function saveExtras(x){
  localStorage.setItem(remoteKey(x),JSON.stringify({responses:x.responses,comments:x.comments}))
 }
+async function loadReadIds(){
+ const ids=new Set();
+ for(let offset=0;;offset+=200){
+ const page=await requestHK('/rest/v1/hk_post_reads?select=post_id&order=post_id&limit=200&offset='+offset);
+ for(const entry of page)ids.add(entry.post_id);
+ if(page.length<200)return ids
+ }
+}
 async function loadRows(){
  const out=[];
  for(;;){
- const batch=await requestHK(postsHK+'?select=*,hk_post_reads(post_id),hk_comments(id,actor,body,created_at,parent_id),hk_reactions(actor,heart,mood)&order=taken_at.desc,id.desc&limit=200&offset='+out.length);
+ const batch=await requestHK(postsHK+'?select=*,hk_comments(id,actor,body,created_at,parent_id),hk_reactions(actor,heart,mood)&order=taken_at.desc,id.desc&limit=200&offset='+out.length);
  out.push(...batch);if(batch.length<200)return out
  }
 }
@@ -637,9 +645,9 @@ async function refresh(focusId,online=true){
  let failure=false;
  if(online&&sessionHK){
  try{
- const [rows,authors]=await Promise.all([loadRows(),requestHK('/rest/v1/rpc/hk_feed_authors','POST',{}).catch(()=>authorList)]);
+ const [rows,readIds,authors]=await Promise.all([loadRows(),loadReadIds().catch(()=>null),requestHK('/rest/v1/rpc/hk_feed_authors','POST',{}).catch(()=>authorList)]);
  if(serial!==feedSeq)return;
- feedRows=rows;authorList=authors;acceptReads(rows);syncPhotoCache(rows)
+ feedRows=rows;authorList=authors;acceptReads(rows,readIds);syncPhotoCache(rows)
  }catch{failure=true}
  }
  const local=await tx('readonly',s=>s.getAll());
@@ -822,7 +830,7 @@ function photoView(x,card){
  if(!play.isConnected)return;
  const video=el('video');video.controls=true;video.playsInline=true;
  video.setAttribute('aria-label',x.title+' 동영상 '+(i+1));
- video.onplay=()=>document.querySelectorAll('.photoFrame video').forEach(v=>{if(v!==video)v.pause()});
+ video.addEventListener('play',()=>markCards([card]));video.onplay=()=>document.querySelectorAll('.photoFrame video').forEach(v=>{if(v!==video)v.pause()});
  video.onerror=()=>{video.replaceWith(play);play.disabled=false;play.textContent='재생 불가 · 다시 시도'};
  url=URL.createObjectURL(blob);urls.push(url);video.src=url;
  play.replaceWith(video);
@@ -848,7 +856,7 @@ function photoView(x,card){
  observers.push(watcher);watcher.observe(img)
  }
  img.alt=x.title+(multi?' '+(i+1):'');img.tabIndex=0;img.role='button';img.loading='lazy';
- const openImage=()=>{if(!url)return;$('full').src=url;$('download').href=url;$('download').download=x.day+'-'+x.title.replace(/[^가-힣a-z0-9_-]/gi,'_')+(multi?'-'+(i+1):'')+'.'+(mime.split('/')[1]||'jpg');$('viewer').showModal();pushScreen('viewer')};
+ const openImage=()=>{if(!url)return;markCards([card]);$('full').src=url;$('download').href=url;$('download').download=x.day+'-'+x.title.replace(/[^가-힣a-z0-9_-]/gi,'_')+(multi?'-'+(i+1):'')+'.'+(mime.split('/')[1]||'jpg');$('viewer').showModal();pushScreen('viewer')};
  img.onclick=()=>{if(img.isConnected&&!$('viewer').open&&$('editor').hidden&&!$('intro').open)openImage()};
  img.onkeydown=e=>{if(e.key==='Enter')img.click()};
  frame.append(img);rail.append(frame);
@@ -1024,19 +1032,22 @@ window.addEventListener('resize',hideReactionNames);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideReactionNames()});
 let seenPosts=new Set(),pendingReads=new Set(),readUser='',readTimer,readRun=0,readingAuthor='',readingId='',jumpSeq=0;
 function persistReads(){
+ remember('hka_seen_'+readUser,JSON.stringify([...seenPosts]));
  remember('hka_pending_reads_'+readUser,JSON.stringify([...pendingReads]))
 }
-function acceptReads(rows){
+function acceptReads(rows,readIds){
  const uid=sessionHK?.uid;
  if(!uid)return;
  if(uid!==readUser){
- readUser=uid;readingAuthor='';readingId='';pendingReads=new Set();
+ readUser=uid;seenPosts=new Set();readingAuthor='';readingId='';pendingReads=new Set();
  try{pendingReads=new Set(JSON.parse(read('hka_pending_reads_'+uid)||'[]'))}catch{}
  }
  const live=new Set(rows.map(r=>r.id));
- seenPosts=new Set(rows.filter(r=>r.hk_post_reads?.length).map(r=>r.id));
+ if(readIds)seenPosts=readIds;
+ else if(!seenPosts.size){try{seenPosts=new Set(JSON.parse(read('hka_seen_'+uid)||'[]'))}catch{}}
+ for(const id of seenPosts)if(!live.has(id))seenPosts.delete(id);
  for(const id of pendingReads){
- if(!live.has(id)||seenPosts.has(id))pendingReads.delete(id);
+ if(!live.has(id)||readIds?.has(id))pendingReads.delete(id);
  else seenPosts.add(id)
  }
  persistReads();if(pendingReads.size)scheduleReads()
@@ -1071,8 +1082,9 @@ function drawUnread(){
  if(!groups.has(id))groups.set(id,[]);
  groups.get(id).push(c)
  }
- $('unreadBox').hidden=!list.length;
- $('unreadCount').textContent='안 읽은 글 '+list.length+'개';
+ $('unreadBox').hidden=false;
+ $('clearUnread').hidden=$('unreadNames').hidden=!list.length;
+ $('unreadCount').textContent=list.length?'안 읽은 글 '+list.length+'개':'안 읽은 글 없음';
  const names=$('unreadNames');names.replaceChildren();
  for(const [id,group] of groups){
  const b=btn(group[0].x.who,()=>jumpUnread(id));
@@ -1099,7 +1111,7 @@ async function jumpUnread(author,id){
  drawAuthors();showFiltered(currentFilterList());
  readingAuthor=author;readingId=target.x.id;drawUnread();
  const align=()=>{if(ticket===jumpSeq&&target.deck.isConnected&&!$('journal').hidden)target.heading.scrollIntoView({block:'center',behavior:'instant'})};
- align();
+ align();markCards([target]);
  const start=$('appScroll').scrollTop;
  await Promise.race([target.prepare(),new Promise(ok=>setTimeout(ok,1800))]);
  if(Math.abs($('appScroll').scrollTop-start)<50)align()
@@ -1136,7 +1148,8 @@ function trackUnread(){
  });
  if(watcher)observers.push(watcher);
  for(const c of cards.filter(unreadCard)){
- c.badge=el('span','N','newMark');c.badge.setAttribute('aria-label','안 읽은 글');c.heading.append(c.badge);
+ c.badge=el('span','N','newMark');c.badge.setAttribute('aria-label','읽음으로 표시');c.badge.setAttribute('role','button');c.badge.tabIndex=0;
+ c.badge.onclick=()=>markCards([c]);c.badge.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();markCards([c])}};c.heading.append(c.badge);
  c.heading.hkCard=c;
  if(watcher)watcher.observe(c.heading);else waiting.set(c,0)
  }
@@ -1433,5 +1446,5 @@ try{
  open.onsuccess=()=>{db=open.result;boot()};
  open.onerror=()=>boot(true);
 }catch{boot(true)}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
 </script></body></html>
