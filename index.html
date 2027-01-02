@@ -177,7 +177,7 @@ html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}
 #nextUnread button:last-child{font-size:18px;vertical-align:middle}
 </style><style>
 #tvStart,#tvHere{font-size:13px;min-height:34px;padding:5px 10px;white-space:nowrap}
-#tvStart{display:block;margin:4px auto 8px}
+#tvStart{display:block;width:100%;margin:8px auto 12px;min-height:44px;background:#ffad87;color:#171219;border:0;border-radius:12px;font-size:15px;font-weight:700}
 #tvStart[hidden]{display:none}
 #tv{position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;width:100%;height:100%;max-width:none;max-height:none;background:black;color:white;overflow:hidden;touch-action:none;user-select:none}
 #tv[open]{display:grid;place-items:center}
@@ -211,11 +211,11 @@ html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}
 <div class="line mt"><button id="skip" type="button" hidden>취소</button><button class="primary" id="apply">시작하기</button></div><div id="appSettings" hidden><button id="installApp" type="button">홈 화면에 앱 설치</button><button id="pushBtn" type="button">알림 켜기</button><p id="appTip" role="status">새 글, 내 글의 댓글·하트, 내 댓글의 답글 알림을 이 기기에서 받아요.</p></div><button id="leaveHK" type="button" hidden>로그아웃</button>
 </form></dialog>
 <p id="status" role="status" aria-live="polite"></p>
-<div id="pull" role="status" aria-label="새로고침 중" hidden>loading</div><div id="journal"><aside hidden id="welcomePush"><b>여행 소식을 알림으로 받을까요?</b><p id="alertTip" role="status">새 글과 내 글의 댓글·하트, 내 댓글의 답글을 알려드려요. 앱 설치는 오른쪽 위 프로필에서 할 수 있어요.</p><button id="allowBtn" type="button" class="primary">알림 켜기</button><button id="laterBtn" type="button">나중에</button></aside>
+<div id="pull" role="status" aria-label="새로고침 중" hidden>loading</div><div id="journal"><button type="button" id="tvStart" disabled>⛶　TV로 보기 · 가로 전체화면</button><aside hidden id="welcomePush"><b>여행 소식을 알림으로 받을까요?</b><p id="alertTip" role="status">새 글과 내 글의 댓글·하트, 내 댓글의 답글을 알려드려요. 앱 설치는 오른쪽 위 프로필에서 할 수 있어요.</p><button id="allowBtn" type="button" class="primary">알림 켜기</button><button id="laterBtn" type="button">나중에</button></aside>
 <div id="authors" role="group" aria-label="작가별 사진 보기"></div>
 <div class="controls">
 <div class="filters"><select id="filterPlace" aria-label="장소별"></select><select id="filterDay" aria-label="날짜별"></select><select id="filterReaction" aria-label="내 반응별"><option value="">모든 항목</option><option value="heart">좋아요</option><option value="mood">이모티콘</option><option value="both">좋아요 + 이모티콘</option></select></div><div class="feedTotals"><small id="count"></small><button type="button" id="unreadCount" aria-expanded="false" aria-controls="unreadBox" hidden></button></div>
-<button id="tvStart" hidden>⛶　가로 전체화면</button><aside id="unreadBox" hidden><div><b>작성자별 안 읽은 글</b><button type="button" id="clearUnread">모두 읽음</button><button type="button" id="foldUnread" aria-controls="unreadBox">접기</button></div><div id="unreadNames"></div></aside>
+<aside id="unreadBox" hidden><div><b>작성자별 안 읽은 글</b><button type="button" id="clearUnread">모두 읽음</button><button type="button" id="foldUnread" aria-controls="unreadBox">접기</button></div><div id="unreadNames"></div></aside>
 <div id="nextUnread" hidden></div>
 </div>
 <div id="cards"></div><div id="filteredEmpty" class="empty" hidden><p id="filteredEmptyText">이곳에 첫 사진을 남겨 보세요.</p></div>
@@ -826,6 +826,7 @@ window.addEventListener('touchend',async()=>{
 });
 function btn(txt,fn,cls){const b=el('button',txt,cls);b.type='button';b.onclick=fn;return b}
 function imagesOf(x){return [x.pic,...(x.extra||[])]}
+if(new URLSearchParams(location.search).has('tv'))$('gateTitle').insertAdjacentHTML('afterend','<p style="color:#ffad87">로그인 후 맨 위의 ‘TV로 보기’를 눌러 주세요.</p>');
 const tv=$('tv'), slide=$('tvPhoto');
 let selectedPhoto, playlist=[], position=0, sequence=0, slideURL='', hideTimer, origin, locked=false;
 function revealTV(){
@@ -1085,7 +1086,7 @@ function showFiltered(list){
  const visible=new Set(list);
  for(const card of cards){card.deck.hidden=!visible.has(card);if(card.deck.hidden)card.deck.querySelectorAll('video').forEach(v=>v.pause())}
  const media=list.flatMap(card=>imagesOf(card.x)),clipCount=media.filter(isClip).length,photoCount=media.length-clipCount;
- $('tvStart').hidden=!photoCount;
+ $('tvStart').disabled=!photoCount;
  $('count').textContent=list.length+'개의 이야기 · 사진 '+photoCount+'장'+(clipCount?' · 영상 '+clipCount+'개':'');
  $('filteredEmpty').hidden=!!list.length;
  $('filteredEmptyText').textContent=$('filterReaction').value?'선택한 반응의 사진이 없어요.':'이곳에 첫 사진을 남겨 보세요.'
